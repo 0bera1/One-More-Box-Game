@@ -108,6 +108,25 @@ public partial class Main
         }
         if(frame==2202){
             GD.Print("PASS mission rules, records, save reload and backup");
+            MenuKey(Key.Right);
+            Reset();
+            Check(Seaside && coast.Visible && town.CollisionLayer==0 && Bonus()==0,"coast setup");
+            speed=0;
+            Customs(V(0,0,TollZ),.7f);
+            Customs(V(0,0,TollZ+6),.5f);
+            Check(!stamped && stopTime==0,"continuous stop required");
+            box.Position=truck.Position+V(0,1.16f,.8f);
+            Tie(true);
+            run=3;
+            StartDrive();
+        }
+        if(frame==5050){
+            Check(done && stamped && Bonus()==170 && cash==421 && bestMs[3]>0,"coastal delivery");
+            MenuKey(Key.Right);
+            Check(mission==Mission.Local && !coast.Visible && town.CollisionLayer==1,"town restored");
+        }
+        if(frame==5051){
+            GD.Print("PASS coast drive, customs and payment");
             GD.Print("ALL TESTS PASSED");
             GetTree().Quit();
         }

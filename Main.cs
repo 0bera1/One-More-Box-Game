@@ -28,7 +28,7 @@ public partial class Main : Node3D
         Text(title,.065f,24,"","ffdc73");
         Text(status,.13f,17,"","ffffff");
         Text(objective,.185f,18,"","7debd3");
-        Text(new Label(),.5f,24,"•","ffffff");
+        Text(reticle,.5f,24,"•","ffffff");
         Text(hint,.84f,24,"","ffffff");
         Text(keys,.94f,17,"WASD  Yürü      E / Sol tık  Al • Bırak      Sağ tuş + fare  Döndür      Tekerlek  Mesafe      R  Basılı tut • Sıfırla      Esc  Duraklat","ffffff");
         testing=System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--test");
@@ -40,11 +40,22 @@ public partial class Main : Node3D
         Input.JoyConnectionChanged+=PadConnection;
         var devices=Input.GetConnectedJoypads();
         if(devices.Count>0 && !testing){pad=devices[0];InputHints(true);}
-        if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview"))CapturePreview();
+        if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview-coast")){
+            mission=Mission.Coast;
+            Reset();
+            locked=true;
+            ResumeGame();
+            truck.Position=V(0,0,-39);
+            box.Position=truck.Position+V(0,1.16f,.8f);
+            Tie(true);
+            StartDrive();
+            CapturePreview("coast");
+        }else if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview"))CapturePreview("menu");
     }
-    async void CapturePreview(){
+    async void CapturePreview(string name){
         await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
-        GetViewport().GetTexture().GetImage().SavePng("user://menu-preview.png");
+        await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
+        GetViewport().GetTexture().GetImage().SavePng($"user://{name}-preview.png");
         GetTree().Quit();
     }
     void Reset(){

@@ -1,4 +1,4 @@
-# One More Box! 0.6 • Ses efektleri
+# One More Box! 0.7 • Sahil yolu
 
 Ana menüde veya molada M tuşuyla ya da ses düğmesiyle ses düzeyini değiştir. %100 sonrasında ses kapanır. Tercihin kariyer kaydında saklanır. Motor sesi sürüş hızına bağlıdır. Ses efektleri oyun içinde üretilir.
 
@@ -15,6 +15,9 @@ Başlangıç menüsünde fareyle veya 1–3 ile koliyi, oklarla görevi seç. En
 | Mahalle | Standart ücret, süre sınırı yok |
 | Ekspres | Direksiyona geçtikten sonra 14 saniye içinde parkı tamamlarsan +90 TL |
 | Slalom | Sol, sağ, sol sırasındaki kapılardan doğru geçtiğin her biri için +45 TL |
+| Sahil | 129 metrelik yolda turuncu gümrük alanında 1 saniye kesintisiz dur ve hasarsız teslim et, +170 TL |
+
+Sahil rekoru için gümrük onayı ve hasarsız teslimat gerekir. Gümrüğü kaçırırsan geri dönüp onay alabilir veya temel ücretle devam edebilirsin.
 
 Slalomda kamyonetin merkezini kapının ortasından en fazla 1,25 m uzakta tut. Kapı başına ilk geçiş sayılır. Prim kaçsa bile temel ücret geçerlidir. Rekorlar hasarsız sürüşlerde tutulur. Slalom rekoru için üç kapıyı da geç. Kayıt dosyasının önceki sürümü delivery.cfg.bak olarak korunur.
 

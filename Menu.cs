@@ -4,7 +4,7 @@ public partial class Main
 {
     readonly CanvasLayer menu=new(){Layer=5};
     readonly CanvasLayer hud=new(){Name="HUD"};
-    readonly Button[] choices=new Button[6];
+    readonly Button[] choices=new Button[3+Routes.Length];
     readonly HBoxContainer[] rows=new HBoxContainer[2];
     Button play,shop,back;
     Button ActionButton(Container parent,string caption,Key key){
@@ -57,7 +57,7 @@ public partial class Main
                 var row=rows[r]=new HBoxContainer();
                 row.AddThemeConstantOverride("separation",10);
                 stack.AddChild(row);
-                for(int j=0;j<3;j++)
+                for(int j=0;j<(r==0?3:Routes.Length);j++)
                     choices[r*3+j]=ActionButton(row,r==0?$"{j+1}   {Jobs[j].Name}":Routes[j],Key.None);
             }
             if(i==7){
@@ -147,7 +147,7 @@ public partial class Main
         }
         switch(key){
             case Key.Left:case Key.Right:
-                mission=(Mission)(((int)mission+(key==Key.Right?1:2))%3);
+                mission=(Mission)(((int)mission+(key==Key.Right?1:Routes.Length-1))%Routes.Length);
                 ResetMission();break;
             case Key.Key1:SelectJob(0);break;
             case Key.Key2:SelectJob(1);break;

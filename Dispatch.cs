@@ -2,13 +2,13 @@ using Godot;
 
 public partial class Main
 {
-    enum Mission { Local, Express, Slalom }
+    enum Mission { Local, Express, Slalom, Coast }
     Mission mission;
-    static readonly string[] Routes={"Mahalle","Ekspres","Slalom"};
+    static readonly string[] Routes={"Mahalle","Ekspres","Slalom","Sahil"};
     static readonly Vector3[] Gates={new(-2.3f,0,-18),new(2.3f,0,-35),new(-2.3f,0,-52)};
     readonly Node3D arches=new();
     readonly MeshInstance3D[] beams=new MeshInstance3D[3];
-    readonly int[] bestMs=new int[3];
+    readonly int[] bestMs=new int[Routes.Length];
     int deliveries,perfect,nextGate,hits;
     float driveTime;
     const float Deadline=14;
@@ -29,6 +29,7 @@ public partial class Main
         }
     }
     void ResetMission(){
+        SetScenery();
         driveTime=0;
         hits=nextGate=0;
         arches.Visible=mission==Mission.Slalom;
@@ -52,16 +53,19 @@ public partial class Main
         return mission switch{
             Mission.Express when driveTime<=Deadline=>90,
             Mission.Slalom=>hits*45,
+            Mission.Coast when stamped=>170,
             _=>0
         };
     }
     string GoalText(){
         if(!driving)return mission switch{
+            Mission.Coast=>"129 m   /   Gümrükte 1 sn dur ve hasarsız teslim et   /   +170 TL",
             Mission.Express=>"Hasarsız teslim et   /   Direksiyona geçince 14 sn başlar   /   +90 TL",
             Mission.Slalom=>"Hasarsız teslimatta her doğru kapı +45 TL   /   Sol • Sağ • Sol",
             _=>"Mahalle   /   Süre sınırı yok"
         };
         string goal=mission switch{
+            Mission.Coast=>stamped?"Gümrük onaylı":truck.Position.Z<TollZ-3.5f?"Gümrüğü geçtin   •   Prim için geri dön":$"Gümrük {Mathf.Max(0,truck.Position.Z-TollZ):0} m   •   Duraklama %{stopTime*100:0}",
             Mission.Express=>driveTime<=Deadline?$"Prim için {Deadline-driveTime:0.0} sn kaldı":"Prim süresi doldu",
             Mission.Slalom=>nextGate<3?$"{hits}/3   •   {(Gates[nextGate].X<0?"SOL":"SAĞ")}   {Mathf.Max(0,truck.Position.Z-Gates[nextGate].Z):0} m":$"{hits}/3 kapı",
             _=>"Mahalle"
@@ -75,7 +79,7 @@ public partial class Main
         bool record=false;
         if(condition==100){
             perfect++;
-            if((mission!=Mission.Slalom || hits==3) && (bestMs[id]==0 || ms<bestMs[id])){
+            if((!Seaside || stamped) && (mission!=Mission.Slalom || hits==3) && (bestMs[id]==0 || ms<bestMs[id])){
                 bestMs[id]=ms;
                 record=true;
             }

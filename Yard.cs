@@ -23,8 +23,8 @@ public partial class Main
         const string teal="126566", cream="ffe5ae", ink="23344a",gold="ffad26";
         AddChild(new WorldEnvironment{Environment=new Godot.Environment{
             BackgroundMode=Godot.Environment.BGMode.Color,BackgroundColor=new Color("99d5ed"),
-            AmbientLightSource=Godot.Environment.AmbientSource.Color,AmbientLightColor=new Color("fff3e8"),AmbientLightEnergy=.56f}});
-        AddChild(new DirectionalLight3D{RotationDegrees=V(-48,-32,0),ShadowEnabled=true,LightEnergy=1.05f});
+            AmbientLightSource=Godot.Environment.AmbientSource.Color,AmbientLightColor=new Color("fff3e8"),AmbientLightEnergy=.5f}});
+        AddChild(new DirectionalLight3D{RotationDegrees=V(-48,-32,0),ShadowEnabled=true,LightEnergy=.57f});
         Wall(V(0,-.15f,0),V(24,.3f,24),"788692");
         Wall(V(0,-.09f,4),V(8,.2f,8),"c29a77");
         Wall(V(0,2,8),V(8,4,.2f),cream);
@@ -52,7 +52,7 @@ public partial class Main
         }
         for(int j=0;j<9;j++)Wall(V(3+j*.5f,.065f,-3),V(.5f,.13f,.5f),j%2==0?gold:ink);
         for(int j=0;j<4;j++)Block(world,V(0,.023f,1+j*.78f),V(.11f,.01f,.4f),cream);
-        BuildRoute(world);
+        BuildRoute();
         truck=new AnimatableBody3D{Name="Truck",Position=V(0,0,-6),SyncToPhysics=false};
         AddChild(truck);
         void Part(Vector3 p,Vector3 size,string c)=>Block(truck,p,size,c,true);

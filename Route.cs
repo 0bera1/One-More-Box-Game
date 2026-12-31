@@ -5,6 +5,7 @@ public partial class Main
     AnimatableBody3D truck;
     readonly Camera3D chase=new();
     readonly Label keys=new();
+    readonly Label reticle=new();
     readonly Node3D strap=new();
     bool driving,hood,tied,lost;
     Vector3 savedSpeed,savedSpin;
@@ -19,7 +20,11 @@ public partial class Main
     }
     string walkKeys;
     static readonly float[] Humps={-24,-46};
-    void BuildRoute(StaticBody3D world){
+    void BuildRoute(){
+        AddChild(town);
+        AddChild(dock);
+        BuildCoast();
+        var world=town;
         AddChild(chase);
         CreateStrap();
         Block(world,V(0,-.15f,-44),V(24,.3f,64),"485867",true);
@@ -34,16 +39,19 @@ public partial class Main
                 Block(world,V(side*7.25f,3.15f,z),V(.65f,.2f,4.1f),"ffbb41");
                 Block(world,V(side*3,.012f,z),V(.12f,.018f,2.8f),"f9e2b4");
             }
-            Block(world,V(side*3.6f,2,-68),V(.28f,4,.28f),"164941");
+            Block(dock,V(side*3.6f,2,-68),V(.28f,4,.28f),"164941");
         }
-        foreach(float z in Humps){
+        MarkBumps(town,Humps);
+        Block(dock,V(0,.018f,-63),V(6,.03f,8),"30be88");
+        Block(dock,V(0,4,-68),V(7.5f,1,.35f),"164941");
+        Sign(dock,"TESLİMAT   /   01",V(0,4,-67.8f),.009f);
+        for(int j=0;j<5;j++)Block(dock,V(0,.018f,-55-j*.45f),V(5,.02f,.2f),"fff0cf");
+    }
+    void MarkBumps(Node3D world,float[] bumps){
+        foreach(float z in bumps){
             for(int n=-5;n<=5;n++)Block(world,V(n,.035f,z),V(1,.07f,2.8f),n%2==0?"ffb429":"192331");
             Sign(world,"YAVAŞ",V(4.1f,1.55f,z+3),.006f,"ffdf68");
         }
-        Block(world,V(0,.018f,-63),V(6,.03f,8),"30be88");
-        Block(world,V(0,4,-68),V(7.5f,1,.35f),"164941");
-        Sign(world,"TESLİMAT   /   01",V(0,4,-67.8f),.009f);
-        for(int j=0;j<5;j++)Block(world,V(0,.018f,-55-j*.45f),V(5,.02f,.2f),"fff0cf");
     }
     void CreateStrap(){
         AddChild(strap);
@@ -57,6 +65,7 @@ public partial class Main
         else{box.Sleeping=false;box.LinearVelocity=box.AngularVelocity=Vector3.Zero;}
     }
     void ResetDrive(){
+        reticle.Visible=true;
         condition=100;
         strapHealth=100;
         impactTime=0;
@@ -67,6 +76,7 @@ public partial class Main
         Tie(false);cam.Current=true;
     }
     void StartDrive(){
+        reticle.Visible=false;
         driving=true;chase.Current=true;
         UpdateKeys();
         Follow();
@@ -81,6 +91,7 @@ public partial class Main
         bool brake=KeyDown(Key.Space)>0 || Pressed(JoyButton.A);
         if(testing){
             gas=truck.Position.Z>(run==2?-62:-58)?1:0;
+            if(run==3)gas=truck.Position.Z>(stamped?Destination+1:TollZ+1)?.25f:0;
             brake=gas==0;steer=0;
         }
         speed=Mathf.MoveToward(speed,brake?0:gas*(gas>0?12:5),dt*(brake?14:gas==0?2:4));
@@ -88,7 +99,7 @@ public partial class Main
         float turn=Mathf.Clamp(yaw+steer*speed*.17f*dt,-1.32f,1.32f);
         var pos=truck.Position+new Basis(Vector3.Up,turn)*Vector3.Forward*speed*dt;
         float edge=5.8f-1.2f*Mathf.Cos(turn)-2.4f*Mathf.Abs(Mathf.Sin(turn));
-        if(Mathf.Abs(pos.X)>edge || pos.Z< -72 || pos.Z> -6){
+        if(Mathf.Abs(pos.X)>edge || pos.Z<Destination-9 || pos.Z> -6){
             speed=0;
             turn=Mathf.MoveToward(yaw,0,dt*2);
             pos=truck.Position;
@@ -96,7 +107,7 @@ public partial class Main
         yaw=turn;
         impactTime-=dt;
         pos.Y=0;
-        foreach(float z in Humps){
+        foreach(float z in Bumps){
             // Charge once when crossing the crest, including in reverse.
             if((truck.Position.Z>z)!=(pos.Z>z)){
                 CrossBump(speed);
@@ -104,19 +115,21 @@ public partial class Main
             float dist=Mathf.Abs(pos.Z-z);
             if(dist<1.7f)pos.Y+=.17f*(1+Mathf.Cos(dist*Mathf.Pi/1.7f));
         }
+        Customs(pos,dt);
         TrackMission(truck.Position,pos,dt);
         truck.Rotation=V(0,yaw,0);truck.Position=pos;
         if(tied)box.GlobalTransform=strap.GlobalTransform=truck.GlobalTransform*mount;
         Follow();
         var cargo=truck.ToLocal(box.Position);
         if(cargo.Y<.68f || Mathf.Abs(cargo.X)>1.45f || cargo.Z>2.65f)lost=true;
-        bool parked=Mathf.Abs(pos.X)<1.6f && Mathf.Abs(pos.Z+63)<2.7f && Mathf.Abs(speed)<.15f && !lost && cargo.Y<1.45f && cargo.Z<2.4f;
+        bool parked=Mathf.Abs(pos.X)<1.6f && Mathf.Abs(pos.Z-Destination)<2.7f && Mathf.Abs(speed)<.15f && !lost && cargo.Y<1.45f && cargo.Z<2.4f;
         parkTime=parked?parkTime+dt:0;
-        title.Text=$"03   /   TESLİMAT     {Mathf.Abs(speed)*3.6f:0} km/sa    •    {pos.DistanceTo(V(0,0,-63)):0} m    •    {(lost?"Kayıp":tied?"Bağlı":"Serbest")}    •    Sağlamlık %{condition}";
+        title.Text=$"03   /   TESLİMAT     {Mathf.Abs(speed)*3.6f:0} km/sa    •    {pos.DistanceTo(V(0,0,Destination)):0} m    •    {(lost?"Kayıp":tied?"Bağlı":"Serbest")}    •    Sağlamlık %{condition}";
         hint.Text=lost?"Koli düştü!    R basılı tutarak tekrar dene":
             impactTime>0?impact:
-            pos.Z> -46?"Sarı tümseklerde Shift ile yavaşla   •   Sınır 15 km/sa":
-            pos.Z< -65.7f?"S ile geri gel":"Yeşil alanı ortala ve frenle";
+            Seaside && !stamped && Mathf.Abs(pos.Z-TollZ)<10?"Turuncu alanda frenle ve 1 saniye bekle":
+            pos.Z>Bumps[^1]?"Sarı tümseklerde Shift ile yavaşla   •   Sınır 15 km/sa":
+            pos.Z<Destination-2.7f?"S ile geri gel":"Yeşil alanı ortala ve frenle";
         if(usingPad)hint.Text=hint.Text.Replace("Shift","LB").Replace("R basılı","B basılı").Replace("S ile","LT ile");
         if(parkTime>.8f){
             done=true;speed=0;
