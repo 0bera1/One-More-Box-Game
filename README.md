@@ -1,4 +1,14 @@
-# One More Box! 0.4 • Teslimat ekonomisi
+# One More Box! 0.5 • Görevler
+
+Başlangıç menüsünde fareyle veya 1–3 ile koliyi, oklarla görevi seç. Enter ile yüklemeye başla. Esc ile mola ver, B ile menüye dön. F11 tam ekranı değiştirir. Menüde F10 oyunu kapatır.
+
+| Görev | Hasarsız teslimat primi |
+| --- | --- |
+| Mahalle | Standart ücret, süre sınırı yok |
+| Ekspres | Direksiyona geçtikten sonra 14 saniye içinde parkı tamamlarsan +90 TL |
+| Slalom | Sol, sağ, sol sırasındaki kapılardan doğru geçtiğin her biri için +45 TL |
+
+Slalomda kamyonetin merkezini kapının ortasından en fazla 1,25 m uzakta tut. Kapı başına ilk geçiş sayılır. Prim kaçsa bile temel ücret geçerlidir. Rekorlar hasarsız sürüşlerde tutulur. Slalom rekoru için üç kapıyı da geç. Kayıt dosyasının önceki sürümü delivery.cfg.bak olarak korunur.
 
 Windows paketinde build\OneMoreBox.exe dosyasını aç. Kaynaktan çalıştırmak için geliştirme bölümüne bak.
 

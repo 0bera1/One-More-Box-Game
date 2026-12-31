@@ -102,6 +102,7 @@ public partial class Main
             float dist=Mathf.Abs(pos.Z-z);
             if(dist<1.7f)pos.Y+=.17f*(1+Mathf.Cos(dist*Mathf.Pi/1.7f));
         }
+        TrackMission(truck.Position,pos,dt);
         truck.Rotation=V(0,yaw,0);truck.Position=pos;
         if(tied)box.GlobalTransform=strap.GlobalTransform=truck.GlobalTransform*mount;
         Follow();
@@ -117,7 +118,8 @@ public partial class Main
         if(parkTime>.8f){
             done=true;speed=0;
             string grade=condition==100?"KUSURSUZ":condition==0?"KULLANILAMAZ":"HASARLI";
-            int earned=Payment();
+            FinishMission();
+            int earned=Payment()+Bonus();
             cash+=earned;
             SaveCareer();
             title.Text=$"TESLİM EDİLDİ    /    {grade}    /    %{condition} sağlam    /    +{earned} TL    /    {elapsed:0.0} sn";

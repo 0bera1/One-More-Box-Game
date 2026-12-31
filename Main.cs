@@ -11,10 +11,12 @@ public partial class Main : Node3D
     int frame;
     public override void _Ready(){
         Yard();
+        BuildGates();
+        BuildMenu();
         AddChild(player);
         player.AddChild(new CollisionShape3D{Shape=new CapsuleShape3D{Radius=.28f,Height=1.76f},Position=V(0,.88f,0)});
         player.AddChild(cam);
-        var hud=new CanvasLayer{Name="HUD"}; AddChild(hud);
+        AddChild(hud);
         void Text(Label l,float y,int font,string msg,string color){
             hud.AddChild(l);
             l.AnchorLeft=l.AnchorRight=.5f; l.AnchorTop=l.AnchorBottom=y;
@@ -25,6 +27,7 @@ public partial class Main : Node3D
         }
         Text(title,.065f,24,"","ffdc73");
         Text(status,.13f,17,"","ffffff");
+        Text(objective,.185f,18,"","7debd3");
         Text(new Label(),.5f,24,"•","ffffff");
         Text(hint,.84f,24,"","ffffff");
         Text(keys,.94f,17,"WASD  Yürü      E / Sol tık  Al • Bırak      Sağ tuş + fare  Döndür      Tekerlek  Mesafe      R  Basılı tut • Sıfırla      Esc  Duraklat","ffffff");
@@ -32,9 +35,17 @@ public partial class Main : Node3D
         Input.MouseMode=Input.MouseModeEnum.Captured;
         LoadCareer();
         Reset();
+        OpenMenu(true);
+        if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview"))CapturePreview();
+    }
+    async void CapturePreview(){
+        await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
+        GetViewport().GetTexture().GetImage().SavePng("user://menu-preview.png");
+        GetTree().Quit();
     }
     void Reset(){
         ResetDrive();
+        ResetMission();
         locked=false;
         SelectJob(job);
         done=held=toggle=false; elapsed=settled=resetTimer=0;reach=1.65f;
@@ -43,10 +54,16 @@ public partial class Main : Node3D
         box.Position=V(0,.33f,3.25f);box.Rotation=box.LinearVelocity=box.AngularVelocity=Vector3.Zero;
         box.Sleeping=false;box.GravityScale=1;
     }
-    bool Paused=>!testing && Input.MouseMode!=Input.MouseModeEnum.Captured;
+    bool Paused=>menu.Visible;
     public override void _Input(InputEvent e){
         if(e is InputEventKey k && k.Pressed && !k.Echo){
-            if(k.Keycode==Key.Escape){Input.MouseMode=Paused?Input.MouseModeEnum.Captured:Input.MouseModeEnum.Visible;return;}
+            if(k.Keycode==Key.F11){
+                var window=GetWindow();
+                window.Mode=window.Mode==Window.ModeEnum.Fullscreen?Window.ModeEnum.Windowed:Window.ModeEnum.Fullscreen;
+                return;
+            }
+            if(Paused){MenuKey(k.Keycode);return;}
+            if(k.Keycode==Key.Escape){OpenMenu(false);return;}
             if(!Paused && !done){
                 if(!locked){
                     if(k.Keycode==Key.Key1)SelectJob(0);
@@ -58,11 +75,10 @@ public partial class Main : Node3D
                 if(k.Keycode==Key.Q && !driving && settled>.65f) Tie(!tied);
                 if(k.Keycode==Key.E && !driving)toggle=true;
             }
-            if(k.Keycode==Key.Enter && done && !Paused)Reset();
+            if(k.Keycode==Key.Enter && done){Reset();OpenMenu(true);}
         }
-        if(driving || done)return;
+        if(driving || done || Paused)return;
         if(e is InputEventMouseButton b && b.Pressed){
-            if(Paused){Input.MouseMode=Input.MouseModeEnum.Captured;return;}
             if(b.ButtonIndex==MouseButton.Left)toggle=true;
             if(b.ButtonIndex==MouseButton.WheelUp)reach=Mathf.Min(2.4f,reach+.13f);
             if(b.ButtonIndex==MouseButton.WheelDown)reach=Mathf.Max(.85f,reach-.13f);
@@ -99,13 +115,14 @@ public partial class Main : Node3D
     static int KeyDown(Key k)=>Input.IsPhysicalKeyPressed(k)?1:0;
     public override void _PhysicsProcess(double delta){
         float dt=(float)delta;
-        if(Paused){hint.Text="Duraklatıldı   •   Devam için tıkla";if(!box.Freeze){savedSpeed=box.LinearVelocity;savedSpin=box.AngularVelocity;box.Freeze=true;}return;}
+        if(Paused){if(!box.Freeze){savedSpeed=box.LinearVelocity;savedSpin=box.AngularVelocity;box.Freeze=true;}return;}
         if(box.Freeze && !tied){box.Freeze=false;box.LinearVelocity=savedSpeed;box.AngularVelocity=savedSpin;}
         resetTimer=KeyDown(Key.R)>0?resetTimer+dt:0;
         if(resetTimer>.8f || box.Position.Y < -4)Reset();
         if(testing)TestStep();
         ShowContract();
         if(done){hint.Text="Bir kutu daha?    Enter   •   Tekrar oyna";return;}
+        objective.Text=GoalText();
         elapsed+=dt;
         if(driving){Drive(dt);return;}
         var move=V(KeyDown(Key.D)-KeyDown(Key.A),0,KeyDown(Key.S)-KeyDown(Key.W));

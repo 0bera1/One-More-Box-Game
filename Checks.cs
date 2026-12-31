@@ -59,6 +59,44 @@ public partial class Main
         }
         if(frame==2201){
             GD.Print("PASS contracts, payments, strap break and upgrade");
+            Check(deliveries==2 && perfect==1 && bestMs[0]>0,"career totals");
+            Reset();
+            briefing=true;
+            MenuKey(Key.Right);
+            Check(mission==Mission.Express && !arches.Visible,"express selection");
+            driveTime=Deadline;
+            Check(Bonus()==90,"exact deadline");
+            driveTime+=.01f;
+            Check(Bonus()==0,"late");
+            MenuKey(Key.Right);
+            Check(arches.Visible && driveTime==0,"slalom selection");
+            foreach(var gate in Gates){
+                TrackMission(gate+Vector3.Back,gate+Vector3.Forward,1);
+                TrackMission(gate+Vector3.Forward,gate+Vector3.Back,1);
+                TrackMission(gate+Vector3.Back,gate+Vector3.Forward,1);
+            }
+            Check(hits==3 && Bonus()==135,"no repeat gate bonus");
+            FinishMission();
+            Check(bestMs[2]==9000,"slalom record");
+            condition=99;
+            Check(Bonus()==0,"damage cancels bonus");
+            ResetMission();
+            TrackMission(V(0,0,-17),V(0,0,-19),1);
+            Check(nextGate==1 && hits==0,"missed gate");
+            testSave="user://check-"+System.Guid.NewGuid().ToString("N")+".cfg";
+            SaveCareer();
+            cash=71;SaveCareer();
+            cash=0;bestMs[2]=0;LoadCareer();
+            Check(!saveFailed && cash==71 && bestMs[2]==9000,"save reload");
+            var backup=new ConfigFile();
+            Check(backup.Load(testSave+".bak")==Error.Ok && backup.GetValue("career","cash").AsInt32()==50,"previous save");
+            DirAccess.RemoveAbsolute(testSave);
+            DirAccess.RemoveAbsolute(testSave+".bak");
+            testSave=null;
+        }
+        if(frame==2202){
+            GD.Print("PASS mission rules, records, save reload and backup");
+            GD.Print("ALL TESTS PASSED");
             GetTree().Quit();
         }
     }

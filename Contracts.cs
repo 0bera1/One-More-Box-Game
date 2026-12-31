@@ -14,21 +14,31 @@ public partial class Main
     bool reinforced,locked,saveFailed;
     CargoType Cargo=>Jobs[job];
     const int UpgradePrice=350;
-    const string SavePath="user://delivery.cfg";
+    string SavePath=>testing?testSave:"user://delivery.cfg";
+    string testSave;
 
     void LoadCareer(){
-        if(testing || !FileAccess.FileExists(SavePath))return;
+        if(SavePath==null || !FileAccess.FileExists(SavePath))return;
         var cfg=new ConfigFile();
         if(cfg.Load(SavePath)!=Error.Ok){saveFailed=true;return;}
         cash=cfg.GetValue("career","cash",0).AsInt32();
         reinforced=cfg.GetValue("career","reinforced",false).AsBool();
+        deliveries=cfg.GetValue("career","deliveries",0).AsInt32();
+        perfect=cfg.GetValue("career","perfect",0).AsInt32();
+        for(int i=0;i<bestMs.Length;i++)bestMs[i]=cfg.GetValue("records",i.ToString(),0).AsInt32();
     }
     void SaveCareer(){
-        if(testing || saveFailed)return;
+        if(SavePath==null || saveFailed)return;
         var cfg=new ConfigFile();
         cfg.SetValue("career","cash",cash);
         cfg.SetValue("career","reinforced",reinforced);
-        saveFailed=cfg.Save(SavePath)!=Error.Ok;
+        cfg.SetValue("career","deliveries",deliveries);
+        cfg.SetValue("career","perfect",perfect);
+        for(int i=0;i<bestMs.Length;i++)cfg.SetValue("records",i.ToString(),bestMs[i]);
+        string temp=SavePath+".tmp";
+        saveFailed=cfg.Save(temp)!=Error.Ok ||
+            (FileAccess.FileExists(SavePath) && DirAccess.CopyAbsolute(SavePath,SavePath+".bak")!=Error.Ok) ||
+            DirAccess.RenameAbsolute(temp,SavePath)!=Error.Ok;
     }
     void SelectJob(int index){
         job=index;
