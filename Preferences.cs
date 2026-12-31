@@ -1,0 +1,112 @@
+using Godot;
+
+public partial class Main
+{
+    readonly CanvasLayer options=new(){Layer=7};
+    static readonly string[] Settings={"Ses","Bakış hassasiyeti","Yaya görüş açısı","Dikey bakış","Ekran","Kare sınırı"};
+    static readonly int[] FrameCaps={60,90,120,144,165,240,0};
+    readonly Label[] values=new Label[Settings.Length];
+    int option,sensitivity=100,viewAngle=74,cap=2;
+    bool fullscreen,inverted;
+    float LookScale=>sensitivity*.01f;
+    int Vertical=>inverted?-1:1;
+    Button settingsButton;
+    void BuildSettings(){
+        AddChild(options);
+        options.Visible=false;
+        var shade=new ColorRect{Color=new Color("081a2bb0")};
+        options.AddChild(shade);
+        shade.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        var center=new CenterContainer();
+        options.AddChild(center);
+        center.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        var panel=new PanelContainer{CustomMinimumSize=new Vector2(650,0)};
+        center.AddChild(panel);
+        var skin=new StyleBoxFlat{BgColor=new Color("102f42fa")};
+        skin.SetCornerRadiusAll(14);skin.SetContentMarginAll(28);
+        panel.AddThemeStyleboxOverride("panel",skin);
+        var stack=new VBoxContainer();
+        stack.AddThemeConstantOverride("separation",14);
+        panel.AddChild(stack);
+        var label=new Label{Text="AYARLAR"};
+        label.AddThemeFontSizeOverride("font_size",30);
+        label.AddThemeColorOverride("font_color",amber);
+        stack.AddChild(label);
+        for(int i=0;i<Settings.Length;i++){
+            int index=i;
+            var row=new HBoxContainer();
+            stack.AddChild(row);
+            values[i]=new Label{CustomMinimumSize=new Vector2(420,44),VerticalAlignment=VerticalAlignment.Center};
+            values[i].AddThemeFontSizeOverride("font_size",19);
+            row.AddChild(values[i]);
+            foreach(int dir in new[]{-1,1}){
+                var button=ActionButton(row,dir<0?"–":"+",dir<0?Key.Left:Key.Right);
+                button.ButtonDown+=()=>option=index;
+            }
+        }
+        stack.AddChild(new Label{Text="Yön tuşlarıyla seç ve değiştir   •   Enter ile kaydet"});
+        ActionButton(stack,"Kaydet ve dön",Key.Enter);
+    }
+    void ApplyPreferences(){
+        cam.Fov=viewAngle;
+        ApplyVolume();
+        if(testing || IsPreview)return;
+        Engine.MaxFps=FrameCaps[cap];
+        var window=GetWindow();
+        var mode=fullscreen?Window.ModeEnum.Fullscreen:Window.ModeEnum.Windowed;
+        if(window.Mode!=mode && (fullscreen || window.Mode==Window.ModeEnum.Fullscreen))window.Mode=mode;
+    }
+    void ShowOptions(){
+        options.Visible=true;
+        menu.Visible=false;
+        for(int i=0;i<values.Length;i++){
+            string value=i switch{
+                0=>$"%{volume}",1=>$"%{sensitivity}",2=>$"{viewAngle}°",
+                3=>inverted?"Ters":"Normal",4=>fullscreen?"Tam ekran":"Pencere",
+                _=>FrameCaps[cap]==0?"Sınırsız":$"{FrameCaps[cap]} FPS"
+            };
+            values[i].Text=(option==i?"›  ":"    ")+Settings[i]+"     "+value;
+            values[i].Modulate=i==option?mint:Colors.White;
+        }
+    }
+    void SettingsKey(Key key){
+        int dir=key==Key.Right?1:key==Key.Left?-1:0;
+        if(key==Key.Up || key==Key.Down)option=(option+values.Length+(key==Key.Up?-1:1))%values.Length;
+        if(dir!=0){
+            switch(option){
+                case 0:volume=Mathf.Clamp(volume+10*dir,0,100);break;
+                case 1:sensitivity=Mathf.Clamp(sensitivity+10*dir,30,220);break;
+                case 2:viewAngle=Mathf.Clamp(viewAngle+2*dir,60,100);break;
+                case 3:inverted=!inverted;break;
+                case 4:fullscreen=!fullscreen;break;
+                case 5:cap=(cap+FrameCaps.Length+dir)%FrameCaps.Length;break;
+            }
+            ApplyPreferences();
+            Play(Effect.Click);
+        }
+        if(key==Key.Enter || key==Key.Escape || key==Key.F2){
+            SaveCareer();
+            options.Visible=false;
+            menu.Visible=true;
+            RefreshMenu();
+        }else ShowOptions();
+    }
+    void ReadPreferences(ConfigFile cfg){
+        int Read(string name,int fallback,int min,int max){
+            var v=cfg.GetValue("settings",name,fallback);
+            return v.VariantType==Variant.Type.Int && v.AsInt64()>=min && v.AsInt64()<=max?v.AsInt32():fallback;
+        }
+        sensitivity=Read("look",100,30,220);
+        viewAngle=Read("fov",74,60,100);
+        cap=Read("fps",2,0,FrameCaps.Length-1);
+        inverted=cfg.GetValue("settings","invert",false).AsBool();
+        fullscreen=cfg.GetValue("settings","fullscreen",false).AsBool();
+    }
+    void WritePreferences(ConfigFile cfg){
+        cfg.SetValue("settings","look",sensitivity);
+        cfg.SetValue("settings","fov",viewAngle);
+        cfg.SetValue("settings","fps",cap);
+        cfg.SetValue("settings","invert",inverted);
+        cfg.SetValue("settings","fullscreen",fullscreen);
+    }
+}

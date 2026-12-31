@@ -37,6 +37,7 @@ public partial class Main
             if(!ValidCareer(cfg))continue;
             cash=cfg.GetValue("career","cash",0).AsInt32();
             volume=cfg.GetValue("settings","volume",60).AsInt32();
+            ReadPreferences(cfg);
             reinforced=cfg.GetValue("career","reinforced",false).AsBool();
             deliveries=cfg.GetValue("career","deliveries",0).AsInt32();
             perfect=cfg.GetValue("career","perfect",0).AsInt32();
@@ -57,11 +58,12 @@ public partial class Main
         saveFailed=any;
     }
     void SaveCareer(){
-        if(SavePath==null || saveFailed)return;
+        if(SavePath==null || saveFailed || IsPreview)return;
         using var cfg=new ConfigFile();
         cfg.SetValue("career","version",SaveVersion);
         cfg.SetValue("career","cash",cash);
         cfg.SetValue("settings","volume",volume);
+        WritePreferences(cfg);
         cfg.SetValue("career","reinforced",reinforced);
         cfg.SetValue("career","deliveries",deliveries);
         cfg.SetValue("career","perfect",perfect);

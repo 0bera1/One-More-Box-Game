@@ -119,6 +119,17 @@ public partial class Main
             TrackMission(V(0,0,-17),V(0,0,-19),1);
             Check(nextGate==1 && hits==0,"missed gate");
             testSave="user://check-"+System.Guid.NewGuid().ToString("N")+".cfg";
+            MenuKey(Key.F2);
+            Check(options.Visible && PadKey(JoyButton.DpadUp)==Key.Up,"options navigation");
+            MenuKey(Key.Down);MenuKey(Key.Right);
+            MenuKey(Key.Down);MenuKey(Key.Left);
+            MenuKey(Key.Down);MenuKey(Key.Right);
+            MenuKey(Key.Down);MenuKey(Key.Right);
+            MenuKey(Key.Down);MenuKey(Key.Right);
+            MenuKey(Key.Enter);
+            sensitivity=100;inverted=fullscreen=false;cap=2;viewAngle=74;
+            LoadCareer();
+            Check(!options.Visible && sensitivity==110 && viewAngle==72 && inverted && fullscreen && cap==3,"preferences reload");
             EnterGarage();
             GarageKey(Key.Left);GarageKey(Key.Enter);
             Check(garage.Visible && paintIndex==0 && trial==5,"locked finish");
@@ -156,6 +167,7 @@ public partial class Main
             invalid.Clear();invalid.SetValue("career","cash",71);invalid.Save(testSave);
             LoadCareer();
             Check(!saveFailed && cash==71 && !reinforced && deliveries==0 && volume==60,"legacy career");
+            Check(sensitivity==100 && viewAngle==74 && !fullscreen && !inverted,"legacy preferences");
             DirAccess.RemoveAbsolute(testSave);
             testSave=null;
         }

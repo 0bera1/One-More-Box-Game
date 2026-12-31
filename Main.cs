@@ -9,6 +9,7 @@ public partial class Main : Node3D
     bool held,done,toggle,testing;
     float reach=1.65f,resetTimer,settled,elapsed;
     int frame;
+    bool IsPreview;
     public override void _Ready(){
         Yard();
         BuildRacks();
@@ -16,6 +17,7 @@ public partial class Main : Node3D
         BuildGates();
         BuildMenu();
         BuildGarage();
+        BuildSettings();
         AddChild(player);
         player.AddChild(new CollisionShape3D{Shape=new CapsuleShape3D{Radius=.28f,Height=1.76f},Position=V(0,.88f,0)});
         player.AddChild(cam);
@@ -37,16 +39,20 @@ public partial class Main : Node3D
         Text(guidance,.25f,18,"","7debd3");
         Text(keys,.94f,17,"WASD  Yürü      E / Sol tık  Al • Bırak      Sağ tuş + fare  Döndür      Tekerlek  Mesafe      R  Basılı tut • Sıfırla      Esc  Duraklat","ffffff");
         testing=System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--test");
+        IsPreview=System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a.StartsWith("--preview"));
         Input.MouseMode=Input.MouseModeEnum.Captured;
         LoadCareer();
         enamel.AlbedoColor=new Color(Finishes[paintIndex].Color);
         BuildSounds();
+        ApplyPreferences();
         Reset();
         OpenMenu(true);
         Input.JoyConnectionChanged+=PadConnection;
         var devices=Input.GetConnectedJoypads();
         if(devices.Count>0 && !testing){pad=devices[0];InputHints(true);}
-        if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview-load")){
+        if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview-settings")){
+            ShowOptions();CapturePreview("settings");
+        }else if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview-load")){
             ResumeGame();
             player.Position=V(0,.03f,-2.8f);
             cam.Rotation=Vector3.Zero;
@@ -87,7 +93,7 @@ public partial class Main : Node3D
         box.Position=V(0,.33f,3.25f);box.Rotation=box.LinearVelocity=box.AngularVelocity=Vector3.Zero;
         box.Sleeping=false;box.GravityScale=1;
     }
-    bool Paused=>menu.Visible || garage.Visible;
+    bool Paused=>menu.Visible || garage.Visible || options.Visible;
     public override void _ExitTree()=>Input.JoyConnectionChanged-=PadConnection;
     public override void _Input(InputEvent e){
         if(testing)return;
@@ -102,8 +108,10 @@ public partial class Main : Node3D
             InputHints(false);
         if(e is InputEventKey k && k.Pressed && !k.Echo){
             if(k.Keycode==Key.F11){
-                var window=GetWindow();
-                window.Mode=window.Mode==Window.ModeEnum.Fullscreen?Window.ModeEnum.Windowed:Window.ModeEnum.Fullscreen;
+                fullscreen=!fullscreen;
+                ApplyPreferences();
+                SaveCareer();
+                if(options.Visible)ShowOptions();
                 return;
             }
             if(Paused){MenuKey(k.Keycode);return;}
@@ -132,8 +140,8 @@ public partial class Main : Node3D
             if(held && Input.IsMouseButtonPressed(MouseButton.Right)){
                 box.AngularVelocity=Vector3.Up*Mathf.Clamp(-m.Relative.X*.45f,-5,5);return;
             }
-            player.RotateY(-m.Relative.X*.0026f);
-            cam.Rotation=V(Mathf.Clamp(cam.Rotation.X-m.Relative.Y*.0026f,-1.5f,1.45f),0,0);
+            player.RotateY(-m.Relative.X*.0026f*LookScale);
+            cam.Rotation=V(Mathf.Clamp(cam.Rotation.X-m.Relative.Y*.0026f*LookScale*Vertical,-1.5f,1.45f),0,0);
         }
     }
     bool Target(){

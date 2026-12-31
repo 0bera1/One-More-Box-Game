@@ -61,7 +61,10 @@ public partial class Main
                     choices[r*3+j]=ActionButton(row,r==0?$"{j+1}   {Jobs[j].Name}":Routes[j],Key.None);
             }
             if(i==7){
-                garageButton=ActionButton(stack,"G    Garaj",Key.G);
+                var tools=new HBoxContainer();
+                stack.AddChild(tools);
+                garageButton=ActionButton(tools,"G    Garaj",Key.G);
+                settingsButton=ActionButton(tools,"F2    Ayarlar",Key.F2);
                 var actions=new HBoxContainer();
                 actions.AddThemeConstantOverride("separation",10);
                 stack.AddChild(actions);
@@ -89,6 +92,7 @@ public partial class Main
     }
     void RefreshMenu(){
         garageButton.Visible=briefing;
+        settingsButton.Text=usingPad?"Back    Ayarlar":"F2    Ayarlar";
         garageButton.Text=(usingPad?"X":"G")+"    Garaj    •    "+Finishes[paintIndex].Name;
         foreach(var row in rows)row.Visible=briefing;
         lines[2].Visible=lines[4].Visible=!briefing;
@@ -133,7 +137,9 @@ public partial class Main
         Input.MouseMode=Input.MouseModeEnum.Captured;
     }
     void MenuKey(Key key){
+        if(options.Visible){SettingsKey(key);return;}
         if(garage.Visible){GarageKey(key);return;}
+        if(key==Key.F2){ShowOptions();return;}
         if(key==Key.M){
             volume=(volume+20)%120;
             ApplyVolume();

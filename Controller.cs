@@ -31,6 +31,10 @@ public partial class Main
     Key PadKey(JoyButton b){
         if(Paused){
             return b switch{
+                JoyButton.Back=>Key.F2,
+                JoyButton.DpadUp when options.Visible=>Key.Up,
+                JoyButton.DpadDown when options.Visible=>Key.Down,
+                JoyButton.B when options.Visible=>Key.Escape,
                 JoyButton.X when briefing=>Key.G,
                 JoyButton.B when garage.Visible=>Key.Escape,
                 JoyButton.A or JoyButton.Start=>Key.Enter,
@@ -57,8 +61,8 @@ public partial class Main
         float x=Axis(JoyAxis.RightX),y=Axis(JoyAxis.RightY);
         if(held && Pressed(JoyButton.X))box.AngularVelocity=Vector3.Up*(-4*x);
         else{
-            player.RotateY(-x*dt*2.65f);
-            cam.Rotation=V(Mathf.Clamp(cam.Rotation.X-y*dt*2,-1.5f,1.45f),0,0);
+            player.RotateY(-x*dt*2.65f*LookScale);
+            cam.Rotation=V(Mathf.Clamp(cam.Rotation.X-y*dt*2*LookScale*Vertical,-1.5f,1.45f),0,0);
         }
         float adjust=(Pressed(JoyButton.RightShoulder)?1:0)-(Pressed(JoyButton.LeftShoulder)?1:0);
         reach=Mathf.Clamp(reach+adjust*dt,.85f,2.4f);

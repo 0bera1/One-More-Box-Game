@@ -1,4 +1,8 @@
-# One More Box! 0.12 • Sürüş ve park
+# One More Box! 0.13 • Ayarlar
+
+Ana menüde veya molada F2 (gamepad Back) ile ayarlara gir. Yön tuşlarıyla değiştir, Enter veya A ile kaydet. Ses, bakış hassasiyeti, yaya görüş açısı, ters dikey bakış, tam ekran ve kare sınırı kaydedilir. F11 oyun sırasında da kullanılabilir.
+
+## Sürüş ve park
 
 Yol kenarına sürtünürsen kamyonet bariyer boyunca kayar. Bariyere doğru hızın 1,5 m/sn üzerindeyse koliler hasar alır. Park için kamyonetin dört köşesini de yeşil alana getir ve 0,8 saniye dur. C ile seçilen kaput kamerası geri giderken kasaya döner.
 
