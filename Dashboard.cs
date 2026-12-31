@@ -79,7 +79,7 @@ public partial class Main
         velocity.Text=$"{km:00}";
         velocity.Modulate=km>15 && System.Array.Exists(Bumps,z=>truck.Position.Z-z is >0 and <10)?danger:Colors.White;
         distance.Text=$"{(speed<0?L("Geri","Reverse"):L("Hedef","Target"))}    {truck.Position.DistanceTo(V(0,0,Destination)):0} m";
-        loadName.Text=lost?L("Koli düştü","Box lost"):$"{Count} × {JobName}";
+        loadName.Text=lost?L("Koli düştü","Box lost"):LoadTitle;
         loadValue.Text=lost?"—":L($"%{condition}",$"{condition}%");
         integrityBar.AnchorRight=lost?0:condition/100f;
         integrityBar.Color=condition>70?mint:condition>35?amber:danger;

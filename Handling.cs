@@ -13,7 +13,7 @@ public partial class Main
         if(normalSpeed<=1.5f || collisionCooldown>0)return;
         collisionCooldown=.65f;
         int severity=Mathf.CeilToInt((normalSpeed-1.5f)*2);
-        int loss=Mathf.Min(condition,severity*Cargo.Fragility*(tied?1:2));
+        int loss=Mathf.Min(condition,severity*LoadFragility*(tied?1:2));
         condition-=loss;
         impact=L($"Bariyere çarptın   •   −{loss} puan",$"Hit barrier   •   −{loss} points");
         impactTime=1.6f;

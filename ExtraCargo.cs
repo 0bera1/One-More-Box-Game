@@ -5,10 +5,54 @@ public partial class Main
     readonly Node3D[] racks=new Node3D[2];
     readonly MeshInstance3D[] wrapped=new MeshInstance3D[2];
     readonly CollisionShape3D[] rackShapes=new CollisionShape3D[2];
-    int packed;
+    readonly int[] rackJobs=new int[2];
+    int packed,nextJob;
+    int JobAt(int slot)=>slot==packed?job:rackJobs[slot];
+    string TypeName(int id)=>L(Jobs[id].Name,JobNames[id]);
+    bool Mixed=>packed>0 && (rackJobs[0]!=job || packed==2 && rackJobs[1]!=job);
+    string LoadTitle=>Mixed?L($"{Count} • Karma",$"{Count} • Mixed"):$"{Count} × {JobName}";
+    string Manifest(){
+        if(!Mixed)return LoadTitle;
+        string names=TypeName(rackJobs[0]);
+        for(int i=1;i<Count;i++)names+=" + "+TypeName(JobAt(i));
+        return names;
+    }
+    int LoadFragility{
+        get{
+            int risk=Cargo.Fragility;
+            for(int i=0;i<packed;i++)risk=Mathf.Max(risk,Jobs[rackJobs[i]].Fragility);
+            return risk;
+        }
+    }
+    void ChooseNext(Key key){
+        if(!CanAdd || onShift)return;
+        nextJob=key switch{
+            Key.Key1=>0,Key.Key2=>1,Key.Key3=>2,
+            Key.Left=>(nextJob+Jobs.Length-1)%Jobs.Length,
+            Key.Right=>(nextJob+1)%Jobs.Length,
+            _=>nextJob
+        };
+    }
+    string NextBoxHint(){
+        string controls=usingPad?"← →    /    Y":"1  2  3    /    G";
+        return controls+"    •    "+L("Ek koli","Extra box")+"    "+TypeName(nextJob)+
+            $"    +{Jobs[nextJob].Mass} kg    +{Jobs[nextJob].Fee} TL";
+    }
     int Count=>packed+1;
-    int GrossFee=>Cargo.Fee*Count;
-    int LoadMass=>Cargo.Mass*Count;
+    int GrossFee{
+        get{
+            int fee=Cargo.Fee;
+            for(int i=0;i<packed;i++)fee+=Jobs[rackJobs[i]].Fee;
+            return fee;
+        }
+    }
+    int LoadMass{
+        get{
+            int mass=Cargo.Mass;
+            for(int i=0;i<packed;i++)mass+=Jobs[rackJobs[i]].Mass;
+            return mass;
+        }
+    }
     bool CanAdd=>(!onShift || Count<Needed) && packed<racks.Length && !driving && !held && tied && settled>.65f;
     void BuildRacks(){
         for(int i=0;i<racks.Length;i++){
@@ -31,15 +75,18 @@ public partial class Main
             racks[i].Visible=false;
             rackShapes[i].Disabled=true;
         }
+        if(packed>0)SelectJob(rackJobs[0]);
         packed=0;
     }
     void RequestNext(){
         if(!CanAdd)return;
+        rackJobs[packed]=job;
         wrapped[packed].MaterialOverride=carton.MaterialOverride;
         racks[packed].Visible=true;
         rackShapes[packed].Disabled=false;
         packed++;
         Tie(false);
+        if(!onShift)SelectJob(nextJob);
         box.Position=V(0,.33f,3.25f);
         box.Rotation=Vector3.Zero;
         box.GravityScale=1;

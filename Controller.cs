@@ -59,6 +59,8 @@ public partial class Main
         return b switch{
             JoyButton.Start=>Key.Escape,
             JoyButton.DpadUp when driving=>Key.Tab,
+            JoyButton.DpadLeft when CanAdd=>Key.Left,
+            JoyButton.DpadRight when CanAdd=>Key.Right,
             JoyButton.A when done=>Key.Enter,
             JoyButton.A when !driving=>Key.E,
             JoyButton.X when !held=>Key.Q,

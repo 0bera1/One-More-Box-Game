@@ -1,4 +1,6 @@
-# One More Box! 0.25
+# One More Box! 0.26
+
+**Karma yük** serbest oyunda kullanılabilir. İlk koliyi bağladıktan sonra 1 / 2 / 3 veya gamepad sol / sağ ile sıradaki koli türünü seç. G veya Y ile depodan iste. En fazla üç kolinin ücretleri ve ağırlıkları toplanır. Kayış aşınmasını toplam ağırlık belirler. Kırılabilir koli varsa yükün tamamı iki kat hassastır. Vardiyada sipariş türü sabittir.
 
 **Garaj → Atölye** bölümünü G ve ardından Tab ile aç (gamepad X ve ardından Y). Oklarla parçayı seç, Enter veya A ile fiyatı görüp ikinci kez basarak satın al. Esc veya B onaydan vazgeçer. Kayış (350 TL) aşınmayı yarıya indirir. Fren kiti (600 TL) fren kuvvetini %25 artırır. Amortisörler (900 TL) tümsek hasarını %25 azaltır, kalan hasar yukarı yuvarlanır. Parçalar kalıcıdır. Eski kayıtlar açılır. Fren kiti veya amortisör alınca kayıt sürümü 2 olur. Daha önceki oyun sürümleri bu biçimi yükleyemez.
 

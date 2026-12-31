@@ -88,6 +88,11 @@ public partial class Main : Node3D
         }else if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview-garage")){
             EnterGarage();
             CapturePreview("garage");
+        }else if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview-mixed")){
+            ResumeGame();
+            SampleMixedLoad();
+            StartDrive();
+            CapturePreview("mixed");
         }else if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview-park")){
             ResumeGame();
             truck.Position=V(1.95f,0,Destination+4);
@@ -166,6 +171,7 @@ public partial class Main : Node3D
                     if(k.Keycode==Key.Key3)SelectJob(2);
                     if(k.Keycode==Key.U)Upgrade();
                 }
+                ChooseNext(k.Keycode);
                 if(k.Keycode==Key.G)RequestNext();
                 if(k.Keycode==Key.C && driving) hood=!hood;
                 if(k.Keycode==Key.Tab && driving)SwitchMap();
@@ -258,7 +264,7 @@ public partial class Main : Node3D
             title.Text=L($"02   /   {Count} koli yüklendi    •    ",$"02   /   Boxes loaded {Count}    •    ")+(tied?L("Kayış bağlı","Strapped"):L("Koli serbest","Loose"));
             hint.Text=player.Position.DistanceTo(truck.Position)<4.6f?L("Q   Kayış tak / çıkar       •       E   Direksiyona geç","Q   Toggle strap       •       E   Drive"):L("Kamyonete yaklaş","Move closer to the truck");
         }
-        if(CanAdd)hint.Text+=$"     •     {(usingPad?"Y":"G")}   {L("Bir koli daha","One more box")} (+{Cargo.Fee} TL)";
+        if(CanAdd && !onShift)guidance.Text=NextBoxHint();
         if(onShift){
             title.Text=$"{ShiftNumber}    /    {RouteName}    /    {Count} • {Needed}    /    {JobName}";
             if(!ReadyToLeave && settled>.65f)hint.Text=tied?

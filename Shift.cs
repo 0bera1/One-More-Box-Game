@@ -38,7 +38,7 @@ public partial class Main
     void SettleOrder(){
         if(!onShift || !done || lost || orderAccepted || condition<80)return;
         var order=CurrentOrder;
-        if(mission!=order.Trip || job!=order.CargoId || Count!=order.Quantity)return;
+        if(Mixed || mission!=order.Trip || job!=order.CargoId || Count!=order.Quantity)return;
         orderAccepted=true;
         completedOrders++;
         if(completedOrders%3==0)shiftPay=300;

@@ -21,6 +21,18 @@ public partial class Main
         float desired=Mathf.Atan2(truck.Position.X-Bend(truck.Position.Z-5),5);
         return Mathf.Clamp((desired-yaw)*9,-1,1);
     }
+    void SampleMixedLoad(){
+        SelectJob(1);
+        locked=true;
+        for(int i=0;i<3;i++){
+            box.Position=truck.Position+V(0,1.16f,1.15f);
+            settled=1;
+            Tie(true);
+            if(i==2)break;
+            ChooseNext(i==0?Key.Key1:PadKey(JoyButton.DpadLeft));
+            RequestNext();
+        }
+    }
     int startingCash;
     void StartCityTest(Mission route,int id){
         startingCash=cash;
@@ -339,7 +351,7 @@ public partial class Main
             onShift=false;completedOrders=0;LoadCareer();Reset();
             Check(onShift && Needed==2 && !ReadyToLeave && Seaside,"resume shift");
             done=true;SettleOrder();Check(completedOrders==2,"insufficient load");
-            packed=1;SettleOrder();SettleOrder();
+            settled=1;Tie(true);RequestNext();SettleOrder();SettleOrder();
             Check(completedOrders==3 && shiftPay==300,"shift payout");
             SwitchMode();
             Check(!onShift && completedOrders==3 && shiftPay==0,"free mode");
@@ -431,6 +443,32 @@ public partial class Main
             DirAccess.RemoveAbsolute(testSave);
             DirAccess.RemoveAbsolute(testSave+".bak");testSave=null;
             GD.Print("PASS workshop purchases, braking, protection and save");
+            mission=Mission.Local;rain=false;Reset();
+            SampleMixedLoad();
+            Check(Count==3 && Mixed && job==2 && rackJobs[0]==1 && rackJobs[1]==0,"order of mixed cargo");
+            Check(LoadMass==22 && GrossFee==510 && LoadFragility==2 && box.Mass==12,"mixed totals");
+            Check(Manifest().Contains(JobName) && wrapped[0].MaterialOverride!=carton.MaterialOverride,"manifest and color");
+            ChooseNext(Key.Key2);RequestNext();
+            Check(Count==3 && job==2,"full truck");
+            StartDrive();
+            CrossBump(5);
+            Check(condition==95 && strapHealth==91 && Payment()==484,"fragile rack affects entire shipment");
+            lost=true;
+            RetryLoad();
+            Check(Mixed && tied && LoadMass==22 && Payment()==510 && OnBed(),"mixed load retry");
+            startingCash=cash;
+            run=8;
+            StartDrive();
+        }
+        if(frame==15300){
+            Check(done && !lost && condition==100 && cash-startingCash==510 && bill[1].Text.Contains(Manifest()),"mixed delivery payment");
+            Reset();
+            Check(Count==1 && job==1 && !Mixed && GrossFee==210,"restore original contract");
+            onShift=true;completedOrders=2;Reset();
+            Tie(true);settled=1;
+            ChooseNext(Key.Key2);RequestNext();
+            Check(job==2 && !Mixed && Count==2 && LoadMass==24,"fixed shift cargo");
+            GD.Print("PASS mixed cargo, risk, retry, payment and fixed shift order");
             BenchEnd();
             GD.Print("ALL TESTS PASSED");
             GetTree().Quit();

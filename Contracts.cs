@@ -26,7 +26,7 @@ public partial class Main
         string info=!locked && usingPad?L("A   Koliyi al","A   Pick up box"):!locked?L("1 Standart   2 Kırılabilir   3 Ağır     |     ","1 Standard   2 Fragile   3 Heavy     /     ")+gear:
             tied?L($"Kayış %{strapHealth}",$"Strap {strapHealth}%"):strapHealth==0?L("Kayış koptu","Broken strap"):L("Kayış yok","No strap");
         if(onShift && !locked)info=L("En az %80 sağlamlık","At least 80% intact");
-        status.Text=done?wallet:$"{Count} × {JobName} · {LoadMass} kg · {GrossFee} TL     |     {wallet}     |     {info}";
+        status.Text=done?wallet:$"{LoadTitle} · {LoadMass} kg · {GrossFee} TL     |     {wallet}     |     {info}";
     }
     int Payment()=>lost?0:GrossFee*condition/100;
 
@@ -34,7 +34,7 @@ public partial class Main
         Play(Effect.Bump);
         int shock=Damage(velocity,true);
         if(shock==0)return;
-        int damage=Damage(velocity,tied)*Cargo.Fragility;
+        int damage=Damage(velocity,tied)*LoadFragility;
         int loss=Mathf.Min(condition,dampers?Mathf.CeilToInt(damage*.75f):damage);
         condition-=loss;
         impact=L($"Sert geçiş!   −{loss} puan   •   Tümseklerde 15 km/sa altına in",$"Hard landing!   −{loss} points   •   Stay below 15 km/h on bumps");

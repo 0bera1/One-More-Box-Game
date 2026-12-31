@@ -64,7 +64,7 @@ public partial class Main
         foreach(int side in new[]{-1,1})Block(strap,V(.335f*side,0,0),V(.04f,.65f,.11f),"ec3441");
     }
     void Tie(bool on){
-        if(on)Play(Effect.Buckle);
+        if(on){Play(Effect.Buckle);nextJob=job;}
         tied=strap.Visible=box.Freeze=on;
         if(on){mount=truck.GlobalTransform.AffineInverse()*box.GlobalTransform;strap.GlobalTransform=box.GlobalTransform;}
         else{box.Sleeping=false;box.LinearVelocity=box.AngularVelocity=Vector3.Zero;}
@@ -83,6 +83,7 @@ public partial class Main
         roll=0;AnimateTruck(0,0,false);
     }
     void StartDrive(){
+        guidance.Text="";
         RememberLoad();
         PlanMap();
         ToggleDash(true);
