@@ -47,7 +47,7 @@ public partial class Main
             JoyButton.A when done=>Key.Enter,
             JoyButton.A when !driving=>Key.E,
             JoyButton.X when !held=>Key.Q,
-            JoyButton.Y=>Key.C,
+            JoyButton.Y=>driving?Key.C:Key.G,
             _=>Key.None
         };
     }

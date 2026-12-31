@@ -1,4 +1,8 @@
-# One More Box! 0.8 • Sürüş göstergeleri
+# One More Box! 0.9 • Bir koli daha
+
+Kasaya bıraktığın koli durunca Q ile bağla. G (gamepad Y) ilk koliyi ön bölmeye sabitler ve depoya aynı türden yeni bir koli getirir. Depoya dönüp onu da yükle. Tek seferde üç koli taşıyabilirsin. İstediğin yükle yola çıkmak için yeni koli istemeden E kullan.
+
+Taban ücret ve kayışı yıpratan toplam ağırlık koli sayısıyla çarpılır. Görev primi sefer başına bir kez ödenir. Ön bölmedeki yükler sabittir. Son koli düşerse siparişin tamamı kaybedilir. Hasar tüm siparişin ücretini etkiler.
 
 Solda hız ve kalan mesafe, ortada görev ve prim durumu, sağda yük ile kayış sağlamlığı görünür. Tümseğe son 10 metrede hız 15 km/sa üstündeyse hız göstergesi kırmızıya döner. Park ederken ortadaki çubuk dolana kadar dur.
 

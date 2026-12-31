@@ -58,9 +58,9 @@ public partial class Main
         string gear=reinforced?"Güçlü kayış":$"U  Güçlü kayış al ({UpgradePrice} TL)";
         string info=!locked && usingPad?"A   Koliyi al":!locked?"1 Standart   2 Kırılabilir   3 Ağır     |     "+gear:
             tied?$"Kayış %{strapHealth}":strapHealth==0?"Kayış koptu":"Kayış yok";
-        status.Text=done?wallet:$"{Cargo.Name} · {Cargo.Mass} kg · {Cargo.Fee} TL     |     {wallet}     |     {info}";
+        status.Text=done?wallet:$"{Count} × {Cargo.Name} · {LoadMass} kg · {GrossFee} TL     |     {wallet}     |     {info}";
     }
-    int Payment()=>lost?0:Cargo.Fee*condition/100;
+    int Payment()=>lost?0:GrossFee*condition/100;
 
     void CrossBump(float velocity){
         Play(Effect.Bump);
@@ -71,7 +71,7 @@ public partial class Main
         impact=$"Sert geçiş!   −{loss} puan   •   Tümseklerde 15 km/sa altına in";
         impactTime=1.6f;
         if(!tied)return;
-        int wear=Mathf.CeilToInt(shock*Cargo.Mass/(reinforced?8f:4f));
+        int wear=Mathf.CeilToInt(shock*LoadMass/(reinforced?8f:4f));
         strapHealth=Mathf.Max(0,strapHealth-wear);
         if(strapHealth>0)return;
         Tie(false);

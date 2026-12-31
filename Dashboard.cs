@@ -61,14 +61,14 @@ public partial class Main
         velocity.Modulate=km>15 && System.Array.Exists(Bumps,z=>truck.Position.Z-z is >0 and <10)?danger:Colors.White;
         distance.Text=$"{(speed<0?"Geri":"Hedef")}    {truck.Position.DistanceTo(V(0,0,Destination)):0} m";
         journey.AnchorRight=Mathf.Clamp((truck.Position.Z+6)/(Destination+6),0,1);
-        loadName.Text=lost?"Koli düştü":Cargo.Name;
+        loadName.Text=lost?"Koli düştü":$"{Count} × {Cargo.Name}";
         loadValue.Text=lost?"—":$"%{condition}";
         integrityBar.AnchorRight=lost?0:condition/100f;
         integrityBar.Color=condition>70?mint:condition>35?amber:danger;
         strapValue.Text=tied?$"%{strapHealth}":strapHealth==0?"Koptu":"Serbest";
         strapBar.AnchorRight=tied?strapHealth/100f:0;
         strapBar.Color=strapHealth>35?amber:danger;
-        routeName.Text=$"{Routes[(int)mission].Replace('i','İ').ToUpperInvariant()}    /    {Cargo.Fee} TL     •     Bakiye {cash} TL";
+        routeName.Text=$"{Routes[(int)mission].Replace('i','İ').ToUpperInvariant()}    /    {GrossFee} TL     •     Bakiye {cash} TL";
         driveGoal.Text=GoalText().Replace("Hasar nedeniyle prim yok","Prim yok");
         parking.AnchorRight=parkTime>0?Mathf.Clamp(parkTime/.8f,0,1):
             Seaside && !stamped?Mathf.Clamp(stopTime,0,1):

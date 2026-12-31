@@ -1,7 +1,10 @@
 using Godot;
 public partial class Main
 {
-    Vector3 TestMove()=>frame>=460 && frame<639?Vector3.Forward:Vector3.Zero;
+    Vector3 TestMove(){
+        int step=run==4?(frame-5052)%370:frame-451;
+        return step is >=9 and <188?Vector3.Forward:Vector3.Zero;
+    }
     int run;
     void TestStep(){
         frame++;
@@ -132,6 +135,40 @@ public partial class Main
         }
         if(frame==5051){
             GD.Print("PASS coast drive, customs and payment");
+            Reset();SelectJob(0);
+            run=4;
+        }
+        if(run==4 && frame>=5052){
+            int step=(frame-5052)%370;
+            if(step==0){
+                player.Position=V(0,.03f,5);
+                player.Rotation=Vector3.Zero;
+                cam.Rotation=V(-.53f,0,0);
+            }
+            if(step==4)toggle=true;
+            if(step==8)cam.Rotation=Vector3.Zero;
+            if(step==189 && frame<6162){Check(held && box.Position.Z< -3.9f,"extra carry");toggle=true;}
+            if(step==349 && frame<6162){
+                Check(settled>.65f,"extra settled");
+                Tie(true);
+                if(packed<2){
+                    int old=packed;
+                    RequestNext();RequestNext();
+                    Check(packed==old+1 && !tied && !CanAdd && racks[old].Visible,"single stow");
+                }else{
+                    RequestNext();
+                    Check(Count==3 && tied && Payment()==360 && LoadMass==18,"three boxes");
+                    CrossBump(5);
+                    Check(strapHealth==93 && Payment()==349,"bundle wear and fee");
+                    lost=true;Check(Payment()==0,"bundle loss");
+                    Reset();
+                    Check(Count==1 && !racks[0].Visible && rackShapes[1].Disabled,"clear cargo");
+                    run=5;
+                }
+            }
+        }
+        if(frame==6142 && run==5){
+            GD.Print("PASS three physical pickups, stowage and risk");
             GD.Print("ALL TESTS PASSED");
             GetTree().Quit();
         }

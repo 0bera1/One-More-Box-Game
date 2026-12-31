@@ -11,6 +11,7 @@ public partial class Main : Node3D
     int frame;
     public override void _Ready(){
         Yard();
+        BuildRacks();
         BuildGates();
         BuildMenu();
         AddChild(player);
@@ -60,6 +61,7 @@ public partial class Main : Node3D
         GetTree().Quit();
     }
     void Reset(){
+        ClearRacks();
         ResetDrive();
         ResetMission();
         locked=false;
@@ -98,6 +100,7 @@ public partial class Main : Node3D
                     if(k.Keycode==Key.Key3)SelectJob(2);
                     if(k.Keycode==Key.U)Upgrade();
                 }
+                if(k.Keycode==Key.G)RequestNext();
                 if(k.Keycode==Key.C && driving) hood=!hood;
                 if(k.Keycode==Key.Q && !driving && settled>.65f) Tie(!tied);
                 if(k.Keycode==Key.E && !driving)toggle=true;
@@ -172,11 +175,14 @@ public partial class Main : Node3D
         settled=loaded?settled+dt:0;
         title.Text=$"ONE MORE BOX!     /     01     •     Koliyi kamyonete yükle     /     {elapsed:0.0} sn";
         hint.Text=held?"Kapıdan geç ve koliyi yeşil zemine bırak":focus?"E   •   Koliyi al":"Koliye yaklaş ve ortadaki noktayı üzerine getir";
+        if(packed>0 && !held && !focus && box.Position.Z>0)
+            hint.Text=$"Depodan {Count}. koliyi getir   •   {packed} koli kasada";
         if(resetTimer>0)hint.Text="Başa dönülüyor…";
         if(settled>.65f){
-            title.Text="02   /   Koli yüklendi     •     " + (tied?"Kayış bağlı":"Koli serbest");
+            title.Text=$"02   /   {Count} koli yüklendi    •    "+(tied?"Kayış bağlı":"Koli serbest");
             hint.Text=player.Position.DistanceTo(truck.Position)<4.6f?"Q   Kayış tak / çıkar       •       E   Direksiyona geç":"Kamyonete yaklaş";
         }
+        if(CanAdd)hint.Text+=$"     •     {(usingPad?"Y":"G")}   Bir koli daha (+{Cargo.Fee} TL)";
         if(usingPad)hint.Text=hint.Text.Replace("E   ","A   ").Replace("Q   ","X   ");
     }
 }
