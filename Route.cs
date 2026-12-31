@@ -51,6 +51,7 @@ public partial class Main
         foreach(int side in new[]{-1,1})Block(strap,V(.335f*side,0,0),V(.04f,.65f,.11f),"ec3441");
     }
     void Tie(bool on){
+        if(on)Play(Effect.Buckle);
         tied=strap.Visible=box.Freeze=on;
         if(on){mount=truck.GlobalTransform.AffineInverse()*box.GlobalTransform;strap.GlobalTransform=box.GlobalTransform;}
         else{box.Sleeping=false;box.LinearVelocity=box.AngularVelocity=Vector3.Zero;}
@@ -121,6 +122,7 @@ public partial class Main
             done=true;speed=0;
             string grade=condition==100?"KUSURSUZ":condition==0?"KULLANILAMAZ":"HASARLI";
             FinishMission();
+            Play(Effect.Receipt);
             int earned=Payment()+Bonus();
             cash+=earned;
             SaveCareer();

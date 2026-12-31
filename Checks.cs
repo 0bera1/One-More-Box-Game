@@ -14,6 +14,13 @@ public partial class Main
             if(!ok){GD.PrintErr($"FAIL {frame} {label} {box.Position} {player.Position}");GetTree().Quit(1);}
         }
         if(frame==1){
+            foreach(var sound in sounds.Values){
+                var wav=(AudioStreamWav)sound.Stream;
+                Check(wav.GetLength()>.05f && System.Array.Exists(wav.Data,b=>b!=0),"sound data");
+            }
+            volume=100;MenuKey(Key.M);
+            Check(volume==0 && sounds[Effect.Engine].VolumeDb<=-79,"mute");
+            MenuKey(Key.M);
             Check(DeadZone(.17f)==0 && DeadZone(-1)==-1 && DeadZone(1)==1,"stick dead zone");
             Check(PadKey(JoyButton.A)==Key.E && PadKey(JoyButton.X)==Key.Q,"controller pickup and strap");
             menu.Visible=true;briefing=true;
@@ -91,8 +98,8 @@ public partial class Main
             testSave="user://check-"+System.Guid.NewGuid().ToString("N")+".cfg";
             SaveCareer();
             cash=71;SaveCareer();
-            cash=0;bestMs[2]=0;LoadCareer();
-            Check(!saveFailed && cash==71 && bestMs[2]==9000,"save reload");
+            cash=0;bestMs[2]=0;volume=0;LoadCareer();
+            Check(!saveFailed && cash==71 && bestMs[2]==9000 && volume==20,"save reload");
             var backup=new ConfigFile();
             Check(backup.Load(testSave+".bak")==Error.Ok && backup.GetValue("career","cash").AsInt32()==50,"previous save");
             DirAccess.RemoveAbsolute(testSave);

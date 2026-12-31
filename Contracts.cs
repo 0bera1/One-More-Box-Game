@@ -22,6 +22,7 @@ public partial class Main
         var cfg=new ConfigFile();
         if(cfg.Load(SavePath)!=Error.Ok){saveFailed=true;return;}
         cash=cfg.GetValue("career","cash",0).AsInt32();
+        volume=Mathf.Clamp(cfg.GetValue("settings","volume",60).AsInt32(),0,100);
         reinforced=cfg.GetValue("career","reinforced",false).AsBool();
         deliveries=cfg.GetValue("career","deliveries",0).AsInt32();
         perfect=cfg.GetValue("career","perfect",0).AsInt32();
@@ -31,6 +32,7 @@ public partial class Main
         if(SavePath==null || saveFailed)return;
         var cfg=new ConfigFile();
         cfg.SetValue("career","cash",cash);
+        cfg.SetValue("settings","volume",volume);
         cfg.SetValue("career","reinforced",reinforced);
         cfg.SetValue("career","deliveries",deliveries);
         cfg.SetValue("career","perfect",perfect);
@@ -61,6 +63,7 @@ public partial class Main
     int Payment()=>lost?0:Cargo.Fee*condition/100;
 
     void CrossBump(float velocity){
+        Play(Effect.Bump);
         int shock=Damage(velocity,true);
         if(shock==0)return;
         int loss=Mathf.Min(condition,Damage(velocity,tied)*Cargo.Fragility);
@@ -72,6 +75,7 @@ public partial class Main
         strapHealth=Mathf.Max(0,strapHealth-wear);
         if(strapHealth>0)return;
         Tie(false);
+        Play(Effect.Snap);
         box.LinearVelocity=truck.GlobalBasis*Vector3.Forward*velocity;
         impact="Kayış koptu!   Gazı bırak ve yavaşla";
     }

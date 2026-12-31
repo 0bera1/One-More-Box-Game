@@ -1,4 +1,6 @@
-# One More Box! 0.5.1 • Görevler ve gamepad
+# One More Box! 0.6 • Ses efektleri
+
+Ana menüde veya molada M tuşuyla ya da ses düğmesiyle ses düzeyini değiştir. %100 sonrasında ses kapanır. Tercihin kariyer kaydında saklanır. Motor sesi sürüş hızına bağlıdır. Ses efektleri oyun içinde üretilir.
 
 ## Gamepad
 

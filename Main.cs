@@ -34,6 +34,7 @@ public partial class Main : Node3D
         testing=System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--test");
         Input.MouseMode=Input.MouseModeEnum.Captured;
         LoadCareer();
+        BuildSounds();
         Reset();
         OpenMenu(true);
         Input.JoyConnectionChanged+=PadConnection;
@@ -111,6 +112,7 @@ public partial class Main : Node3D
         return hit.Count>0 && hit["collider"].AsGodotObject()==box;
     }
     void Grip(bool take){
+        Play(Effect.Cardboard);
         if(take)locked=true;
         held=take;box.Sleeping=false;box.GravityScale=held?0:1;
         box.LinearVelocity=box.AngularVelocity=Vector3.Zero;
@@ -128,6 +130,7 @@ public partial class Main : Node3D
     }
     static int KeyDown(Key k)=>Input.IsPhysicalKeyPressed(k)?1:0;
     public override void _PhysicsProcess(double delta){
+        EngineSound();
         float dt=(float)delta;
         if(Paused){if(!box.Freeze){savedSpeed=box.LinearVelocity;savedSpin=box.AngularVelocity;box.Freeze=true;}return;}
         if(box.Freeze && !tied){box.Freeze=false;box.LinearVelocity=savedSpeed;box.AngularVelocity=savedSpin;}

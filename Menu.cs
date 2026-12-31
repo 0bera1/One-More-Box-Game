@@ -25,6 +25,7 @@ public partial class Main
                 int n=System.Array.IndexOf(choices,b);
                 if(n<3)SelectJob(n);
                 else{mission=(Mission)(n-3);ResetMission();}
+                Play(Effect.Click);
                 RefreshMenu();
             }else MenuKey(key);
         };
@@ -66,6 +67,7 @@ public partial class Main
                 play=ActionButton(actions,"ENTER    Başla",Key.Enter);
                 shop=ActionButton(actions,"U    Güçlü kayış • 350 TL",Key.U);
                 back=ActionButton(actions,"B    Görev seç",Key.B);
+                volumeButton=ActionButton(actions,"",Key.M);
                 ActionButton(actions,"F10    Çıkış",Key.F10);
             }
             var line=lines[i]=new Label();
@@ -128,6 +130,15 @@ public partial class Main
         Input.MouseMode=Input.MouseModeEnum.Captured;
     }
     void MenuKey(Key key){
+        if(key==Key.M){
+            volume=(volume+20)%120;
+            ApplyVolume();
+            SaveCareer();
+            Play(Effect.Click);
+            RefreshMenu();
+            return;
+        }
+        if(key!=Key.None)Play(Effect.Click);
         if(key==Key.F10){GetTree().Quit();return;}
         if(!briefing){
             if(key==Key.Escape || key==Key.Enter)ResumeGame();
