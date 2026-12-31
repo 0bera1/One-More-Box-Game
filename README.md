@@ -1,4 +1,6 @@
-# One More Box! 0.34
+# One More Box! 0.35
+
+F1 veya oyun sırasında gamepad Back ile rehberi aç. Yükleme, kayış, sürüş, rota primleri ve kariyer bölümleri arasında sol ve sağ tuşlarla geç. Rehber açıkken süre durur ve atadığın kontroller görünür.
 
 Oyun kumandasında titreşim şiddeti ve çubuk ölü bölgesi F2 ayarlarında değişir. Kayış bağlandığında, koptuğunda ve çarpışmalarda destekleyen kumandalar titreşir. Ana menüde Esc veya gamepad B ile çıkış onayını aç. Mola ekranında B (gamepad Y) ile işi bırakmadan önce onay ver.
 

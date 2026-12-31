@@ -81,6 +81,7 @@ public partial class Main
         var languageButton=ActionButton(languageRow,"",Key.F3);
         profileButton=ActionButton(languageRow,"",Key.P);
         dailyButton=ActionButton(languageRow,"",Key.J);
+        helpButton=ActionButton(languageRow,"",Key.F1);
         Localize(()=>languageButton.Text=L("F3    English","F3    Türkçe"));
         var panel=new PanelContainer{CustomMinimumSize=new Vector2(780,0)};
         center.AddChild(panel);
@@ -142,6 +143,7 @@ public partial class Main
         RefreshMenu();
     }
     void RefreshMenu(){
+        helpButton.Text=(usingPad && !briefing?"X":"F1")+L("   Rehber","   Guide");
         quit.Text=(usingPad && briefing?"B":"F10")+L("    Çıkış","    Quit");
         profileButton.Visible=briefing;
         profileButton.Text=(usingPad?"↓":"P")+L($"   Profil {activeSlot+1}",$"   Profile {activeSlot+1}");
@@ -201,6 +203,8 @@ public partial class Main
         Input.MouseMode=Input.MouseModeEnum.Captured;
     }
     void MenuKey(Key key){
+        if(manual.Visible){ManualKey(key);return;}
+        if(key==Key.F1 && menu.Visible){OpenHandbook();return;}
         if(confirm.Visible){ConfirmKey(key);return;}
         if(profiles.Visible){ProfileKey(key);return;}
         if(keyboard.Visible){BindingKey(key);return;}

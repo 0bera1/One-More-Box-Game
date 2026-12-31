@@ -24,6 +24,7 @@ public partial class Main : Node3D
         BuildKeyboard();
         BuildProfiles();
         BuildConfirmation();
+        BuildHandbook();
         BuildReceipt();
         BuildLogbook();
         AddChild(player);
@@ -87,6 +88,8 @@ public partial class Main : Node3D
         }else if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview-shift")){
             completedOrders=2;
             SwitchMode();CapturePreview("shift");
+        }else if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview-help")){
+            OpenHandbook();CapturePreview("help");
         }else if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview-confirm")){
             ConfirmExit(true);CapturePreview("confirm");
         }else if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview-profiles")){
@@ -196,7 +199,7 @@ public partial class Main : Node3D
         box.Position=V(0,.33f,3.25f);box.Rotation=box.LinearVelocity=box.AngularVelocity=Vector3.Zero;
         box.Sleeping=false;box.GravityScale=1;
     }
-    bool Paused=>confirm.Visible || profiles.Visible || keyboard.Visible || menu.Visible || garage.Visible || options.Visible || receipt.Visible || book.Visible;
+    bool Paused=>manual.Visible || confirm.Visible || profiles.Visible || keyboard.Visible || menu.Visible || garage.Visible || options.Visible || receipt.Visible || book.Visible;
     public override void _ExitTree()=>Input.JoyConnectionChanged-=PadConnection;
     public override void _Input(InputEvent e){
         if(testing)return;
@@ -230,6 +233,7 @@ public partial class Main : Node3D
                 MenuKey(k.Keycode);return;
             }
             if(k.Keycode==Key.Escape){OpenMenu(false);return;}
+            if(k.Keycode==Key.F1){OpenHandbook();return;}
             var command=controllerEvent?k.Keycode:GameplayKey(k);
             if(!Paused && !done){
                 if(!locked && !FixedJob){

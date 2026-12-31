@@ -41,7 +41,8 @@ public partial class Main
     void InputHints(bool controller){
         if(usingPad==controller)return;
         usingPad=controller;
-        if(confirm.Visible)ConfirmHints();
+        if(manual.Visible)ShowPage();
+        else if(confirm.Visible)ConfirmHints();
         else if(receipt.Visible)ReceiptHints();
         else if(profiles.Visible)RefreshSlots();
         else if(garage.Visible)RefreshPaint();
@@ -65,6 +66,11 @@ public partial class Main
     }
     Key PadKey(JoyButton b){
         if(Paused){
+            if(manual.Visible)return b switch{
+                JoyButton.B or JoyButton.Back=>Key.Escape,JoyButton.A=>Key.Enter,
+                JoyButton.DpadLeft or JoyButton.LeftShoulder=>Key.Left,
+                JoyButton.DpadRight or JoyButton.RightShoulder=>Key.Right,_=>Key.None
+            };
             if(confirm.Visible)return b switch{JoyButton.B=>Key.Escape,JoyButton.A=>Key.Enter,_=>Key.None};
             return b switch{
                 JoyButton.DpadUp when profiles.Visible=>Key.Up,
@@ -85,6 +91,7 @@ public partial class Main
                 JoyButton.DpadDown when options.Visible=>Key.Down,
                 JoyButton.B when options.Visible=>Key.Escape,
                 JoyButton.X when briefing=>Key.G,
+                JoyButton.X when menu.Visible=>Key.F1,
                 JoyButton.B when garage.Visible=>Key.Escape,
                 JoyButton.A or JoyButton.Start=>Key.Enter,
                 JoyButton.B=>Key.Escape,
@@ -99,6 +106,7 @@ public partial class Main
         }
         return b switch{
             JoyButton.Start=>Key.Escape,
+            JoyButton.Back=>Key.F1,
             JoyButton.RightStick when !driving=>Key.F,
             JoyButton.DpadUp when driving=>Key.Tab,
             JoyButton.DpadDown when driving=>Key.H,

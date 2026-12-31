@@ -151,6 +151,13 @@ public partial class Main
             Expect(tied && settled>.65f,$"strap second box {box.Position}");
             await Tap(Key.Z);
             Expect(driving && guidance.Text=="","enter truck clears loading prompt");
+            await Tap(Key.F1);
+            float stopTime=driveTime;
+            Expect(Paused && manual.Visible && page==2 && chase.Current,"driving handbook");
+            await Tap(JoyButton.RightShoulder);
+            Expect(page==3 && driveTime==stopTime,"page while paused");
+            await Tap(JoyButton.B);
+            Expect(driving && !Paused && driveTime>stopTime && chase.Current,"resume from help");
             await Tap(JoyButton.DpadDown);
             Expect(!showPace && showMap,"hide best pace");
             await Tap(Key.H);
@@ -184,6 +191,11 @@ public partial class Main
             await Tap(Key.P);
             await ClickUi(slotButtons[1]);
             Expect(Dispatch() && activeSlot==1 && SavePath==null && cash==0 && !brakes && !rain && !onShift,"new career");
+            await ClickUi(helpButton);
+            await Tap(Key.Left);
+            Expect(page==Pages-1 && manual.Visible,"handbook wrap");
+            await Tap(Key.Escape);
+            Expect(Dispatch(),"dispatch after help");
             await ClickUi(dailyButton);
             var task=Challenge(Today);
             Expect(daily && mission==task.Trip && job==task.CargoId && Needed==task.Quantity && weatherButton.Disabled,"open daily");

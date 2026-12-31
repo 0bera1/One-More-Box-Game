@@ -2,7 +2,7 @@ param([Parameter(Mandatory)][string] $Exe)
 $ErrorActionPreference = 'Stop'
 $directory = Split-Path -Parent $Exe
 foreach ($suite in @(
-    @{ Flag='ui-test'; Frames=800; Expected='UI TESTS PASSED' }
+    @{ Flag='ui-test'; Frames=1500; Expected='UI TESTS PASSED' }
     @{ Flag='test'; Frames=24000; Expected='ALL TESTS PASSED' }
 )) {
     $log = "$($suite.Flag)-$([guid]::NewGuid().ToString('N')).log"
