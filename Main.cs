@@ -1,0 +1,122 @@
+using Godot;
+
+public partial class Main : Node3D
+{
+    RigidBody3D box;
+    readonly CharacterBody3D player=new(){Name="Player",CollisionLayer=4,CollisionMask=1};
+    readonly Camera3D cam=new(){Position=new(0,1.56f,0),Fov=74};
+    readonly Label hint=new(), title=new();
+    bool held,done,toggle,testing;
+    float reach=1.65f,resetTimer,settled,elapsed;
+    int frame;
+    public override void _Ready(){
+        Yard();
+        AddChild(player);
+        player.AddChild(new CollisionShape3D{Shape=new CapsuleShape3D{Radius=.28f,Height=1.76f},Position=V(0,.88f,0)});
+        player.AddChild(cam);
+        var hud=new CanvasLayer{Name="HUD"}; AddChild(hud);
+        void Text(Label l,float y,int font,string msg,string color){
+            hud.AddChild(l);
+            l.AnchorLeft=l.AnchorRight=.5f; l.AnchorTop=l.AnchorBottom=y;
+            l.OffsetLeft=-450;l.OffsetRight=450;l.OffsetTop=-22;l.OffsetBottom=22;
+            l.HorizontalAlignment=HorizontalAlignment.Center;l.VerticalAlignment=VerticalAlignment.Center;
+            l.Text=msg;l.AddThemeColorOverride("font_color",new Color(color));l.AddThemeFontSizeOverride("font_size",font);
+            l.AddThemeColorOverride("font_outline_color",new Color("132536"));l.AddThemeConstantOverride("outline_size",6);
+        }
+        Text(title,.065f,24,"","ffdc73");
+        Text(new Label(),.5f,24,"•","ffffff");
+        Text(hint,.84f,24,"","ffffff");
+        Text(keys,.94f,17,"WASD  Yürü      E / Sol tık  Al • Bırak      Sağ tuş + fare  Döndür      Tekerlek  Mesafe      R  Basılı tut • Sıfırla      Esc  Duraklat","ffffff");
+        testing=System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--test");
+        Input.MouseMode=Input.MouseModeEnum.Captured;
+        Reset();
+    }
+    void Reset(){
+        ResetDrive();
+        done=held=toggle=false; elapsed=settled=resetTimer=0;reach=1.65f;
+        player.Position=V(0,.03f,5);player.Rotation=player.Velocity=Vector3.Zero;
+        cam.Rotation=V(-.53f,0,0);
+        box.Position=V(0,.33f,3.25f);box.Rotation=box.LinearVelocity=box.AngularVelocity=Vector3.Zero;
+        box.Sleeping=false;box.GravityScale=1;
+    }
+    bool Paused=>!testing && Input.MouseMode!=Input.MouseModeEnum.Captured;
+    public override void _Input(InputEvent e){
+        if(e is InputEventKey k && k.Pressed && !k.Echo){
+            if(k.Keycode==Key.Escape){Input.MouseMode=Paused?Input.MouseModeEnum.Captured:Input.MouseModeEnum.Visible;return;}
+            if(!Paused && !done){
+                if(k.Keycode==Key.C && driving) hood=!hood;
+                if(k.Keycode==Key.Q && !driving && settled>.65f) Tie(!tied);
+                if(k.Keycode==Key.E && !driving)toggle=true;
+            }
+            if(k.Keycode==Key.Enter && done && !Paused)Reset();
+        }
+        if(driving || done)return;
+        if(e is InputEventMouseButton b && b.Pressed){
+            if(Paused){Input.MouseMode=Input.MouseModeEnum.Captured;return;}
+            if(b.ButtonIndex==MouseButton.Left)toggle=true;
+            if(b.ButtonIndex==MouseButton.WheelUp)reach=Mathf.Min(2.4f,reach+.13f);
+            if(b.ButtonIndex==MouseButton.WheelDown)reach=Mathf.Max(.85f,reach-.13f);
+        }
+        if(!Paused && e is InputEventMouseMotion m){
+            if(held && Input.IsMouseButtonPressed(MouseButton.Right)){
+                box.AngularVelocity=Vector3.Up*Mathf.Clamp(-m.Relative.X*.45f,-5,5);return;
+            }
+            player.RotateY(-m.Relative.X*.0026f);
+            cam.Rotation=V(Mathf.Clamp(cam.Rotation.X-m.Relative.Y*.0026f,-1.5f,1.45f),0,0);
+        }
+    }
+    bool Target(){
+        var q=PhysicsRayQueryParameters3D.Create(cam.GlobalPosition,cam.GlobalPosition-cam.GlobalBasis.Z*3,3);
+        var hit=GetWorld3D().DirectSpaceState.IntersectRay(q);
+        return hit.Count>0 && hit["collider"].AsGodotObject()==box;
+    }
+    void Grip(bool take){
+        held=take;box.Sleeping=false;box.GravityScale=held?0:1;
+        box.LinearVelocity=box.AngularVelocity=Vector3.Zero;
+    }
+    void Carry(){
+        var origin=cam.GlobalPosition;
+        var dir=-cam.GlobalBasis.Z;
+        var ray=PhysicsRayQueryParameters3D.Create(origin,origin+dir*(reach+.45f),1);
+        var hit=GetWorld3D().DirectSpaceState.IntersectRay(ray);
+        float available=hit.Count==0?reach:origin.DistanceTo(hit["position"].AsVector3())-.43f;
+        var destination=origin+dir*Mathf.Max(.04f,available);
+        // Keep movement in the physics solver, including while the player turns.
+        box.LinearVelocity=((destination-box.Position)*14).LimitLength(7);
+        if(origin.DistanceTo(box.Position)>3.3f)Grip(false);
+    }
+    static int KeyDown(Key k)=>Input.IsPhysicalKeyPressed(k)?1:0;
+    public override void _PhysicsProcess(double delta){
+        float dt=(float)delta;
+        if(Paused){hint.Text="Duraklatıldı   •   Devam için tıkla";if(!box.Freeze){savedSpeed=box.LinearVelocity;savedSpin=box.AngularVelocity;box.Freeze=true;}return;}
+        if(box.Freeze && !tied){box.Freeze=false;box.LinearVelocity=savedSpeed;box.AngularVelocity=savedSpin;}
+        resetTimer=KeyDown(Key.R)>0?resetTimer+dt:0;
+        if(resetTimer>.8f || box.Position.Y < -4)Reset();
+        if(testing)TestStep();
+        if(done){hint.Text="Bir kutu daha?    Enter   •   Tekrar oyna";return;}
+        elapsed+=dt;
+        if(driving){Drive(dt);return;}
+        var move=V(KeyDown(Key.D)-KeyDown(Key.A),0,KeyDown(Key.S)-KeyDown(Key.W));
+        if(testing)move=TestMove();
+        var vel=player.Basis*move.Normalized()*(held?2.6f:4);
+        vel.Y=player.IsOnFloor()?-.2f:player.Velocity.Y-18*dt;
+        player.Velocity=vel;player.MoveAndSlide();
+        bool focus=!held && Target();
+        if(toggle){
+            toggle=false;
+            if(settled>.65f && player.Position.DistanceTo(truck.Position)<4.6f){StartDrive();return;}
+            if(!tied && (held||focus))Grip(!held);
+        }
+        if(held)Carry();
+        var p=box.Position;
+        bool loaded=!held && Mathf.Abs(p.X)<.8f && p.Z>-6.66f && p.Z< -3.89f && p.Y>1 && p.Y<1.35f && box.LinearVelocity.Length()<.15f;
+        settled=loaded?settled+dt:0;
+        title.Text=$"ONE MORE BOX!     /     01     •     Koliyi kamyonete yükle     /     {elapsed:0.0} sn";
+        hint.Text=held?"Kapıdan geç ve koliyi yeşil zemine bırak":focus?"E   •   Koliyi al":"Koliye yaklaş ve ortadaki noktayı üzerine getir";
+        if(resetTimer>0)hint.Text="Başa dönülüyor…";
+        if(settled>.65f){
+            title.Text="02   /   Koli yüklendi     •     " + (tied?"Kayış bağlı":"Koli serbest");
+            hint.Text=player.Position.DistanceTo(truck.Position)<4.6f?"Q   Kayış tak / çıkar       •       E   Direksiyona geç":"Kamyonete yaklaş";
+        }
+    }
+}

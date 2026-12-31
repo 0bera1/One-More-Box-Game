@@ -1,0 +1,18 @@
+# One More Box! 0.2 • İlk teslimat
+Windows x64. ZIP dosyasının tamamını çıkar. Kur-ve-Oyna.cmd projeyi C:\Game Projects\OneMoreBox-0.2 klasörüne kopyalar ve build\OneMoreBox.exe dosyasını açar. Eski sürüm ayrı kalır. Oyunu çalıştırmak için editör gerekmez.
+
+## Test sürüşü
+1. Fareyle koliye bak, E ile al. Yukarı bakarak kapıdan düz geç. Tekerlekle mesafeyi, sağ tuş ve yatay fareyle dönüşü ayarla.
+2. Kasadaki yeşil yüzeyin üzerine E ile bırak. Durunca Q ile sabitle. Kamyonetin yanında E ile sürüşe geç.
+3. W/S gaz ve geri, A/D yön, C kamera, boşluk fren. İki tümseği aş, beyaz çizgilerde frenle ve yeşil alanda dur. Yeni tur için Enter. R tuşunu basılı tutarak başa dön. Esc duraklatır.
+4. Kayışsız denemede Shift + W ile yavaş ilerle. Sonra aynı yerleşimi tam gazla dene.
+
+## Windows üzerinde geliştirme
+Kurulu klasörü yerel editöründe aç. Git, .NET 10 SDK, Godot 4.8 .NET ve dışa aktarma şablonları için bu klasörde PowerShell ile .\Kur.ps1 çalıştır. İnternet ve winget gerekir. Yaklaşık 4 GB boş alan ayır. Editörde F5 ile çalıştır. Sonraki değişikliklerde Gelistir.cmd yerel kaynağı derler ve çalıştırır. build klasöründeki hazır oyun değişmez. Yeni exe için Godot Windows profilinden dışa aktar.
+
+Main.cs etkileşim ve durum yönetimi, Yard.cs avlu, Route.cs sürüş, Checks.cs otomatik testler. Godot .NET PATH üzerinde godot olarak kayıtlıysa test komutları aşağıda.
+
+    dotnet build
+    godot --headless --fixed-fps 60 -- --test
+
+Tek oyunculu prototip. Kamyonet basitleştirilmiş bir hareket modeli kullanır. Koli serbestken fizik motorunda simüle edilir. Kayış şimdilik rijit sabitleme sağlar. Hasar, kayış kopması, çok oyunculu mod ve kariyer henüz yok.
