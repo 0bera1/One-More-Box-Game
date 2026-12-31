@@ -16,6 +16,7 @@ public partial class Main : Node3D
         BuildGuide();
         BuildGates();
         BuildWeather();
+        BuildForest();
         BuildMenu();
         BuildGarage();
         BuildSettings();
@@ -76,17 +77,18 @@ public partial class Main : Node3D
         }else if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview-garage")){
             EnterGarage();
             CapturePreview("garage");
-        }else if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview-coast" || a=="--preview-port")){
+        }else if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview-coast" || a=="--preview-port" || a=="--preview-forest")){
             mission=System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview-port")?Mission.Port:Mission.Coast;
+            if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview-forest"))mission=Mission.Forest;
             Reset();
             locked=true;
             ResumeGame();
-            truck.Position=V(0,0,Night?-29:-39);
+            truck.Position=V(0,0,Woodland?-21:Night?-29:-39);
             if(Night)cycles[0]=6.6f;
             box.Position=truck.Position+V(0,1.16f,.8f);
             Tie(true);
             StartDrive();
-            CapturePreview(Night?"port":"coast");
+            CapturePreview(Woodland?"forest":Night?"port":"coast");
         }else if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview"))CapturePreview("menu");
     }
     async void CapturePreview(string name){

@@ -6,7 +6,7 @@ public partial class Main
     bool english;
     static readonly string[] FinishNames={"Honey","Coral","Ocean","Mint","Midnight purple","Graphite"};
     static readonly string[] JobNames={"Standard","Fragile","Heavy"};
-    static readonly string[] EnglishRoutes={"Local","Express","Slalom","Coast","Port"};
+    static readonly string[] EnglishRoutes={"Local","Express","Slalom","Coast","Port","Forest"};
     static readonly string[] EnglishSettings={"Volume","Look sensitivity","On-foot FOV","Vertical look","Display","Frame limit","Language"};
     string L(string turkish,string translation)=>english?translation:turkish;
     string JobName=>L(Cargo.Name,JobNames[job]);

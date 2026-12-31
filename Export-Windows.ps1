@@ -25,7 +25,7 @@ try {
         Copy-Item -LiteralPath (Join-Path $notices $name) -Destination $stage
     }
     Copy-Item -LiteralPath 'GODOT-LICENSE.txt','GODOT-COPYRIGHT.txt' -Destination $stage
-    $process = Start-Process -FilePath $exe -WorkingDirectory $stage -ArgumentList '--headless --fixed-fps 60 --quit-after 12500 --log-file package.log -- --test' -WindowStyle Hidden -PassThru -Wait
+    $process = Start-Process -FilePath $exe -WorkingDirectory $stage -ArgumentList '--headless --fixed-fps 60 --quit-after 16000 --log-file package.log -- --test' -WindowStyle Hidden -PassThru -Wait
     $result = Get-Content -LiteralPath (Join-Path $stage 'package.log') -Raw
     Write-Output $result
     if ($process.ExitCode -ne 0 -or $result -match 'FAIL|ERROR:' -or $result -notmatch 'ALL TESTS PASSED') { throw 'Release test failed' }

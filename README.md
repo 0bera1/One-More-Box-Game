@@ -1,4 +1,6 @@
-# One More Box! 0.19
+# One More Box! 0.20
+
+Orman rotasında viraj işaretlerini izle. Bariyerlerin içinde kalmak için virajdan önce yavaşla, çıkışta kamyoneti düzleştir. Hasarsız teslimat +240 TL getirir. Eski yağmurlu rota rekorları korunur.
 
 Görev seçiminde T veya sol çubuğa basarak yağmuru aç. Islak zeminde daha erken fren yap. Yağmurda hasarsız teslimata fazladan 60 TL ödenir. Yağmurlu ve kuru zemin için sürüş rekorları ayrı tutulur.
 
@@ -72,6 +74,7 @@ Başlangıç menüsünde fareyle veya 1–3 ile koliyi, oklarla görevi seç. En
 | Ekspres | Direksiyona geçtikten sonra 14 saniye içinde parkı tamamlarsan +90 TL |
 | Slalom | Sol, sağ, sol sırasındaki kapılardan doğru geçtiğin her biri için +45 TL |
 | Liman | Gece vardiyasında ışık ihlali yapmadan ve yükü hasarsız getirirsen +210 TL |
+| Orman | S virajlarında ve üç tümsekte hasar almadan teslim et, +240 TL |
 | Sahil | 129 metrelik yolda turuncu gümrük alanında 1 saniye kesintisiz dur ve hasarsız teslim et, +170 TL |
 
 Sahil rekoru için gümrük onayı ve hasarsız teslimat gerekir. Gümrüğü kaçırırsan geri dönüp onay alabilir veya temel ücretle devam edebilirsin.

@@ -24,6 +24,7 @@ public partial class Main
         float turn=Mathf.Clamp(yaw+steer*speed*.17f*dt,-1.32f,1.32f);
         var step=new Basis(Vector3.Up,turn)*Vector3.Forward*speed*dt;
         var pos=start+step;
+        if(Woodland && pos.Z>=Destination-9 && pos.Z<=-6)return ForestStep(start,pos,turn,dt);
         float limit=HalfRoad-HalfWidth(turn);
         if(Mathf.Abs(pos.X)>limit){
             // Keep the component parallel to the rail and ease the cab away.

@@ -6,6 +6,10 @@ public partial class Main
         return step is >=9 and <188?Vector3.Forward:Vector3.Zero;
     }
     int run;
+    float TestForestSteer(){
+        float desired=Mathf.Atan2(truck.Position.X-Bend(truck.Position.Z-5),5);
+        return Mathf.Clamp((desired-yaw)*9,-1,1);
+    }
     float PortTestGas(){
         if(truck.Position.Z<Destination+1)return 0;
         for(int i=0;i<2;i++){
@@ -215,6 +219,8 @@ public partial class Main
             var open=Traffic(V(0,0,-34.45f),1f/60);
             Check(open.Z< -34.4f && speed==5,"green signal");
             MenuKey(Key.Right);
+            Check(Woodland && forest.Visible && !terminal.Visible,"forest selection");
+            MenuKey(Key.Right);
             Check(mission==Mission.Local && !coast.Visible && town.CollisionLayer==1,"town restored");
         }
         if(frame==5051){
@@ -313,6 +319,20 @@ public partial class Main
             Check(!rain && bestMs[RecordId]==clearRecord,"clear restored");
         }
         if(frame==9363){
+            mission=Mission.Forest;
+            Reset();
+            Check(RecordId==10 && Bend(-50)>8 && Bend(-110)< -8,"forest geometry");
+            rain=true;Check(RecordId==11,"wet forest slot");
+            mission=Mission.Coast;Check(RecordId==8,"original wet coast slot");
+            mission=Mission.Forest;rain=false;
+            box.Position=truck.Position+V(0,1.16f,.8f);
+            Tie(true);run=7;StartDrive();
+        }
+        if(frame==12200){
+            Check(done && !lost && condition==100 && Bonus()==240 && bestMs[10]>0,"forest delivery");
+        }
+        if(frame==12201){
+            GD.Print("PASS forest curves and intact delivery");
             GD.Print("ALL TESTS PASSED");
             GetTree().Quit();
         }

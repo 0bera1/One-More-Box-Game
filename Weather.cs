@@ -6,17 +6,24 @@ public partial class Main
     Button weatherButton;
     readonly CpuParticles3D drops=new();
     readonly Node3D pavement=new();
-    int RecordId=>(int)mission+(rain?Routes.Length:0);
+    ShaderMaterial wet;
+    // The first five dry and wet slots were shipped with 0.19.
+    int RecordId=>(int)mission<5?(int)mission+(rain?5:0):2*(int)mission+(rain?1:0);
     int RainPay=>rain && condition==100 && !lost?60:0;
     float BrakeRate=>rain?9:14;
     void BuildWeather(){
         AddChild(pavement);
-        var wet=new ShaderMaterial{Shader=new Shader{Code=@"
+        wet=new ShaderMaterial{Shader=new Shader{Code=@"
 shader_type spatial;
 render_mode unshaded;
+uniform bool forest_road;
 varying vec2 p;
 void vertex(){p=(MODEL_MATRIX*vec4(VERTEX,1.0)).xz;}
 void fragment(){
+    if(forest_road){
+        float s=sin(clamp((-p.y-20.0)/120.0,0.0,1.0)*6.2831853);
+        if(abs(p.x-9.0*s*s*s)>5.7)discard;
+    }
     float drift=sin(3.0*p.x+0.2*p.y+cos(0.6*p.y));
     float glint=sin(p.y*27.0+TIME*3.0+drift)*0.5+0.5;
     float puddle=smoothstep(0.12,0.75,drift*0.6+0.4*sin(p.y*3.0));
@@ -46,10 +53,11 @@ void fragment(){
     }
     void SetWeather(){
         pavement.Visible=rain;
+        wet.SetShaderParameter("forest_road",Woodland);
         drops.Visible=drops.Emitting=rain && !testing;
         float length=-Destination+3;
         var patch=pavement.GetChild<MeshInstance3D>(0);
-        patch.Scale=V(1,1,length/78f);
+        patch.Scale=V(Woodland?2.8f:1,1,length/78f);
         patch.Position=V(0,.006f,-6-length/2);
         if(!rain)return;
         headlights.Visible=true;

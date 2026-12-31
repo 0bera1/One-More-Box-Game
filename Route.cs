@@ -49,8 +49,13 @@ public partial class Main
     }
     void MarkBumps(Node3D world,float[] bumps){
         foreach(float z in bumps){
-            for(int n=-5;n<=5;n++)Block(world,V(n,.035f,z),V(1,.07f,2.8f),n%2==0?"ffb429":"192331");
-            Sign(world,"YAVAŞ",V(4.1f,1.55f,z+3),.006f,"ffdf68");
+            float x=world==forest?Bend(z):0;
+            for(int n=-5;n<=5;n++)Block(world,V(x+n,.035f,z),V(1,.07f,2.8f),n%2==0?"ffb429":"192331");
+            float signX=world==forest?Bend(z+3):0;
+            var post=V(signX+5.53f,1.56f,z+3);
+            Block(world,post,V(1.59f,.7f,.09f),"183343");
+            Block(world,post-V(0,.96f,0),V(.09f,1.25f,.09f),"25394a");
+            Sign(world,"YAVAŞ",post+V(0,0,.06f),.006f,"ffdf68");
         }
     }
     void CreateStrap(){
@@ -92,7 +97,8 @@ public partial class Main
             return;
         }
         chase.Position=truck.ToGlobal(hood?V(0,2.42f,-2.4f):V(0,4.3f,Mathf.Min(7.5f,-truck.Position.Z-.5f)));
-        chase.Position=V(Mathf.Clamp(chase.Position.X,-5.55f,5.55f),chase.Position.Y,
+        float centerX=CenterAt(chase.Position.Z);
+        chase.Position=V(Mathf.Clamp(chase.Position.X,centerX-5.55f,centerX+5.55f),chase.Position.Y,
             Mathf.Clamp(chase.Position.Z,Destination-11,-.5f));
         chase.LookAt(truck.ToGlobal(hood?V(0,1,-13):V(0,.8f,-2)),Vector3.Up);
     }
@@ -111,7 +117,11 @@ public partial class Main
             gas=truck.Position.Z>(run==2?-62:-58)?1:0;
             if(run==3)gas=truck.Position.Z>(stamped?Destination+1:TollZ+1)?.25f:0;
             if(run==6)gas=PortTestGas();
-            brake=gas==0;steer=0;
+            if(run==7){
+                gas=truck.Position.Z>Destination+1?.32f:0;
+                steer=TestForestSteer();
+            }else steer=0;
+            brake=gas==0;
         }
         speed=NextSpeed(speed,gas,brake,(testing && run==2) || KeyDown(Key.Shift)>0 || Pressed(JoyButton.LeftShoulder),dt);
         var pos=Traffic(Advance(truck.Position,steer,dt),dt);

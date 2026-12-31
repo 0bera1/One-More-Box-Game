@@ -2,9 +2,9 @@ using Godot;
 
 public partial class Main
 {
-    enum Mission { Local, Express, Slalom, Coast, Port }
+    enum Mission { Local, Express, Slalom, Coast, Port, Forest }
     Mission mission;
-    static readonly string[] Routes={"Mahalle","Ekspres","Slalom","Sahil","Liman"};
+    static readonly string[] Routes={"Mahalle","Ekspres","Slalom","Sahil","Liman","Orman"};
     static readonly Vector3[] Gates={new(-2.3f,0,-18),new(2.3f,0,-35),new(-2.3f,0,-52)};
     readonly Node3D arches=new();
     readonly MeshInstance3D[] beams=new MeshInstance3D[3];
@@ -54,12 +54,14 @@ public partial class Main
             Mission.Express when driveTime<=Deadline=>90,
             Mission.Slalom=>hits*45,
             Mission.Coast when stamped=>170,
+            Mission.Forest=>240,
             Mission.Port when violations==0=>210,
             _=>0
         };
     }
     string GoalText(){
         if(!driving)return mission switch{
+            Mission.Forest=>L("S virajlarında yavaşla   /   Hasarsız teslimata +240 TL","Slow down through the bends   /   +240 TL for an intact load"),
             Mission.Port=>L("Gece vardiyası   /   Yeşilde geç ve hasarsız teslim et   /   +210 TL","Night shift   /   Cross on green and deliver intact   /   +210 TL"),
             Mission.Coast=>L("129 m   /   Gümrükte 1 sn dur ve hasarsız teslim et   /   +170 TL","129 m   /   Stop at customs for 1 s and deliver intact   /   +170 TL"),
             Mission.Express=>L("Hasarsız teslim et   /   Direksiyona geçince 14 sn başlar   /   +90 TL","Deliver intact within 14 s of taking the wheel   /   +90 TL"),
@@ -68,6 +70,7 @@ public partial class Main
         };
         string goal=mission switch{
             Mission.Port=>SignalHint(),
+            Mission.Forest=>BendAdvice(),
             Mission.Coast=>stamped?L("Gümrük onaylı","Customs cleared"):truck.Position.Z<TollZ-3.5f?L("Gümrüğü geçtin   •   Prim için geri dön","Missed customs   •   Reverse for bonus"):L($"Gümrük {Mathf.Max(0,truck.Position.Z-TollZ):0} m   •   Duraklama %{stopTime*100:0}",$"Customs {Mathf.Max(0,truck.Position.Z-TollZ):0} m   •   Stop {stopTime*100:0}%"),
             Mission.Express=>driveTime<=Deadline?L($"Prim için {Deadline-driveTime:0.0} sn kaldı",$"Bonus time left {Deadline-driveTime:0.0} s"):L("Prim süresi doldu","Bonus expired"),
             Mission.Slalom=>nextGate<3?$"{hits}/3   •   {(Gates[nextGate].X<0?L("SOL","LEFT"):L("SAĞ","RIGHT"))}   {Mathf.Max(0,truck.Position.Z-Gates[nextGate].Z):0} m":L($"{hits}/3 kapı",$"{hits}/3 gates"),
