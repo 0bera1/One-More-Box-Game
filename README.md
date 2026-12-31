@@ -1,4 +1,8 @@
-# One More Box! 0.10 • Garaj
+# One More Box! 0.11 • Yükleme rehberi
+
+Kasaya yaklaşırken kolinin izdüşümünü takip et. Kırmızı çerçeve veya kırmızı nişangâh hatalı konumu gösterir. Mesajı izleyip koliyi düzelt. Yeşilde koliyi bırak ve dengelenmesini bekle. Kenardan taşan, ön bölmedeki yüke giren veya hâlâ dönen kolileri bağlayamazsın.
+
+## Garaj
 
 Görev menüsünde G veya gamepad X ile garaja gir. Oklarla renkleri dene, Enter veya A ile uygula. Esc veya B ile değişiklik yapmadan dön. Bal sarısı başlangıç rengidir. Mercan, okyanus, nane, mor gece ve grafit sırasıyla 1, 3, 6, 10 ve 15 kusursuz teslimatta ücretsiz açılır.
 

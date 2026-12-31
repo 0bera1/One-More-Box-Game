@@ -17,6 +17,10 @@ public partial class Main
             if(!ok){GD.PrintErr($"FAIL {frame} {label} {box.Position} {player.Position}");GetTree().Quit(1);}
         }
         if(frame==1){
+            var straight=Extent(Basis.Identity);
+            var turned=Extent(new Basis(Vector3.Up,Mathf.Pi/4));
+            Check(Fits(V(.7f,1.15f,1),straight) && !Fits(V(.7f,1.15f,1),turned),"rotated edge");
+            Check(!Fits(V(0,1.15f,2.2f),straight),"rear overhang");
             speed=4;
             AnimateTruck(.1f,1,true);
             Check(roll<0 && axles[0].Rotation.Y>0 && axles[1].Rotation.Y==0,"front steering");
@@ -185,6 +189,7 @@ public partial class Main
                     int old=packed;
                     RequestNext();RequestNext();
                     Check(packed==old+1 && !tied && !CanAdd && racks[old].Visible,"single stow");
+                    Check(!Fits(racks[old].Position,Extent(Basis.Identity)),"rack occupancy");
                 }else{
                     RequestNext();
                     Check(Count==3 && tied && Payment()==360 && LoadMass==18,"three boxes");

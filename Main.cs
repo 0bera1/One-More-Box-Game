@@ -12,6 +12,7 @@ public partial class Main : Node3D
     public override void _Ready(){
         Yard();
         BuildRacks();
+        BuildGuide();
         BuildGates();
         BuildMenu();
         BuildGarage();
@@ -33,6 +34,7 @@ public partial class Main : Node3D
         Text(objective,.185f,18,"","7debd3");
         Text(reticle,.5f,24,"•","ffffff");
         Text(hint,.84f,24,"","ffffff");
+        Text(guidance,.25f,18,"","7debd3");
         Text(keys,.94f,17,"WASD  Yürü      E / Sol tık  Al • Bırak      Sağ tuş + fare  Döndür      Tekerlek  Mesafe      R  Basılı tut • Sıfırla      Esc  Duraklat","ffffff");
         testing=System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--test");
         Input.MouseMode=Input.MouseModeEnum.Captured;
@@ -44,7 +46,14 @@ public partial class Main : Node3D
         Input.JoyConnectionChanged+=PadConnection;
         var devices=Input.GetConnectedJoypads();
         if(devices.Count>0 && !testing){pad=devices[0];InputHints(true);}
-        if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview-garage")){
+        if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview-load")){
+            ResumeGame();
+            player.Position=V(0,.03f,-2.8f);
+            cam.Rotation=Vector3.Zero;
+            box.Position=V(0,1.59f,-4.45f);
+            Grip(true);
+            CapturePreview("load");
+        }else if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview-garage")){
             EnterGarage();
             CapturePreview("garage");
         }else if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview-coast")){
@@ -66,6 +75,7 @@ public partial class Main : Node3D
         GetTree().Quit();
     }
     void Reset(){
+        footprint.Visible=false;guidance.Text="";
         ClearRacks();
         ResetDrive();
         ResetMission();
@@ -175,19 +185,19 @@ public partial class Main : Node3D
             if(!tied && (held||focus))Grip(!held);
         }
         if(held)Carry();
-        var p=box.Position;
-        bool loaded=!held && Mathf.Abs(p.X)<.8f && p.Z>-6.66f && p.Z< -3.89f && p.Y>1 && p.Y<1.35f && box.LinearVelocity.Length()<.15f;
+        bool loaded=OnBed();
         settled=loaded?settled+dt:0;
         title.Text=$"ONE MORE BOX!     /     01     •     Koliyi kamyonete yükle     /     {elapsed:0.0} sn";
         hint.Text=held?"Kapıdan geç ve koliyi yeşil zemine bırak":focus?"E   •   Koliyi al":"Koliye yaklaş ve ortadaki noktayı üzerine getir";
         if(packed>0 && !held && !focus && box.Position.Z>0)
             hint.Text=$"Depodan {Count}. koliyi getir   •   {packed} koli kasada";
-        if(resetTimer>0)hint.Text="Başa dönülüyor…";
+        Guide(focus,loaded);
         if(settled>.65f){
             title.Text=$"02   /   {Count} koli yüklendi    •    "+(tied?"Kayış bağlı":"Koli serbest");
             hint.Text=player.Position.DistanceTo(truck.Position)<4.6f?"Q   Kayış tak / çıkar       •       E   Direksiyona geç":"Kamyonete yaklaş";
         }
         if(CanAdd)hint.Text+=$"     •     {(usingPad?"Y":"G")}   Bir koli daha (+{Cargo.Fee} TL)";
+        if(resetTimer>0)hint.Text="Başa dönülüyor…";
         if(usingPad)hint.Text=hint.Text.Replace("E   ","A   ").Replace("Q   ","X   ");
     }
 }
