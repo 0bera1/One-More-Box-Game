@@ -69,7 +69,7 @@ public partial class Main
         reticle.Visible=true;
         condition=100;
         strapHealth=100;
-        impactTime=0;
+        impactTime=collisionCooldown=0;
         walkKeys=string.IsNullOrEmpty(walkKeys)?keys.Text:walkKeys;
         driving=hood=lost=false;speed=yaw=parkTime=0;
         UpdateKeys();
@@ -85,7 +85,14 @@ public partial class Main
         Follow();
     }
     void Follow(){
+        if(hood && speed<-.05f){
+            chase.Position=truck.ToGlobal(V(0,2.45f,-.8f));
+            chase.LookAt(truck.ToGlobal(V(0,.4f,5)),Vector3.Up);
+            return;
+        }
         chase.Position=truck.ToGlobal(hood?V(0,2.42f,-2.4f):V(0,4.3f,Mathf.Min(7.5f,-truck.Position.Z-.5f)));
+        chase.Position=V(Mathf.Clamp(chase.Position.X,-5.55f,5.55f),chase.Position.Y,
+            Mathf.Clamp(chase.Position.Z,Destination-11,-.5f));
         chase.LookAt(truck.ToGlobal(hood?V(0,1,-13):V(0,.8f,-2)),Vector3.Up);
     }
     void Drive(float dt){
@@ -99,15 +106,7 @@ public partial class Main
         }
         speed=Mathf.MoveToward(speed,brake?0:gas*(gas>0?12:5),dt*(brake?14:gas==0?2:4));
         if((testing && run==2) || KeyDown(Key.Shift)>0 || Pressed(JoyButton.LeftShoulder))speed=Mathf.MoveToward(speed,Mathf.Clamp(speed,-3,3),dt*10);
-        float turn=Mathf.Clamp(yaw+steer*speed*.17f*dt,-1.32f,1.32f);
-        var pos=truck.Position+new Basis(Vector3.Up,turn)*Vector3.Forward*speed*dt;
-        float edge=5.8f-1.2f*Mathf.Cos(turn)-2.4f*Mathf.Abs(Mathf.Sin(turn));
-        if(Mathf.Abs(pos.X)>edge || pos.Z<Destination-9 || pos.Z> -6){
-            speed=0;
-            turn=Mathf.MoveToward(yaw,0,dt*2);
-            pos=truck.Position;
-        }
-        yaw=turn;
+        var pos=Advance(truck.Position,steer,dt);
         impactTime-=dt;
         pos.Y=0;
         foreach(float z in Bumps){
@@ -126,14 +125,14 @@ public partial class Main
         Follow();
         var cargo=truck.ToLocal(box.Position);
         if(cargo.Y<.68f || Mathf.Abs(cargo.X)>1.45f || cargo.Z>2.65f)lost=true;
-        bool parked=Mathf.Abs(pos.X)<1.6f && Mathf.Abs(pos.Z-Destination)<2.7f && Mathf.Abs(speed)<.15f && !lost && cargo.Y<1.45f && cargo.Z<2.4f;
+        bool parked=InsideBay(pos,yaw) && Mathf.Abs(speed)<.15f && !lost && cargo.Y<1.45f && cargo.Z<2.4f;
         parkTime=parked?parkTime+dt:0;
         Instruments();
         hint.Text=lost?"Koli düştü!    R basılı tutarak tekrar dene":
             impactTime>0?impact:
             Seaside && !stamped && Mathf.Abs(pos.Z-TollZ)<10?"Turuncu alanda frenle ve 1 saniye bekle":
             pos.Z>Bumps[^1]?"Sarı tümseklerde Shift ile yavaşla   •   Sınır 15 km/sa":
-            pos.Z<Destination-2.7f?"S ile geri gel":"Yeşil alanı ortala ve frenle";
+            ParkingAdvice(pos);
         if(usingPad)hint.Text=hint.Text.Replace("Shift","LB").Replace("R basılı","B basılı").Replace("S ile","LT ile");
         if(parkTime>.8f){
             done=true;speed=0;

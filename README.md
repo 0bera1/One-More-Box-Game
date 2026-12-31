@@ -1,4 +1,8 @@
-# One More Box! 0.11 • Yükleme rehberi
+# One More Box! 0.12 • Sürüş ve park
+
+Yol kenarına sürtünürsen kamyonet bariyer boyunca kayar. Bariyere doğru hızın 1,5 m/sn üzerindeyse koliler hasar alır. Park için kamyonetin dört köşesini de yeşil alana getir ve 0,8 saniye dur. C ile seçilen kaput kamerası geri giderken kasaya döner.
+
+## Yükleme rehberi
 
 Kasaya yaklaşırken kolinin izdüşümünü takip et. Kırmızı çerçeve veya kırmızı nişangâh hatalı konumu gösterir. Mesajı izleyip koliyi düzelt. Yeşilde koliyi bırak ve dengelenmesini bekle. Kenardan taşan, ön bölmedeki yüke giren veya hâlâ dönen kolileri bağlayamazsın.
 

@@ -17,6 +17,17 @@ public partial class Main
             if(!ok){GD.PrintErr($"FAIL {frame} {label} {box.Position} {player.Position}");GetTree().Quit(1);}
         }
         if(frame==1){
+            Check(InsideBay(V(0,0,Destination),0) && !InsideBay(V(1,0,Destination),1),"parking corners");
+            speed=10;yaw=-.8f;
+            var slide=Advance(V(HalfRoad-HalfWidth(yaw),0,-20),0,1f/60);
+            Check(condition<100 && slide.Z< -20 && speed>0 && slide.X+HalfWidth(yaw)<=HalfRoad+.001f,"barrier slide");
+            int after=condition;
+            HitBarrier(6);
+            Check(condition==after,"impact cooldown");
+            speed=-3;
+            var reverse=Advance(slide,0,1f/60);
+            Check(reverse.X<slide.X && reverse.Z>slide.Z,"reverse off rail");
+            ResetDrive();
             var straight=Extent(Basis.Identity);
             var turned=Extent(new Basis(Vector3.Up,Mathf.Pi/4));
             Check(Fits(V(.7f,1.15f,1),straight) && !Fits(V(.7f,1.15f,1),turned),"rotated edge");
