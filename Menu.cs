@@ -110,6 +110,17 @@ public partial class Main
             (reinforced?"Güçlü kayış takılı":cash>=UpgradePrice?"U   Güçlü kayış al (350 TL)":$"Güçlü kayış için {UpgradePrice-cash} TL eksik"):
             "B   İşi bırak ve görev seçimine dön";
         lines[8].Text=briefing?"←  →    Görev seç       •       F11   Tam ekran":"F11   Tam ekran";
+        if(usingPad){
+            play.Text=briefing?"A    Başla":"A    Devam et";
+            if(!briefing){
+                lines[2].Text="LS   Hareket     •     A   Al ve bırak     •     X   Kayış";
+                lines[4].Text="LB   Yavaş sür     •     A   Fren     •     Y   Kamera";
+                lines[6].Text="Y   İşi bırak ve görev seçimine dön";
+            }
+            lines[8].Text=briefing?"LB / RB   Koli     •     Yön tuşları   Görev     •     Y   Kayış al":"Start   Devam et";
+        }
+        shop.Text=usingPad?"Y    Güçlü kayış • 350 TL":"U    Güçlü kayış • 350 TL";
+        back.Text=usingPad?"Y    Görev seç":"B    Görev seç";
     }
     void ResumeGame(){
         menu.Visible=false;

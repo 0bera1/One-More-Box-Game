@@ -54,7 +54,7 @@ public partial class Main
     void ShowContract(){
         string wallet=saveFailed?$"{cash} TL (kaydedilemedi)":$"Bakiye {cash} TL";
         string gear=reinforced?"Güçlü kayış":$"U  Güçlü kayış al ({UpgradePrice} TL)";
-        string info=!locked?"1 Standart   2 Kırılabilir   3 Ağır     |     "+gear:
+        string info=!locked && usingPad?"A   Koliyi al":!locked?"1 Standart   2 Kırılabilir   3 Ağır     |     "+gear:
             tied?$"Kayış %{strapHealth}":strapHealth==0?"Kayış koptu":"Kayış yok";
         status.Text=done?wallet:$"{Cargo.Name} · {Cargo.Mass} kg · {Cargo.Fee} TL     |     {wallet}     |     {info}";
     }

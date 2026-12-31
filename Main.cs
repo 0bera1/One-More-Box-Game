@@ -36,6 +36,9 @@ public partial class Main : Node3D
         LoadCareer();
         Reset();
         OpenMenu(true);
+        Input.JoyConnectionChanged+=PadConnection;
+        var devices=Input.GetConnectedJoypads();
+        if(devices.Count>0 && !testing){pad=devices[0];InputHints(true);}
         if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview"))CapturePreview();
     }
     async void CapturePreview(){
@@ -55,7 +58,18 @@ public partial class Main : Node3D
         box.Sleeping=false;box.GravityScale=1;
     }
     bool Paused=>menu.Visible;
+    public override void _ExitTree()=>Input.JoyConnectionChanged-=PadConnection;
     public override void _Input(InputEvent e){
+        if(testing)return;
+        if(e is InputEventJoypadButton button && button.Pressed){
+            pad=button.Device;
+            InputHints(true);
+            e=new InputEventKey{Pressed=true,Keycode=PadKey(button.ButtonIndex)};
+        }else if(e is InputEventJoypadMotion axis && Mathf.Abs(axis.AxisValue)>.25f){
+            pad=axis.Device;
+            InputHints(true);
+        }else if(e is InputEventKey || e is InputEventMouseButton || e is InputEventMouseMotion mouse && mouse.Relative.Length()>2)
+            InputHints(false);
         if(e is InputEventKey k && k.Pressed && !k.Echo){
             if(k.Keycode==Key.F11){
                 var window=GetWindow();
@@ -117,17 +131,18 @@ public partial class Main : Node3D
         float dt=(float)delta;
         if(Paused){if(!box.Freeze){savedSpeed=box.LinearVelocity;savedSpin=box.AngularVelocity;box.Freeze=true;}return;}
         if(box.Freeze && !tied){box.Freeze=false;box.LinearVelocity=savedSpeed;box.AngularVelocity=savedSpin;}
-        resetTimer=KeyDown(Key.R)>0?resetTimer+dt:0;
+        resetTimer=KeyDown(Key.R)>0 || Pressed(JoyButton.B)?resetTimer+dt:0;
         if(resetTimer>.8f || box.Position.Y < -4)Reset();
         if(testing)TestStep();
         ShowContract();
-        if(done){hint.Text="Bir kutu daha?    Enter   •   Tekrar oyna";return;}
+        if(done){hint.Text=usingPad?"A   •   Yeni görev":"Bir kutu daha?    Enter   •   Tekrar oyna";return;}
         objective.Text=GoalText();
         elapsed+=dt;
         if(driving){Drive(dt);return;}
-        var move=V(KeyDown(Key.D)-KeyDown(Key.A),0,KeyDown(Key.S)-KeyDown(Key.W));
+        if(pad>=0)PadLook(dt);
+        var move=V(KeyDown(Key.D)-KeyDown(Key.A)+Axis(JoyAxis.LeftX),0,KeyDown(Key.S)-KeyDown(Key.W)+Axis(JoyAxis.LeftY));
         if(testing)move=TestMove();
-        var vel=player.Basis*move.Normalized()*(held?2.6f:4);
+        var vel=player.Basis*move.LimitLength(1)*(held?2.6f:4);
         vel.Y=player.IsOnFloor()?-.2f:player.Velocity.Y-18*dt;
         player.Velocity=vel;player.MoveAndSlide();
         bool focus=!held && Target();
@@ -147,5 +162,6 @@ public partial class Main : Node3D
             title.Text="02   /   Koli yüklendi     •     " + (tied?"Kayış bağlı":"Koli serbest");
             hint.Text=player.Position.DistanceTo(truck.Position)<4.6f?"Q   Kayış tak / çıkar       •       E   Direksiyona geç":"Kamyonete yaklaş";
         }
+        if(usingPad)hint.Text=hint.Text.Replace("E   ","A   ").Replace("Q   ","X   ");
     }
 }

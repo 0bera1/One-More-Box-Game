@@ -1,0 +1,64 @@
+using Godot;
+
+public partial class Main
+{
+    int pad=-1;
+    bool usingPad;
+    static float DeadZone(float value){
+        float magnitude=Mathf.Clamp((Mathf.Abs(value)-.18f)/.82f,0,1);
+        return Mathf.Sign(value)*magnitude;
+    }
+    float Axis(JoyAxis axis)=>pad<0 || testing?0:DeadZone(Input.GetJoyAxis(pad,axis));
+    bool Pressed(JoyButton b)=>pad>=0 && !testing && Input.IsJoyButtonPressed(pad,b);
+    void InputHints(bool controller){
+        if(usingPad==controller)return;
+        usingPad=controller;
+        if(Paused)RefreshMenu();
+        UpdateKeys();
+    }
+    void UpdateKeys(){
+        keys.Text=usingPad?
+            driving?"RT / LT  Gaz ve geri     LS  Yön     LB  Yavaş     A  Fren     Y  Kamera     B  Sıfırla":
+            "LS  Yürü     RS  Bak     A  Al / Bırak     LB / RB  Mesafe     X + RS  Döndür     B  Sıfırla     Start  Mola":
+            driving?"W S  Gaz • Geri     A D  Yön     Shift  Yavaş     Boşluk  Fren     C  Kamera     R  Sıfırla":walkKeys;
+    }
+    void PadConnection(long device,bool connected){
+        if(connected || device!=pad)return;
+        pad=-1;
+        if(usingPad && !Paused)OpenMenu(false);
+        InputHints(false);
+    }
+    Key PadKey(JoyButton b){
+        if(Paused){
+            return b switch{
+                JoyButton.A or JoyButton.Start=>Key.Enter,
+                JoyButton.B when !briefing=>Key.Escape,
+                JoyButton.Y when !briefing=>Key.B,
+                JoyButton.Y=>Key.U,
+                JoyButton.DpadLeft=>Key.Left,
+                JoyButton.DpadRight=>Key.Right,
+                JoyButton.LeftShoulder or JoyButton.DpadUp=>new[]{Key.Key3,Key.Key1,Key.Key2}[job],
+                JoyButton.RightShoulder or JoyButton.DpadDown=>new[]{Key.Key2,Key.Key3,Key.Key1}[job],
+                _=>Key.None
+            };
+        }
+        return b switch{
+            JoyButton.Start=>Key.Escape,
+            JoyButton.A when done=>Key.Enter,
+            JoyButton.A when !driving=>Key.E,
+            JoyButton.X when !held=>Key.Q,
+            JoyButton.Y=>Key.C,
+            _=>Key.None
+        };
+    }
+    void PadLook(float dt){
+        float x=Axis(JoyAxis.RightX),y=Axis(JoyAxis.RightY);
+        if(held && Pressed(JoyButton.X))box.AngularVelocity=Vector3.Up*(-4*x);
+        else{
+            player.RotateY(-x*dt*2.65f);
+            cam.Rotation=V(Mathf.Clamp(cam.Rotation.X-y*dt*2,-1.5f,1.45f),0,0);
+        }
+        float adjust=(Pressed(JoyButton.RightShoulder)?1:0)-(Pressed(JoyButton.LeftShoulder)?1:0);
+        reach=Mathf.Clamp(reach+adjust*dt,.85f,2.4f);
+    }
+}

@@ -60,14 +60,14 @@ public partial class Main
         strapHealth=100;
         impactTime=0;
         walkKeys=string.IsNullOrEmpty(walkKeys)?keys.Text:walkKeys;
-        keys.Text=walkKeys;
         driving=hood=lost=false;speed=yaw=parkTime=0;
+        UpdateKeys();
         truck.Position=V(0,0,-6);truck.Rotation=Vector3.Zero;
         Tie(false);cam.Current=true;
     }
     void StartDrive(){
         driving=true;chase.Current=true;
-        keys.Text="W S  Gaz • Geri     A D  Yön     Shift  Yavaş     Boşluk  Fren     C  Kamera     R  Sıfırla";
+        UpdateKeys();
         Follow();
     }
     void Follow(){
@@ -75,14 +75,15 @@ public partial class Main
         chase.LookAt(truck.ToGlobal(hood?V(0,1,-13):V(0,.8f,-2)),Vector3.Up);
     }
     void Drive(float dt){
-        int gas=KeyDown(Key.W)-KeyDown(Key.S), steer=KeyDown(Key.A)-KeyDown(Key.D);
-        bool brake=KeyDown(Key.Space)>0;
+        float gas=Mathf.Clamp(KeyDown(Key.W)-KeyDown(Key.S)+Axis(JoyAxis.TriggerRight)-Axis(JoyAxis.TriggerLeft),-1,1);
+        float steer=Mathf.Clamp(KeyDown(Key.A)-KeyDown(Key.D)-Axis(JoyAxis.LeftX),-1,1);
+        bool brake=KeyDown(Key.Space)>0 || Pressed(JoyButton.A);
         if(testing){
             gas=truck.Position.Z>(run==2?-62:-58)?1:0;
             brake=gas==0;steer=0;
         }
-        speed=Mathf.MoveToward(speed,brake?0:gas>0?12:gas<0?-5:0,dt*(brake?14:gas==0?2:4));
-        if((testing && run==2) || KeyDown(Key.Shift)>0)speed=Mathf.MoveToward(speed,Mathf.Clamp(speed,-3,3),dt*10);
+        speed=Mathf.MoveToward(speed,brake?0:gas*(gas>0?12:5),dt*(brake?14:gas==0?2:4));
+        if((testing && run==2) || KeyDown(Key.Shift)>0 || Pressed(JoyButton.LeftShoulder))speed=Mathf.MoveToward(speed,Mathf.Clamp(speed,-3,3),dt*10);
         float turn=Mathf.Clamp(yaw+steer*speed*.17f*dt,-1.32f,1.32f);
         var pos=truck.Position+new Basis(Vector3.Up,turn)*Vector3.Forward*speed*dt;
         float edge=5.8f-1.2f*Mathf.Cos(turn)-2.4f*Mathf.Abs(Mathf.Sin(turn));
@@ -115,6 +116,7 @@ public partial class Main
             impactTime>0?impact:
             pos.Z> -46?"Sarı tümseklerde Shift ile yavaşla   •   Sınır 15 km/sa":
             pos.Z< -65.7f?"S ile geri gel":"Yeşil alanı ortala ve frenle";
+        if(usingPad)hint.Text=hint.Text.Replace("Shift","LB").Replace("R basılı","B basılı").Replace("S ile","LT ile");
         if(parkTime>.8f){
             done=true;speed=0;
             string grade=condition==100?"KUSURSUZ":condition==0?"KULLANILAMAZ":"HASARLI";

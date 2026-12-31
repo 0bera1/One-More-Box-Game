@@ -1,4 +1,10 @@
-# One More Box! 0.5 • Görevler
+# One More Box! 0.5.1 • Görevler ve gamepad
+
+## Gamepad
+
+Menüde LB/RB ile koli, yön tuşlarıyla görev seç. Y ile güçlü kayış al. A ile başla. Sol çubukla yürü, sağ çubukla bak. A koliyi alır, bırakır veya sürüşe geçirir. LB/RB taşıma mesafesini değiştirir. X basılıyken sağ çubuk koliyi döndürür. Kasa üzerinde duran yükü X ile bağla.
+
+RT gaz, LT geri, sol çubuk direksiyon, A fren, LB yavaş sürüş, Y kamera. B basılıyken yeniden başlat. Start ile mola ver. Molada Y ile görev seçimine dön. Fiziksel kontrolcüyle doğrulama bekleniyor.
 
 Başlangıç menüsünde fareyle veya 1–3 ile koliyi, oklarla görevi seç. Enter ile yüklemeye başla. Esc ile mola ver, B ile menüye dön. F11 tam ekranı değiştirir. Menüde F10 oyunu kapatır.
 

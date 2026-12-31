@@ -14,6 +14,11 @@ public partial class Main
             if(!ok){GD.PrintErr($"FAIL {frame} {label} {box.Position} {player.Position}");GetTree().Quit(1);}
         }
         if(frame==1){
+            Check(DeadZone(.17f)==0 && DeadZone(-1)==-1 && DeadZone(1)==1,"stick dead zone");
+            Check(PadKey(JoyButton.A)==Key.E && PadKey(JoyButton.X)==Key.Q,"controller pickup and strap");
+            menu.Visible=true;briefing=true;
+            Check(PadKey(JoyButton.LeftShoulder)==Key.Key3 && PadKey(JoyButton.Start)==Key.Enter,"controller menu");
+            menu.Visible=false;
             Check(Damage(3,false)==0,"safe speed");
             Check(Damage(-5,false)==6 && Damage(5,true)==3,"reverse and strap");
         }
@@ -35,7 +40,7 @@ public partial class Main
         if(frame==459)cam.Rotation=Vector3.Zero;
         if(frame==640){Check(held && box.Position.Z< -3.9f,"door");toggle=true;}
         if(frame==800){Check(settled>.65f,"load");if(run==0)Tie(true);toggle=true;}
-        if(frame==810)Check(driving,"start");
+        if(frame==810)Check(driving && PadKey(JoyButton.Y)==Key.C && PadKey(JoyButton.A)==Key.None,"start and controller driving");
         if(frame==1400 && run==1){
             Check(lost && !done && cash==50 && Payment()==0,"free load");
             GD.Print("Fast unstrapped load lost: ",lost);
