@@ -47,6 +47,10 @@ public partial class Main
             for(int j=-2;j<=2;j++)
                 map.DrawRect(new Rect2(p+new Vector2(5*j-2,-2),new Vector2(4,5)),amber);
         }
+        if(Market)for(int i=0;i<Stalls.Length;i++){
+            var p=MapPoint(Stalls[i].X,Stalls[i].Z);
+            map.DrawRect(new Rect2(p-new Vector2(6,6),new Vector2(12,12)),i<unloaded?mint:new Color("ff9148"));
+        }
         if(Seaside){
             var p=MapPoint(0,TollZ);
             map.DrawRect(new Rect2(p-new Vector2(15,5),new Vector2(30,10)),stamped?mint:new Color("ff9357"));
@@ -88,6 +92,7 @@ public partial class Main
             if(marker<z && marker>nearest){nearest=marker;label=text;}
         }
         foreach(float bump in Bumps)Consider(bump,L("Tümsek","Bump"));
+        if(HasStop)Consider(Stalls[unloaded].Z,L("Durak","Stop"));
         if(Seaside && !stamped)Consider(TollZ,L("Gümrük","Customs"));
         if(Night)foreach(float crossing in Crossings)Consider(crossing+4.6f,L("Işık","Signal"));
         if(mission==Mission.Slalom && nextGate<Gates.Length)Consider(Gates[nextGate].Z,L("Kapı","Gate"));
@@ -101,10 +106,16 @@ public partial class Main
             urgent=true;
         }
         foreach(float bump in Bumps)Warn(bump,15/3.6f);
+        if(HasStop)Warn(Stalls[unloaded].Z,0);
         if(Seaside && !stamped)Warn(TollZ,0);
         if(Night)for(int i=0;i<Crossings.Length;i++)
             if(cycles[i]%9>=3)Warn(Crossings[i]+4.6f,0);
         Warn(Destination,0);
+        if(HasStop && z<Stalls[unloaded].Z-2.1f){
+            nextMarker.Modulate=danger;
+            nextMarker.Text=L("GERİ","REVERSE")+$"  {Stalls[unloaded].Z-z:0} m";
+            return;
+        }
         nextMarker.Modulate=urgent?danger:amber;
         nextMarker.Text=urgent?L($"FREN   {remaining:0} m",$"BRAKE   {remaining:0} m"):$"{label}   {remaining:0} m";
     }

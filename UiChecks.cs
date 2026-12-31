@@ -36,6 +36,9 @@ public partial class Main
         try{
             await UiTick();
             Expect(SavePath==null && Dispatch() && box.Freeze,"isolated dispatch");
+            await ClickUi(choices[^1]);
+            Expect(Market && !ReadyToLeave && displayBoxes[2].GetParent<Node3D>().Visible,"preview three-stop route");
+            await Tap(Key.Right);
             await Tap(Key.Right);
             Expect(mission==(Mission)1 && Dispatch(),"select route");
             await Tap(JoyButton.RightShoulder);

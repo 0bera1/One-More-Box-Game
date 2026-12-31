@@ -66,6 +66,7 @@ public partial class Main
     void Instruments(float dt){
         journey.AnchorRight=Mathf.Clamp((truck.Position.Z+6)/(Destination+6),0,1);
         parking.AnchorRight=parkTime>0?Mathf.Clamp(parkTime/.8f,0,1):
+            HasStop?Mathf.Clamp(unloading,0,1):
             Seaside && !stamped?Mathf.Clamp(stopTime,0,1):
             mission==Mission.Express?Mathf.Clamp(1-driveTime/Deadline,0,1):
             mission==Mission.Slalom?hits/3f:journey.AnchorRight;
@@ -79,7 +80,7 @@ public partial class Main
         velocity.Text=$"{km:00}";
         velocity.Modulate=km>15 && System.Array.Exists(Bumps,z=>truck.Position.Z-z is >0 and <10)?danger:Colors.White;
         distance.Text=$"{(speed<0?L("Geri","Reverse"):L("Hedef","Target"))}    {truck.Position.DistanceTo(V(0,0,Destination)):0} m";
-        loadName.Text=lost?L("Koli düştü","Box lost"):LoadTitle;
+        loadName.Text=lost?L("Koli düştü","Box lost"):Market?L($"{Count-unloaded} koli • {RemainingMass} kg",$"{Count-unloaded} {(Count-unloaded==1?"box":"boxes")} • {RemainingMass} kg"):LoadTitle;
         loadValue.Text=lost?"—":L($"%{condition}",$"{condition}%");
         integrityBar.AnchorRight=lost?0:condition/100f;
         integrityBar.Color=condition>70?mint:condition>35?amber:danger;

@@ -12,7 +12,7 @@ public partial class Main
     bool onShift,orderAccepted;
     int completedOrders,shiftPay;
     Order CurrentOrder=>Orders[completedOrders%Orders.Length];
-    int Needed=>onShift?CurrentOrder.Quantity:1;
+    int Needed=>onShift?CurrentOrder.Quantity:Market?3:1;
     bool ReadyToLeave=>Count>=Needed;
     string ShiftNumber=>L($"Vardiya {completedOrders/3+1}",$"Shift {completedOrders/3+1}");
     void PrepareOrder(){

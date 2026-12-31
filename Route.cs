@@ -20,6 +20,8 @@ public partial class Main
     }
     string walkKeys;
     static readonly float[] Humps={-24,-46};
+    Label3D dockSign;
+    void UpdateDockSign()=>dockSign.Text=L("TESLİMAT","DELIVERY")+(Market?"   /   03":"   /   01");
     void BuildRoute(){
         AddChild(town);
         AddChild(dock);
@@ -44,7 +46,8 @@ public partial class Main
         MarkBumps(town,Humps);
         Block(dock,V(0,.018f,-63),V(6,.03f,8),"30be88");
         Block(dock,V(0,4,-68),V(7.5f,1,.35f),"164941");
-        Sign(dock,"TESLİMAT   /   01",V(0,4,-67.8f),.009f);
+        dockSign=Sign(dock,"TESLİMAT   /   01",V(0,4,-67.8f),.009f);
+        Localize(UpdateDockSign);
         for(int j=0;j<5;j++)Block(dock,V(0,.018f,-55-j*.45f),V(5,.02f,.2f),"fff0cf");
     }
     void MarkBumps(Node3D world,float[] bumps){
@@ -127,6 +130,13 @@ public partial class Main
             }else steer=0;
             brake=gas==0;
             if(run is 8 or 9)CityControls(out gas,out steer,out brake);
+            if(run==10){
+                var goal=Bay;
+                float dz=truck.Position.Z-goal.Z;
+                steer=Mathf.Clamp((Mathf.Atan2(truck.Position.X-goal.X,Mathf.Max(3,dz))-yaw)*7,-1,1);
+                gas=1f/3;
+                brake=dz<=StoppingDistance(0)+.25f || unloading>0;
+            }
         }
         speed=NextSpeed(speed,gas,brake,(testing && run==2) || KeyDown(Key.Shift)>0 || Pressed(JoyButton.LeftShoulder),dt);
         var pos=Traffic(Advance(truck.Position,steer,dt),dt);
@@ -155,10 +165,12 @@ public partial class Main
             ShowReceipt();
             return;
         }
-        bool parked=InsideBay(pos,yaw) && Mathf.Abs(speed)<.15f && !lost && cargo.Y<1.45f && cargo.Z<2.4f;
+        DropOff(pos,dt);
+        bool parked=!HasStop && InsideBay(pos,yaw) && Mathf.Abs(speed)<.15f && !lost && cargo.Y<1.45f && cargo.Z<2.4f;
         parkTime=parked?parkTime+dt:0;
         Instruments(dt);
         hint.Text=impactTime>0?impact:
+            HasStop && pos.Z-Stalls[unloaded].Z<14?MarketHint():
             Night && System.Array.Exists(Crossings,z=>pos.Z-z is >4.6f and <19f)?L("Kırmızıda dur   •   Forklift geçişi","Stop on red   •   Forklift crossing"):
             Seaside && !stamped && Mathf.Abs(pos.Z-TollZ)<10?L("Turuncu alanda frenle ve 1 saniye bekle","Brake inside the orange zone and stop for 1 second"):
             pos.Z>Bumps[^1]?L("Sarı tümseklerde Shift ile yavaşla   •   Sınır 15 km/sa","Shift to slow down at yellow bumps   •   Limit 15 km/h"):

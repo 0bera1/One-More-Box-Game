@@ -6,8 +6,8 @@ public partial class Main
     readonly Node3D dock=new();
     static readonly float[] CoastHumps={-28,-76,-111};
     bool Seaside=>mission==Mission.Coast;
-    float Destination=>Woodland?-155:Night?-107:Seaside?-135:-63;
-    float[] Bumps=>Woodland?ForestBumps:Night?PortHumps:Seaside?CoastHumps:Humps;
+    float Destination=>Market?-108:Woodland?-155:Night?-107:Seaside?-135:-63;
+    float[] Bumps=>Market?MarketBumps:Woodland?ForestBumps:Night?PortHumps:Seaside?CoastHumps:Humps;
     const float TollZ=-53;
     float stopTime;
     bool stamped;
@@ -80,8 +80,10 @@ void fragment(){
         SetWeather();
         forest.Visible=Woodland;
         forest.CollisionLayer=Woodland?1u:0u;
-        town.Visible=!Seaside && !Night && !Woodland;
-        town.CollisionLayer=Seaside || Night || Woodland?0u:1u;
+        ResetMarket();
+        town.Visible=!Seaside && !Night && !Woodland && !Market;
+        town.CollisionLayer=town.Visible?1u:0u;
+        UpdateDockSign();
         coast.Visible=Seaside;
         coast.CollisionLayer=Seaside?1u:0u;
         dock.Position=V(0,0,Destination+63);

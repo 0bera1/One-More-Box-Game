@@ -17,6 +17,7 @@ public partial class Main : Node3D
         BuildGates();
         BuildWeather();
         BuildForest();
+        BuildMarket();
         BuildMenu();
         BuildGarage();
         BuildSettings();
@@ -90,6 +91,14 @@ public partial class Main : Node3D
         }else if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview-garage")){
             EnterGarage();
             CapturePreview("garage");
+        }else if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview-market")){
+            mission=Mission.Market;
+            Reset();
+            ResumeGame();
+            SampleMixedLoad();
+            truck.Position=V(-1.5f,0,-24);
+            StartDrive();
+            CapturePreview("market");
         }else if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview-return")){
             ResumeGame();
             player.Position=V(0,.03f,-2.8f);
@@ -296,6 +305,12 @@ public partial class Main : Node3D
             hint.Text=player.Position.DistanceTo(truck.Position)<4.6f?L("Q   Kayış tak / çıkar       •       E   Direksiyona geç","Q   Toggle strap       •       E   Drive"):L("Kamyonete yaklaş","Move closer to the truck");
         }
         if(CanAdd && !onShift)guidance.Text=NextBoxHint();
+        if(Market && !onShift){
+            title.Text=L($"Pazar   /   {Count} • 3   /   {JobName}",$"Market   /   {Count} • 3   /   {JobName}");
+            if(!ReadyToLeave && settled>.65f)hint.Text=tied?
+                (usingPad?"Y":"G")+L("   •   Sıradaki koliyi iste","   •   Request the next box"):
+                L("Q   •   Yeni koli için kayışı bağla","Q   •   Strap this box to request the next");
+        }
         if(onShift){
             title.Text=$"{ShiftNumber}    /    {RouteName}    /    {Count} • {Needed}    /    {JobName}";
             if(!ReadyToLeave && settled>.65f)hint.Text=tied?

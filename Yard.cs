@@ -25,11 +25,12 @@ public partial class Main
         }
         return m;
     }
-    void Sign(Node3D parent,string words,Vector3 pos,float scale,string ink="ffffff")
+    Label3D Sign(Node3D parent,string words,Vector3 pos,float scale,string ink="ffffff")
     {
         var sign=new Label3D{Text=words,Position=pos,FontSize=64,PixelSize=scale,OutlineSize=0,Modulate=new Color(ink)};
         parent.AddChild(sign);
         Localize(()=>sign.Text=L(words,EnglishSign(words)));
+        return sign;
     }
     void Yard()
     {

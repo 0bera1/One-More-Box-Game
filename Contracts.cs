@@ -28,7 +28,7 @@ public partial class Main
         if(onShift && !locked)info=L("En az %80 sağlamlık","At least 80% intact");
         status.Text=done?wallet:$"{LoadTitle} · {LoadMass} kg · {GrossFee} TL     |     {wallet}     |     {info}";
     }
-    int Payment()=>lost?0:GrossFee*condition/100;
+    int Payment()=>ShipmentValue();
 
     void CrossBump(float velocity){
         Play(Effect.Bump);
@@ -40,7 +40,7 @@ public partial class Main
         impact=L($"Sert geçiş!   −{loss} puan   •   Tümseklerde 15 km/sa altına in",$"Hard landing!   −{loss} points   •   Stay below 15 km/h on bumps");
         impactTime=1.6f;
         if(!tied)return;
-        int wear=Mathf.CeilToInt(shock*LoadMass/(reinforced?8f:4f));
+        int wear=Mathf.CeilToInt(shock*RemainingMass/(reinforced?8f:4f));
         strapHealth=Mathf.Max(0,strapHealth-wear);
         if(strapHealth>0)return;
         Tie(false);

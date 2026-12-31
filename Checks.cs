@@ -282,6 +282,8 @@ public partial class Main
             MenuKey(Key.Right);
             Check(Woodland && forest.Visible && !terminal.Visible,"forest selection");
             MenuKey(Key.Right);
+            Check(Market && market.Visible && town.CollisionLayer==0 && Needed==3,"market selection");
+            MenuKey(Key.Right);
             Check(mission==Mission.Local && !coast.Visible && town.CollisionLayer==1,"town restored");
         }
         if(frame==5051){
@@ -481,6 +483,27 @@ public partial class Main
             ChooseNext(Key.Key2);RequestNext();
             Check(job==2 && !Mixed && Count==2 && LoadMass==24,"fixed shift cargo");
             GD.Print("PASS mixed cargo, risk, retry, payment and fixed shift order");
+            onShift=false;mission=Mission.Market;Reset();
+            Check(!ReadyToLeave && Needed==3 && RecordId==12 && !town.Visible,"market manifest requirement");
+            SampleMixedLoad();
+            startingCash=cash;
+            StartDrive();
+            DropOff(Stalls[1],1.1f);Check(unloaded==0,"no out-of-order drops");
+            speed=1;DropOff(Stalls[0],1.1f);Check(unloaded==0,"no rolling delivery");
+            speed=0;DropOff(Stalls[0],.6f);DropOff(Vector3.Zero,.01f);Check(unloading==0,"stop interrupted");
+            DropOff(Stalls[0],1.1f);
+            Check(unloaded==1 && RemainingMass==18 && LoadFragility==1 && !racks[0].Visible && received[0].Visible,"unloaded fragile parcel");
+            condition=50;
+            Check(Payment()==360 && cash==startingCash,"earlier parcel protected, no early payout");
+            lost=true;RetryLoad();
+            Check(unloaded==0 && racks[0].Visible && !rackShapes[0].Disabled && !received[0].Visible && Payment()==510,"restore partial market route");
+            run=10;
+            StartDrive();
+        }
+        if(frame==17400){
+            GD.Print($"Market: {driveTime:0.00}s, {unloaded} stalls, {truck.Position}, {RemainingMass} kg final load");
+            Check(done && !lost && unloaded==2 && RemainingMass==12 && Bonus()==270 && cash-startingCash==780,"three-stop delivery");
+            Check(bestMs[12]>0 && ghosts[12]!=null,"market record");
             BenchEnd();
             GD.Print("ALL TESTS PASSED");
             GetTree().Quit();

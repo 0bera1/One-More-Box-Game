@@ -69,6 +69,7 @@ public partial class Main
         }
         bill[3].Text=L($"Sipariş bedeli     {GrossFee} TL",$"Order value     {GrossFee} TL");
         bill[4].Text=lost?L($"Teslim edilemedi     −{GrossFee} TL",$"Undelivered     −{GrossFee} TL"):L($"Hasar kesintisi     −{GrossFee-Payment()} TL     (%{condition} sağlam)",$"Damage deduction     −{GrossFee-Payment()} TL     ({condition}% intact)");
+        if(Market && !lost)bill[4].Text=L($"Hasar kesintisi   −{GrossFee-Payment()} TL   /   Duraklar   %{deliveredAt[0]}   •   %{deliveredAt[1]}   •   %{condition}",$"Damage   −{GrossFee-Payment()} TL   /   Stops   {deliveredAt[0]}%   •   {deliveredAt[1]}%   •   {condition}%");
         bill[5].Text=L($"Görev primi     +{Bonus()} TL",$"Job bonus     +{Bonus()} TL");
         if(rain)bill[5].Text+=L($"    /    Yağmur +{RainPay} TL",$"    /    Rain +{RainPay} TL");
         int total=Payment()+Bonus()+shiftPay+RainPay;

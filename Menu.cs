@@ -160,6 +160,7 @@ public partial class Main
         lines[1].Text=L($"{cash} TL     /     {deliveries} teslimat     /     {perfect} kusursuz",$"{cash} TL     /     Deliveries {deliveries}     /     Perfect {perfect}")+(saveFailed?L("    •    Kayıt kapalı","    •    Saving disabled"):recovered?L("    •    Kayıt kurtarıldı","    •    Save recovered"):"");
         lines[2].Text=briefing?"1   Standart         2   Kırılabilir         3   Ağır":L("WASD   Hareket     •     E   Al ve bırak     •     Q   Kayış","WASD   Move     •     E   Grab / Drop     •     Q   Strap");
         lines[3].Text=briefing?$"{JobName}    /    {Cargo.Mass} kg    /    {Cargo.Fee} TL":RouteName+"   /   "+LoadTitle;
+        if(briefing && Market)lines[3].Text=L($"İlk koli    /    {JobName}    /    {Cargo.Mass} kg    /    {Cargo.Fee} TL",$"First box    /    {JobName}    /    {Cargo.Mass} kg    /    {Cargo.Fee} TL");
         lines[4].Text=briefing?"←   "+RouteName+"   →          Sol ve sağ oklarla görev seç":L("Shift   Yavaş sür     •     Boşluk   Fren     •     C   Kamera","Shift   Slow     •     Space   Brake     •     C   Camera");
         lines[5].Text=done?objective.Text:GoalText();
         int best=bestMs[RecordId];

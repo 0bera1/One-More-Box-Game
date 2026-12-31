@@ -20,7 +20,7 @@ public partial class Main
     int LoadFragility{
         get{
             int risk=Cargo.Fragility;
-            for(int i=0;i<packed;i++)risk=Mathf.Max(risk,Jobs[rackJobs[i]].Fragility);
+            for(int i=unloaded;i<packed;i++)risk=Mathf.Max(risk,Jobs[rackJobs[i]].Fragility);
             return risk;
         }
     }

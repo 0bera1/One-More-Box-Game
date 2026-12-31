@@ -1,4 +1,6 @@
-# One More Box! 0.28
+# One More Box! 0.29
+
+**Pazar** rotasında üç koli yükle. Sol ve sağdaki turuncu alanlara sırayla tamamen gir ve birer saniye dur. Son koliyi yeşil alana park ederek teslim et. İnen koliler sonraki darbelerden etkilenmez. Tüm ödemeyi son durakta alırsın. Hasarsız teslimat primi 270 TL. Yolda yükü kaybedersen üç koliyle baştan deneyebilirsin.
 
 Depoda yön oku kapıyı, koliyi veya kamyoneti gösterir. F veya gamepad sağ çubuğuna basınca bakışın hedefe döner. Fare ya da sağ çubukla yön verirsen yardım kesilir. İkinci koliyi almak için kapıya dönüp depoya yürü, ardından F ile koliye bak. Koliyi aldıktan sonra tekrar F ile kapıya yönel.
 

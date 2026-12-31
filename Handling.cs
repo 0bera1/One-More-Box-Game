@@ -7,7 +7,7 @@ public partial class Main
     static float HalfWidth(float heading)=>1.2f*Mathf.Cos(heading)+2.4f*Mathf.Abs(Mathf.Sin(heading));
     static float HalfLength(float heading)=>2.4f*Mathf.Cos(heading)+1.2f*Mathf.Abs(Mathf.Sin(heading));
     bool InsideBay(Vector3 p,float heading)=>
-        Mathf.Abs(p.X)+HalfWidth(heading)<=3 && Mathf.Abs(p.Z-Destination)+HalfLength(heading)<=4;
+        Mathf.Abs(p.X-Bay.X)+HalfWidth(heading)<=BayWidth && Mathf.Abs(p.Z-Bay.Z)+HalfLength(heading)<=BayDepth;
 
     void HitBarrier(float normalSpeed){
         if(normalSpeed<=1.5f || collisionCooldown>0)return;
