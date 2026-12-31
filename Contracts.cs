@@ -6,7 +6,8 @@ public partial class Main
     static readonly CargoType[] Jobs={
         new("Standart","e58739",6,120,1),
         new("Kırılabilir","f46476",4,210,2),
-        new("Ağır","679bdf",12,180,1)
+        new("Ağır","679bdf",12,180,1),
+        new("Soğuk","74e8f9",8,150,1)
     };
     readonly Label status=new();
     MeshInstance3D carton;
@@ -16,6 +17,7 @@ public partial class Main
     const int UpgradePrice=350;
     void SelectJob(int index){
         job=index;
+        coldMarks[0].Visible=job==ColdId;
         box.Mass=Cargo.Mass;
         carton.MaterialOverride=Paint(Cargo.Color);
     }
@@ -23,10 +25,11 @@ public partial class Main
     void ShowContract(){
         string wallet=saveFailed?L($"{cash} TL (kaydedilemedi)",$"{cash} TL (save failed)"):L($"Bakiye {cash} TL",$"Balance {cash} TL");
         string gear=reinforced?L("Güçlü kayış","Heavy-duty strap"):L($"U  Güçlü kayış al ({UpgradePrice} TL)",$"U  Reinforce strap ({UpgradePrice} TL)");
-        string info=!locked && usingPad?L("A   Koliyi al","A   Pick up box"):!locked?L("1 Standart   2 Kırılabilir   3 Ağır     |     ","1 Standard   2 Fragile   3 Heavy     /     ")+gear:
+        string info=!locked && usingPad?L("A   Koliyi al","A   Pick up box"):!locked?L("1–4   Koli     |     ","1–4   Cargo     /     ")+gear:
             tied?L($"Kayış %{strapHealth}",$"Strap {strapHealth}%"):strapHealth==0?L("Kayış koptu","Broken strap"):L("Kayış yok","No strap");
         if(daily && !locked)info=L("Günlük hedef • Hasarsız teslimat","Daily goal • Deliver intact");
         else if(onShift && !locked)info=L("En az %80 sağlamlık","At least 80% intact");
+        if(job==ColdId && !tied)info=ColdTerms(packed);
         status.Text=done?wallet:$"{LoadTitle} · {LoadMass} kg · {GrossFee} TL     |     {wallet}     |     {info}";
     }
     int Payment()=>ShipmentValue();

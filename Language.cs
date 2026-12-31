@@ -5,7 +5,7 @@ public partial class Main
 {
     bool english;
     static readonly string[] FinishNames={"Honey","Coral","Ocean","Mint","Midnight purple","Graphite"};
-    static readonly string[] JobNames={"Standard","Fragile","Heavy"};
+    static readonly string[] JobNames={"Standard","Fragile","Heavy","Chilled"};
     static readonly string[] EnglishRoutes={"Local","Express","Slalom","Coast","Port","Forest","Market"};
     static readonly string[] EnglishSettings={"Volume","Look sensitivity","On-foot FOV","Vertical look","Display","Frame limit","Graphics quality","Vibration","Stick dead zone","Language"};
     string L(string turkish,string translation)=>english?translation:turkish;
@@ -21,7 +21,7 @@ public partial class Main
             System.Globalization.CultureInfo.GetCultureInfo(english?"en-US":"tr-TR");
         foreach(var action in languageUpdates)action();
         for(int i=0;i<Jobs.Length;i++)choices[i].Text=$"{i+1}   "+L(Jobs[i].Name,JobNames[i]);
-        for(int i=0;i<Routes.Length;i++)choices[i+3].Text=L(Routes[i],EnglishRoutes[i]);
+        for(int i=0;i<Routes.Length;i++)choices[i+Jobs.Length].Text=L(Routes[i],EnglishRoutes[i]);
         ApplyVolume();
         RefreshShortcuts();
         UpdateKeys();

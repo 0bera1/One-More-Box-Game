@@ -1,4 +1,6 @@
-# One More Box! 0.35
+# One More Box! 0.36
+
+**4 • Soğuk** kar tanesi işaretli 8 kg kolidir. Temel ücret 150 TL. En az %80 sağlamlıkla rota süresinde teslim edilen her soğuk koliye 100 TL eklenir. Süre direksiyona geçince başlar. Mahalle ve Ekspres 14 sn, Slalom 20 sn, Sahil 38 sn, Liman 36 sn, Orman 44 sn. Pazar durakları için toplam sürüş sınırları 12, 24 ve 36 saniyedir.
 
 F1 veya oyun sırasında gamepad Back ile rehberi aç. Yükleme, kayış, sürüş, rota primleri ve kariyer bölümleri arasında sol ve sağ tuşlarla geç. Rehber açıkken süre durur ve atadığın kontroller görünür.
 

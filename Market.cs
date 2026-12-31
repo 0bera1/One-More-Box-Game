@@ -101,6 +101,8 @@ public partial class Main
         if(unloading<1)return;
         int i=unloaded++;
         deliveredAt[i]=condition;
+        deliveredTime[i]=driveTime;
+        coldMarks[3+i].Visible=rackJobs[i]==ColdId;
         received[i].MaterialOverride=wrapped[i].MaterialOverride;
         received[i].Visible=true;
         bays[i].MaterialOverride=Paint("208967");

@@ -99,8 +99,8 @@ public partial class Main
                 JoyButton.Y=>Key.U,
                 JoyButton.DpadLeft=>Key.Left,
                 JoyButton.DpadRight=>Key.Right,
-                JoyButton.LeftShoulder=>new[]{Key.Key3,Key.Key1,Key.Key2}[job],
-                JoyButton.RightShoulder or JoyButton.DpadDown=>new[]{Key.Key2,Key.Key3,Key.Key1}[job],
+                JoyButton.LeftShoulder=>(Key)((long)Key.Key1+(job+Jobs.Length-1)%Jobs.Length),
+                JoyButton.RightShoulder or JoyButton.DpadDown=>(Key)((long)Key.Key1+(job+1)%Jobs.Length),
                 _=>Key.None
             };
         }

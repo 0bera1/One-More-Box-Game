@@ -4,7 +4,7 @@ public partial class Main
 {
     readonly CanvasLayer menu=new(){Layer=5};
     readonly CanvasLayer hud=new(){Name="HUD"};
-    readonly Button[] choices=new Button[3+Routes.Length];
+    readonly Button[] choices=new Button[Jobs.Length+Routes.Length];
     readonly HBoxContainer[] rows=new HBoxContainer[2];
     Button play,shop,back,quit;
     readonly Camera3D dispatchView=new(){Fov=57};
@@ -24,6 +24,7 @@ public partial class Main
         dispatchView.TranslateObjectLocal(V(-6.52f,0,0));
         previewLoad.Visible=true;
         for(int i=0;i<3;i++){
+            coldMarks[5+i].Visible=job==ColdId;
             displayBoxes[i].MaterialOverride=carton.MaterialOverride;
             displayBoxes[i].GetParent<Node3D>().Visible=i<Needed;
         }
@@ -44,8 +45,8 @@ public partial class Main
             if(!Paused)return;
             if(key==Key.None){
                 int n=System.Array.IndexOf(choices,b);
-                if(n<3)SelectJob(n);
-                else{mission=(Mission)(n-3);ResetMission();}
+                if(n<Jobs.Length)SelectJob(n);
+                else{mission=(Mission)(n-Jobs.Length);ResetMission();}
                 Play(Effect.Click);
                 RefreshMenu();
             }else MenuKey(key);
@@ -98,8 +99,8 @@ public partial class Main
                 var row=rows[r]=new HBoxContainer();
                 row.AddThemeConstantOverride("separation",10);
                 stack.AddChild(row);
-                for(int j=0;j<(r==0?3:Routes.Length);j++)
-                    choices[r*3+j]=ActionButton(row,r==0?$"{j+1}   {Jobs[j].Name}":Routes[j],Key.None);
+                for(int j=0;j<(r==0?Jobs.Length:Routes.Length);j++)
+                    choices[r*Jobs.Length+j]=ActionButton(row,r==0?$"{j+1}   {Jobs[j].Name}":Routes[j],Key.None);
             }
             if(i==7){
                 weatherButton=ActionButton(stack,"",Key.T);
@@ -160,7 +161,7 @@ public partial class Main
         back.Visible=!briefing;
         play.Text=briefing?L("ENTER    Başla","ENTER    Start"):L("ESC    Devam et","ESC    Resume");
         for(int i=0;i<choices.Length;i++){
-            bool selected=i==job || i==3+(int)mission;
+            bool selected=i==job || i==Jobs.Length+(int)mission;
             var skin=(StyleBoxFlat)choices[i].GetThemeStylebox("normal");
             skin.BgColor=new Color(selected?"097566":"1d465e");
             skin.BorderWidthBottom=selected?3:0;
@@ -192,6 +193,7 @@ public partial class Main
         ShowShift();
         WeatherChoice();
         ShowDaily();
+        if(briefing && job==ColdId)lines[6].Text=ColdTerms(0);
         DispatchView();
     }
     void ResumeGame(){
@@ -243,7 +245,7 @@ public partial class Main
         if(daily && key is Key.V or Key.T)return;
         if(key==Key.V){SwitchMode();return;}
         if(key==Key.T){rain=!rain;ResetMission();SaveCareer();RefreshMenu();return;}
-        if(FixedJob && key is Key.Left or Key.Right or Key.Key1 or Key.Key2 or Key.Key3)return;
+        if(FixedJob && key is Key.Left or Key.Right or Key.Key1 or Key.Key2 or Key.Key3 or Key.Key4)return;
         switch(key){
             case Key.G:EnterGarage();return;
             case Key.Left:case Key.Right:
@@ -252,6 +254,7 @@ public partial class Main
             case Key.Key1:SelectJob(0);break;
             case Key.Key2:SelectJob(1);break;
             case Key.Key3:SelectJob(2);break;
+            case Key.Key4:SelectJob(3);break;
             case Key.U:Upgrade();break;
             case Key.Enter:ResumeGame();return;
         }

@@ -21,15 +21,15 @@ public partial class Main
         float desired=Mathf.Atan2(truck.Position.X-Bend(truck.Position.Z-5),5);
         return Mathf.Clamp((desired-yaw)*9,-1,1);
     }
-    void SampleMixedLoad(){
-        SelectJob(1);
+    void SampleMixedLoad(bool chilled=false){
+        SelectJob(chilled?ColdId:1);
         locked=true;
         for(int i=0;i<3;i++){
             box.Position=truck.Position+V(0,1.16f,1.15f);
             settled=1;
             Tie(true);
             if(i==2)break;
-            ChooseNext(i==0?Key.Key1:PadKey(JoyButton.DpadLeft));
+            ChooseNext(chilled?Key.Key4:i==0?Key.Key1:Key.Key3);
             RequestNext();
         }
     }
@@ -120,7 +120,7 @@ public partial class Main
             Check(DeadZone(.17f)==0 && DeadZone(-1)==-1 && DeadZone(1)==1,"stick dead zone");
             Check(PadKey(JoyButton.A)==Key.E && PadKey(JoyButton.X)==Key.Q,"controller pickup and strap");
             menu.Visible=true;briefing=true;
-            Check(PadKey(JoyButton.LeftShoulder)==Key.Key3 && PadKey(JoyButton.Start)==Key.Enter,"controller menu");
+            Check(PadKey(JoyButton.LeftShoulder)==Key.Key4 && PadKey(JoyButton.Start)==Key.Enter,"controller menu");
             menu.Visible=false;
             Check(Damage(3,false)==0,"safe speed");
             Check(Damage(-5,false)==6 && Damage(5,true)==3,"reverse and strap");
@@ -208,7 +208,7 @@ public partial class Main
             MenuKey(Key.Down);MenuKey(Key.Right);
             MenuKey(Key.Down);MenuKey(Key.Right);
             MenuKey(Key.Down);MenuKey(Key.Right);
-            Check(english && choices[6].Text=="Coast" && JobName=="Heavy","English UI");
+            Check(english && choices[Jobs.Length+(int)Mission.Coast].Text=="Coast" && JobName=="Heavy","English UI");
             MenuKey(Key.Enter);
             english=false;
             sensitivity=100;inverted=fullscreen=false;cap=2;viewAngle=74;quality=1;vibration=deadPercent=0;
@@ -255,7 +255,7 @@ public partial class Main
             Check(!saveFailed && cash==71 && !reinforced && deliveries==0 && volume==60,"legacy career");
             Check(sensitivity==100 && viewAngle==74 && !fullscreen && !inverted,"legacy preferences");
             UpdateLanguage();
-            Check(!english && choices[6].Text=="Sahil","Turkish UI restored");
+            Check(!english && choices[Jobs.Length+(int)Mission.Coast].Text=="Sahil","Turkish UI restored");
             DirAccess.RemoveAbsolute(testSave);
             testSave=null;
         }
@@ -589,8 +589,24 @@ public partial class Main
         }
         if(frame==18300){
             GD.Print($"Daily wet express: {driveTime:0.00}s, {condition}%, {dailyPay} TL daily, {TotalEarned} TL total");
-            Check(done && !lost && condition==100 && dailyPay==250 && cash-startingCash==GrossFee+90+60+250 && dailyWins==2,"full daily route");
+            Check(done && !lost && condition==100 && dailyPay==250 && cash-startingCash==GrossFee+90+60+250+ColdPay && dailyWins==2,"full daily route");
             GD.Print("PASS daily rotation, objectives, one-time credit and shift return");
+            daily=onShift=rain=false;
+            mission=Mission.Market;Reset();
+            SampleMixedLoad(true);
+            Check(ColdCount==3 && LoadMass==24 && GrossFee==450 && coldMarks[2].Visible,"cold cargo manifest");
+            startingCash=cash;run=10;StartDrive();
+        }
+        if(frame==20400){
+            GD.Print($"Chilled market: {deliveredTime[0]:0.00}s / {deliveredTime[1]:0.00}s / {driveTime:0.00}s, {ColdPay} TL cold, {TotalEarned} TL total");
+            Check(done && !lost && ColdPay==300 && cash-startingCash==1020 && coldMarks[3].Visible,"three cold premiums");
+            driveTime=36.01f;
+            Check(ColdPay==200,"late final delivery keeps previous cold payouts");
+            deliveredTime[0]=12.01f;
+            Check(ColdPay==100,"cold stop deadline independent");
+            deliveredAt[1]=79;Check(ColdPay==0,"under 80 percent");
+            deliveredAt[1]=80;Check(ColdPay==100,"80 percent boundary");
+            lost=true;Check(ColdPay==0,"no early cash on loss");
             BenchEnd();
             GD.Print("ALL TESTS PASSED");
             GetTree().Quit();

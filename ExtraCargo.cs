@@ -27,14 +27,14 @@ public partial class Main
     void ChooseNext(Key key){
         if(!CanAdd || FixedJob)return;
         nextJob=key switch{
-            Key.Key1=>0,Key.Key2=>1,Key.Key3=>2,
+            Key.Key1=>0,Key.Key2=>1,Key.Key3=>2,Key.Key4=>3,
             Key.Left=>(nextJob+Jobs.Length-1)%Jobs.Length,
             Key.Right=>(nextJob+1)%Jobs.Length,
             _=>nextJob
         };
     }
     string NextBoxHint(){
-        string controls=usingPad?"← →    /    Y":"1  2  3    /    "+Shortcut(Key.G);
+        string controls=usingPad?"← →    /    Y":"1  2  3  4    /    "+Shortcut(Key.G);
         return controls+"    •    "+L("Ek koli","Extra box")+"    "+TypeName(nextJob)+
             $"    +{Jobs[nextJob].Mass} kg    +{Jobs[nextJob].Fee} TL";
     }
@@ -64,7 +64,7 @@ public partial class Main
             Block(pile,V(0,.32f,0),V(.7f,.04f,.11f),"ec3441");
             foreach(int side in new[]{-1,1})
                 Block(pile,V(.335f*side,0,0),V(.04f,.65f,.11f),"ec3441");
-            Sign(pile,$"0{i+1}",V(.17f,0,.3f),.002f,"23344a");
+            Sign(pile,$"0{i+1}",V(-.17f,0,.3f),.002f,"23344a");
             var collider=rackShapes[i]=new CollisionShape3D{
                 Shape=new BoxShape3D{Size=V(.7f,.63f,.59f)},Position=center,Disabled=true};
             truck.AddChild(collider);
@@ -80,6 +80,7 @@ public partial class Main
     }
     void RequestNext(){
         if(!CanAdd)return;
+        coldMarks[1+packed].Visible=job==ColdId;
         rackJobs[packed]=job;
         wrapped[packed].MaterialOverride=carton.MaterialOverride;
         racks[packed].Visible=true;

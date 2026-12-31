@@ -36,6 +36,9 @@ public partial class Main
         try{
             await UiTick();
             Expect(SavePath==null && Dispatch() && box.Freeze,"isolated dispatch");
+            await ClickUi(choices[ColdId]);
+            Expect(job==ColdId && coldMarks[5].Visible,"chilled preview");
+            await Tap(Key.Key1);
             await ClickUi(choices[^1]);
             Expect(Market && !ReadyToLeave && displayBoxes[2].GetParent<Node3D>().Visible,"preview three-stop route");
             await Tap(Key.Right);
@@ -120,7 +123,7 @@ public partial class Main
             await Tap(Key.Key3);
             Expect(nextJob==2 && job!=2,"select extra heavy without changing loaded cargo");
             await Tap(JoyButton.DpadRight);
-            Expect(nextJob==0,"controller cycle extra cargo");
+            Expect(nextJob==ColdId,"controller cycle extra cargo");
             await Tap(Key.Key3);
             await Tap(JoyButton.Y);
             Expect(Count==2 && job==2 && Mixed && !tied,"request selected box");
@@ -210,7 +213,7 @@ public partial class Main
             Expect(daily && previousJob==initialJob,"daily chord keeps original box");
             await Tap(Key.J);
             await Tap(JoyButton.LeftShoulder);
-            Expect(!daily && job==(initialJob+2)%3,"shoulder released alone");
+            Expect(!daily && job==(initialJob+Jobs.Length-1)%Jobs.Length,"shoulder released alone");
             GD.Print("UI TESTS PASSED");
             GetTree().Quit();
         }catch(System.Exception ex){

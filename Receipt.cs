@@ -59,7 +59,7 @@ public partial class Main
         cam.Rotation=V(-.2f,0,0);
         resetTimer=0;
     }
-    int TotalEarned=>Payment()+Bonus()+shiftPay+RainPay+dailyPay;
+    int TotalEarned=>Payment()+Bonus()+shiftPay+RainPay+dailyPay+ColdPay;
     void ShowReceipt(){
         bill[0].Text=lost?L("KOLİ DÜŞTÜ","CARGO LOST"):condition==100?L("KUSURSUZ TESLİMAT","PERFECT DELIVERY"):condition==0?L("YÜK KULLANILAMAZ","CARGO RUINED"):L("HASARLI TESLİMAT","DAMAGED DELIVERY");
         bill[1].Text=$"{RouteName}    /    {Manifest()}    /    {LoadMass} kg";
@@ -72,6 +72,7 @@ public partial class Main
         bill[4].Text=lost?L($"Teslim edilemedi     −{GrossFee} TL",$"Undelivered     −{GrossFee} TL"):L($"Hasar kesintisi     −{GrossFee-Payment()} TL     (%{condition} sağlam)",$"Damage deduction     −{GrossFee-Payment()} TL     ({condition}% intact)");
         if(Market && !lost)bill[4].Text=L($"Hasar kesintisi   −{GrossFee-Payment()} TL   /   Duraklar   %{deliveredAt[0]}   •   %{deliveredAt[1]}   •   %{condition}",$"Damage   −{GrossFee-Payment()} TL   /   Stops   {deliveredAt[0]}%   •   {deliveredAt[1]}%   •   {condition}%");
         bill[5].Text=L($"Görev primi     +{Bonus()} TL",$"Job bonus     +{Bonus()} TL");
+        if(ColdCount>0)bill[3].Text+=L($"   /   Soğuk primi +{ColdPay} TL",$"   /   Cold bonus +{ColdPay} TL");
         if(rain)bill[5].Text+=L($"    /    Yağmur +{RainPay} TL",$"    /    Rain +{RainPay} TL");
         int total=TotalEarned;
         bill[6].Text=L($"Kazanç   +{total} TL      /      Bakiye   {cash} TL",$"Earned   +{total} TL      /      Balance   {cash} TL");

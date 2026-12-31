@@ -32,6 +32,7 @@ public partial class Main : Node3D
         player.AddChild(cam);
         AddChild(hud);
         BuildDashboard();
+        BuildChilled();
         BuildMap();
         BuildPace();
         BuildCompass();
@@ -118,6 +119,15 @@ public partial class Main : Node3D
         }else if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview-garage")){
             EnterGarage();
             CapturePreview("garage");
+        }else if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview-cold")){
+            mission=Mission.Market;
+            Reset();
+            ResumeGame();
+            SampleMixedLoad(true);
+            truck.Position=V(-1.5f,0,-24);
+            driveTime=6;
+            StartDrive();
+            CapturePreview("cold");
         }else if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview-market")){
             mission=Mission.Market;
             Reset();
@@ -240,6 +250,7 @@ public partial class Main : Node3D
                     if(command==Key.Key1)SelectJob(0);
                     if(command==Key.Key2)SelectJob(1);
                     if(command==Key.Key3)SelectJob(2);
+                    if(command==Key.Key4)SelectJob(3);
                     if(command==Key.U)Upgrade();
                 }
                 ChooseNext(command);

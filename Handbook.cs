@@ -87,8 +87,8 @@ public partial class Main
         case 1:
             chapter.Text=L("Kayış ve ek yük","Straps and extra cargo");
             Row(0,K(Key.Q,"X"),"Kayışı tak veya çıkar. Serbest koli tümseklerde daha fazla hasar alır ve düşebilir.","Toggle the strap. A loose box takes more damage on bumps and can fall off.");
-            Row(1,usingPad?"←   →":"1   2   3","Serbest oyunda kayışı bağlayınca sıradaki koli türünü seç. Kırılabilir koli tüm yükü hassaslaştırır.","Once strapped in free play, choose the next box type. Fragile cargo doubles damage to the load.");
-            Row(2,K(Key.G,"Y"),"Depodan yeni koli iste. Her koliyi kendin getir. En fazla üç koli taşıyabilirsin.","Request a new box from the depot. Carry each one to the truck. You can bring up to three.");
+            Row(1,usingPad?"←   →":"1   2   3   4","Serbest oyunda kayışı bağlayınca sıradaki koli türünü seç. Kırılabilir koli tüm yükü hassaslaştırır.","Once strapped in free play, choose the next box type. Fragile cargo doubles damage to the load.");
+            Row(2,K(Key.G,"Y"),"Depodan ek koli iste. Soğuk koliyi süre dolmadan en az %80 sağlam teslim et ve 100 TL prim al.","Request an extra box. Deliver chilled boxes at least 80% intact before the timer expires for 100 TL each.");
             Row(3,K(Key.E,"A"),"Gerekli yük hazırsa kamyonetin yanından sürüşe geç. Ekspres süresi şimdi başlar.","When the load is ready, stand near the truck and start driving. The Express timer starts here.");
             Row(4,L("Garaj","Garage"),"Ağır yük kayışı daha hızlı aşındırır. Atölyede güçlü kayış, fren kiti ve amortisör alabilirsin.","Heavier loads wear straps faster. Buy the reinforced strap, brakes and shocks in the workshop.");
             break;
