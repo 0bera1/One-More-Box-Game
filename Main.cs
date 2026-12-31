@@ -70,16 +70,17 @@ public partial class Main : Node3D
         }else if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview-garage")){
             EnterGarage();
             CapturePreview("garage");
-        }else if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview-coast")){
-            mission=Mission.Coast;
+        }else if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview-coast" || a=="--preview-port")){
+            mission=System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview-port")?Mission.Port:Mission.Coast;
             Reset();
             locked=true;
             ResumeGame();
-            truck.Position=V(0,0,-39);
+            truck.Position=V(0,0,Night?-29:-39);
+            if(Night)cycles[0]=6.6f;
             box.Position=truck.Position+V(0,1.16f,.8f);
             Tie(true);
             StartDrive();
-            CapturePreview("coast");
+            CapturePreview(Night?"port":"coast");
         }else if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview"))CapturePreview("menu");
     }
     async void CapturePreview(string name){

@@ -23,10 +23,11 @@ public partial class Main
         AddChild(world);
         void Wall(Vector3 p,Vector3 size,string c)=>Block(world,p,size,c,true);
         const string teal="126566", cream="ffe5ae", ink="23344a",gold="ffad26";
-        AddChild(new WorldEnvironment{Environment=new Godot.Environment{
-            BackgroundMode=Godot.Environment.BGMode.Color,BackgroundColor=new Color("99d5ed"),
-            AmbientLightSource=Godot.Environment.AmbientSource.Color,AmbientLightColor=new Color("fff3e8"),AmbientLightEnergy=.5f}});
-        AddChild(new DirectionalLight3D{RotationDegrees=V(-48,-32,0),ShadowEnabled=true,LightEnergy=.57f});
+        sky.BackgroundMode=Godot.Environment.BGMode.Color;
+        sky.AmbientLightSource=Godot.Environment.AmbientSource.Color;
+        AddChild(new WorldEnvironment{Environment=sky});
+        sun.RotationDegrees=V(-48,-32,0);sun.ShadowEnabled=true;
+        AddChild(sun);
         Wall(V(0,-.15f,0),V(24,.3f,24),"788692");
         Wall(V(0,-.09f,4),V(8,.2f,8),"c29a77");
         Wall(V(0,2,8),V(8,4,.2f),cream);
@@ -71,6 +72,7 @@ public partial class Main
             Part(V(i*1.14f,1.08f,.76f),V(.12f,.46f,3.28f),gold);
         }
         DetailTruck();
+        BuildPort();
         box=new RigidBody3D{Name="Cargo",Mass=6,ContinuousCd=true,CollisionLayer=2,CollisionMask=1,AngularDamp=3};
         AddChild(box);
         carton=Block(box,Vector3.Zero,V(.64f,.6f,.58f),"e58739",true);

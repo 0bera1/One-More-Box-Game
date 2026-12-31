@@ -103,11 +103,12 @@ public partial class Main
         if(testing){
             gas=truck.Position.Z>(run==2?-62:-58)?1:0;
             if(run==3)gas=truck.Position.Z>(stamped?Destination+1:TollZ+1)?.25f:0;
+            if(run==6)gas=PortTestGas();
             brake=gas==0;steer=0;
         }
         speed=Mathf.MoveToward(speed,brake?0:gas*(gas>0?12:5),dt*(brake?14:gas==0?2:4));
         if((testing && run==2) || KeyDown(Key.Shift)>0 || Pressed(JoyButton.LeftShoulder))speed=Mathf.MoveToward(speed,Mathf.Clamp(speed,-3,3),dt*10);
-        var pos=Advance(truck.Position,steer,dt);
+        var pos=Traffic(Advance(truck.Position,steer,dt),dt);
         impactTime-=dt;
         pos.Y=0;
         foreach(float z in Bumps){
@@ -135,6 +136,7 @@ public partial class Main
         parkTime=parked?parkTime+dt:0;
         Instruments();
         hint.Text=impactTime>0?impact:
+            Night && System.Array.Exists(Crossings,z=>pos.Z-z is >4.6f and <19f)?L("Kırmızıda dur   •   Forklift geçişi","Stop on red   •   Forklift crossing"):
             Seaside && !stamped && Mathf.Abs(pos.Z-TollZ)<10?L("Turuncu alanda frenle ve 1 saniye bekle","Brake inside the orange zone and stop for 1 second"):
             pos.Z>Bumps[^1]?L("Sarı tümseklerde Shift ile yavaşla   •   Sınır 15 km/sa","Shift to slow down at yellow bumps   •   Limit 15 km/h"):
             ParkingAdvice(pos);

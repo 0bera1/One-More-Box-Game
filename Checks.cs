@@ -6,6 +6,14 @@ public partial class Main
         return step is >=9 and <188?Vector3.Forward:Vector3.Zero;
     }
     int run;
+    float PortTestGas(){
+        if(truck.Position.Z<Destination+1)return 0;
+        for(int i=0;i<2;i++){
+            float d=truck.Position.Z-Crossings[i];
+            if(d>4.6f && d<6.5f && cycles[i]%9>2)return 0;
+        }
+        return .25f;
+    }
     void TestStep(){
         frame++;
         if(frame==1400 && run==0){
@@ -198,6 +206,15 @@ public partial class Main
         if(frame==5050){
             Check(done && !dash.Visible && title.Visible && stamped && Bonus()==170 && cash==421 && bestMs[3]>0,"coastal delivery");
             MenuKey(Key.Right);
+            Check(Night && terminal.Visible && !coast.Visible,"night market");
+            cycles[0]=6;
+            truck.Position=V(0,0,-34.3f);speed=9;
+            var blocked=Traffic(V(0,0,-34.45f),1f/60);
+            Check(violations==1 && speed==0 && blocked.Z> -34.4f && condition<100 && Bonus()==0,"red signal");
+            cycles[0]=2;speed=5;
+            var open=Traffic(V(0,0,-34.45f),1f/60);
+            Check(open.Z< -34.4f && speed==5,"green signal");
+            MenuKey(Key.Right);
             Check(mission==Mission.Local && !coast.Visible && town.CollisionLayer==1,"town restored");
         }
         if(frame==5051){
@@ -240,6 +257,21 @@ public partial class Main
         }
         if(frame==6142 && run==5){
             GD.Print("PASS three physical pickups, stowage and risk");
+            mission=Mission.Port;
+            Reset();
+            truck.Position=V(0,0,Crossings[0]);
+            cycles[0]=4.2f;
+            Traffic(truck.Position,.5f);
+            Check(cycles[0]<4.5f,"forklift holds for truck");
+            Reset();
+            box.Position=truck.Position+V(0,1.16f,.8f);
+            Tie(true);run=6;StartDrive();
+        }
+        if(frame==9360){
+            Check(done && !lost && Bonus()==210 && cash==751 && bestMs[4]>0,"night delivery");
+        }
+        if(frame==9361){
+            GD.Print("PASS night delivery, forklift priority and safe crossing bonus");
             GD.Print("ALL TESTS PASSED");
             GetTree().Quit();
         }
