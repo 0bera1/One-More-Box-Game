@@ -80,6 +80,11 @@ public partial class Main : Node3D
             box.Position=V(0,1.59f,-4.45f);
             Grip(true);
             CapturePreview("load");
+        }else if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview-workshop")){
+            cash=1280;
+            EnterGarage();part=PartId.Brakes;
+            GarageKey(Key.Tab);
+            CapturePreview("workshop");
         }else if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview-garage")){
             EnterGarage();
             CapturePreview("garage");

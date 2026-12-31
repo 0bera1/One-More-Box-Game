@@ -1,4 +1,6 @@
-# One More Box! 0.24
+# One More Box! 0.25
+
+**Garaj → Atölye** bölümünü G ve ardından Tab ile aç (gamepad X ve ardından Y). Oklarla parçayı seç, Enter veya A ile fiyatı görüp ikinci kez basarak satın al. Esc veya B onaydan vazgeçer. Kayış (350 TL) aşınmayı yarıya indirir. Fren kiti (600 TL) fren kuvvetini %25 artırır. Amortisörler (900 TL) tümsek hasarını %25 azaltır, kalan hasar yukarı yuvarlanır. Parçalar kalıcıdır. Eski kayıtlar açılır. Fren kiti veya amortisör alınca kayıt sürümü 2 olur. Daha önceki oyun sürümleri bu biçimi yükleyemez.
 
 Hedefe son 9 metrede rota haritası otomatik olarak tepeden park görünümüne geçer. Kamyonetin tamamını yeşil kutuya sok ve 0,8 saniye dur. Harita artık kırmızı veya sarı ışıkta ve slalom kapısının arkasındaki tümseklerde de fren uyarısı verir. Windows testlerinde altı rota da gerçek sürüş fiziğiyle tamamlanır.
 

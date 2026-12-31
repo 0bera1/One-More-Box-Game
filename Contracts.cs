@@ -19,12 +19,7 @@ public partial class Main
         box.Mass=Cargo.Mass;
         carton.MaterialOverride=Paint(Cargo.Color);
     }
-    void Upgrade(){
-        if(saveFailed || reinforced || cash<UpgradePrice || locked)return;
-        cash-=UpgradePrice;
-        reinforced=true;
-        SaveCareer();
-    }
+    void Upgrade()=>Purchase(PartId.Strap);
     void ShowContract(){
         string wallet=saveFailed?L($"{cash} TL (kaydedilemedi)",$"{cash} TL (save failed)"):L($"Bakiye {cash} TL",$"Balance {cash} TL");
         string gear=reinforced?L("Güçlü kayış","Heavy-duty strap"):L($"U  Güçlü kayış al ({UpgradePrice} TL)",$"U  Reinforce strap ({UpgradePrice} TL)");
@@ -39,7 +34,8 @@ public partial class Main
         Play(Effect.Bump);
         int shock=Damage(velocity,true);
         if(shock==0)return;
-        int loss=Mathf.Min(condition,Damage(velocity,tied)*Cargo.Fragility);
+        int damage=Damage(velocity,tied)*Cargo.Fragility;
+        int loss=Mathf.Min(condition,dampers?Mathf.CeilToInt(damage*.75f):damage);
         condition-=loss;
         impact=L($"Sert geçiş!   −{loss} puan   •   Tümseklerde 15 km/sa altına in",$"Hard landing!   −{loss} points   •   Stay below 15 km/h on bumps");
         impactTime=1.6f;

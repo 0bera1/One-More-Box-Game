@@ -2,7 +2,7 @@ using Godot;
 
 public partial class Main
 {
-    const int SaveVersion=1;
+    const int SaveVersion=2;
     bool recovered;
     string archived;
     string SavePath=>uiTesting?null:testing?testSave:"user://delivery.cfg";
@@ -18,6 +18,8 @@ public partial class Main
             !Number("career","version",0,SaveVersion) || !Number("settings","volume",0,100) ||
             !Number("career","deliveries") ||
             !Number("career","perfect",0,cfg.GetValue("career","deliveries",0).AsInt64()) ||
+            cfg.GetValue("garage","brakes",false).VariantType!=Variant.Type.Bool ||
+            cfg.GetValue("garage","dampers",false).VariantType!=Variant.Type.Bool ||
             cfg.GetValue("career","reinforced",false).VariantType!=Variant.Type.Bool)return false;
         for(int i=0;i<Routes.Length*2;i++)if(!Number("records",i.ToString()))return false;
         return true;
@@ -44,6 +46,9 @@ public partial class Main
             reinforced=cfg.GetValue("career","reinforced",false).AsBool();
             deliveries=cfg.GetValue("career","deliveries",0).AsInt32();
             perfect=cfg.GetValue("career","perfect",0).AsInt32();
+            brakes=cfg.GetValue("garage","brakes",false).AsBool();
+            dampers=cfg.GetValue("garage","dampers",false).AsBool();
+            UpdateTrim();
             paintIndex=cfg.GetValue("garage","paint",0).AsInt32();
             if((uint)paintIndex>=Finishes.Length || Finishes[paintIndex].Needed>perfect)paintIndex=0;
             for(int i=0;i<bestMs.Length;i++)bestMs[i]=cfg.GetValue("records",i.ToString(),0).AsInt32();
@@ -67,7 +72,7 @@ public partial class Main
     void SaveCareer(){
         if(SavePath==null || saveFailed || IsPreview)return;
         using var cfg=new ConfigFile();
-        cfg.SetValue("career","version",SaveVersion);
+        cfg.SetValue("career","version",brakes || dampers?SaveVersion:1);
         cfg.SetValue("career","cash",cash);
         cfg.SetValue("settings","volume",volume);
         WritePreferences(cfg);
@@ -80,6 +85,8 @@ public partial class Main
         cfg.SetValue("career","badges",badges);
         cfg.SetValue("career","boxes",boxesMoved);
         cfg.SetValue("career","income",grossIncome);
+        cfg.SetValue("garage","brakes",brakes);
+        cfg.SetValue("garage","dampers",dampers);
         cfg.SetValue("garage","paint",paintIndex);
         for(int i=0;i<bestMs.Length;i++)cfg.SetValue("records",i.ToString(),bestMs[i]);
         string temp=SavePath+".tmp";

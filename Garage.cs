@@ -16,6 +16,7 @@ public partial class Main
     int paintIndex,trial;
     float angle;
     void BuildGarage(){
+        BuildParts();
         AddChild(showcase);
         AddChild(garage);
         garage.Visible=false;
@@ -36,6 +37,7 @@ public partial class Main
         var actions=new HBoxContainer();
         actions.AddThemeConstantOverride("separation",8);
         stack.AddChild(actions);
+        garageTab=ActionButton(actions,"",Key.Tab);
         var previous=ActionButton(actions,"",Key.Left);
         Localize(()=>previous.Text=L("←   Önceki","←   Previous"));
         var next=ActionButton(actions,"",Key.Right);
@@ -46,6 +48,8 @@ public partial class Main
     }
     void EnterGarage(){
         previewLoad.Visible=false;
+        workshop=confirmPart=false;
+        part=reinforced?PartId.Brakes:PartId.Strap;
         trial=paintIndex;
         angle=2.45f;
         menu.Visible=false;
@@ -65,6 +69,12 @@ public partial class Main
         PositionShowcase();
     }
     void RefreshPaint(){
+        garageTab.Text=(usingPad?"Y":"Tab")+"   "+(workshop?L("Boyalar","Paint"):L("Atölye","Workshop"));
+        if(workshop){
+            enamel.AlbedoColor=new Color(Finishes[paintIndex].Color);
+            ShowPart();
+            return;
+        }
         var paint=Finishes[trial];
         enamel.AlbedoColor=new Color(paint.Color);
         bool unlocked=perfect>=paint.Needed;
@@ -75,6 +85,7 @@ public partial class Main
         applyPaint.Text=usingPad?L("A   Uygula","A   Apply"):L("Enter   Uygula","Enter   Apply");
     }
     void GarageKey(Key key){
+        if(WorkshopKey(key))return;
         if(key==Key.Left || key==Key.Right){
             trial=(trial+Finishes.Length+(key==Key.Left?-1:1))%Finishes.Length;
             RefreshPaint();

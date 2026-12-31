@@ -10,7 +10,7 @@ public partial class Main
     // The first five dry and wet slots were shipped with 0.19.
     int RecordId=>RecordSlot((int)mission,rain);
     int RainPay=>rain && condition==100 && !lost?60:0;
-    float BrakeRate=>rain?9:14;
+    float BrakeRate=>(rain?9:14)*(brakes?1.25f:1);
     void BuildWeather(){
         AddChild(pavement);
         wet=new ShaderMaterial{Shader=new Shader{Code=@"
