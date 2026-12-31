@@ -163,9 +163,15 @@ public partial class Main : Node3D
             cam.Rotation=V(Mathf.Clamp(cam.Rotation.X-m.Relative.Y*.0026f*LookScale*Vertical,-1.5f,1.45f),0,0);
         }
     }
+    readonly PhysicsRayQueryParameters3D aimRay=new();
+    Godot.Collections.Dictionary Ray(Vector3 origin,Vector3 end,uint mask){
+        aimRay.From=origin;
+        aimRay.To=end;
+        aimRay.CollisionMask=mask;
+        return GetWorld3D().DirectSpaceState.IntersectRay(aimRay);
+    }
     bool Target(){
-        var q=PhysicsRayQueryParameters3D.Create(cam.GlobalPosition,cam.GlobalPosition-cam.GlobalBasis.Z*3,3);
-        var hit=GetWorld3D().DirectSpaceState.IntersectRay(q);
+        using var hit=Ray(cam.GlobalPosition,cam.GlobalPosition-cam.GlobalBasis.Z*3,3);
         return hit.Count>0 && hit["collider"].AsGodotObject()==box;
     }
     void Grip(bool take){
@@ -177,15 +183,14 @@ public partial class Main : Node3D
     void Carry(){
         var origin=cam.GlobalPosition;
         var dir=-cam.GlobalBasis.Z;
-        var ray=PhysicsRayQueryParameters3D.Create(origin,origin+dir*(reach+.45f),1);
-        var hit=GetWorld3D().DirectSpaceState.IntersectRay(ray);
+        using var hit=Ray(origin,origin+dir*(reach+.45f),1);
         float available=hit.Count==0?reach:origin.DistanceTo(hit["position"].AsVector3())-.43f;
         var destination=origin+dir*Mathf.Max(.04f,available);
         // Keep movement in the physics solver, including while the player turns.
         box.LinearVelocity=((destination-box.Position)*14).LimitLength(7);
         if(origin.DistanceTo(box.Position)>3.3f)Grip(false);
     }
-    static int KeyDown(Key k)=>Input.IsPhysicalKeyPressed(k)?1:0;
+    int KeyDown(Key k)=>!testing && Input.IsPhysicalKeyPressed(k)?1:0;
     public override void _PhysicsProcess(double delta){
         EngineSound();
         float dt=(float)delta;
@@ -194,11 +199,11 @@ public partial class Main : Node3D
         resetTimer=KeyDown(Key.R)>0 || Pressed(JoyButton.B)?resetTimer+dt:0;
         if(resetTimer>.8f || box.Position.Y < -4)Reset();
         if(testing)TestStep();
-        if(!driving || done)ShowContract();
         if(done || lost)return;
-        if(!driving)objective.Text=GoalText();
         elapsed+=dt;
         if(driving){Drive(dt);return;}
+        ShowContract();
+        objective.Text=GoalText();
         if(pad>=0)PadLook(dt);
         var move=V(KeyDown(Key.D)-KeyDown(Key.A)+Axis(JoyAxis.LeftX),0,KeyDown(Key.S)-KeyDown(Key.W)+Axis(JoyAxis.LeftY));
         if(testing)move=TestMove();

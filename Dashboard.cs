@@ -56,15 +56,28 @@ public partial class Main
         dash.Visible=false;
     }
     void ToggleDash(bool active){
+        nextUpdate=0;
         dash.Visible=active;
         title.Visible=status.Visible=objective.Visible=!active;
     }
-    void Instruments(){
+    float nextUpdate;
+    int shownHealth,shownStrap;
+    bool shownLanguage;
+    void Instruments(float dt){
+        journey.AnchorRight=Mathf.Clamp((truck.Position.Z+6)/(Destination+6),0,1);
+        parking.AnchorRight=parkTime>0?Mathf.Clamp(parkTime/.8f,0,1):
+            Seaside && !stamped?Mathf.Clamp(stopTime,0,1):
+            mission==Mission.Express?Mathf.Clamp(1-driveTime/Deadline,0,1):
+            mission==Mission.Slalom?hits/3f:journey.AnchorRight;
+        parking.Color=parkTime>0?mint:amber;
+        nextUpdate-=dt;
+        if(nextUpdate>0 && condition==shownHealth && strapHealth==shownStrap && shownLanguage==english)return;
+        nextUpdate=.05f;
+        shownLanguage=english;shownHealth=condition;shownStrap=strapHealth;
         float km=Mathf.Abs(speed)*3.6f;
         velocity.Text=$"{km:00}";
         velocity.Modulate=km>15 && System.Array.Exists(Bumps,z=>truck.Position.Z-z is >0 and <10)?danger:Colors.White;
         distance.Text=$"{(speed<0?L("Geri","Reverse"):L("Hedef","Target"))}    {truck.Position.DistanceTo(V(0,0,Destination)):0} m";
-        journey.AnchorRight=Mathf.Clamp((truck.Position.Z+6)/(Destination+6),0,1);
         loadName.Text=lost?L("Koli düştü","Box lost"):$"{Count} × {JobName}";
         loadValue.Text=lost?"—":L($"%{condition}",$"{condition}%");
         integrityBar.AnchorRight=lost?0:condition/100f;
@@ -74,10 +87,5 @@ public partial class Main
         strapBar.Color=strapHealth>35?amber:danger;
         routeName.Text=$"{(english?RouteName:RouteName.Replace('i','İ')).ToUpperInvariant()}    /    {GrossFee} TL     •     {L("Bakiye","Balance")} {cash} TL";
         driveGoal.Text=GoalText().Replace("Hasar nedeniyle prim yok","Prim yok");
-        parking.AnchorRight=parkTime>0?Mathf.Clamp(parkTime/.8f,0,1):
-            Seaside && !stamped?Mathf.Clamp(stopTime,0,1):
-            mission==Mission.Express?Mathf.Clamp(1-driveTime/Deadline,0,1):
-            mission==Mission.Slalom?hits/3f:journey.AnchorRight;
-        parking.Color=parkTime>0?mint:amber;
     }
 }

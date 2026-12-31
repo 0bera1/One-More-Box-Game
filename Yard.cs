@@ -1,14 +1,28 @@
 using Godot;
+using System.Collections.Generic;
 
 public partial class Main
 {
     static Vector3 V(float x,float y,float z)=>new(x,y,z);
     static StandardMaterial3D Paint(string color)=>new(){AlbedoColor=new Color(color),Roughness=.83f};
+    // Only share immutable primitives. Lamps and vehicle paint use per-instance overrides.
+    readonly Dictionary<(Vector3 Size,string Color),BoxMesh> meshes=new();
+    readonly Dictionary<string,StandardMaterial3D> paints=new();
+    readonly Dictionary<Vector3,BoxShape3D> shapes=new();
+    int blockCount;
     MeshInstance3D Block(Node3D parent,Vector3 p,Vector3 size,string color,bool solid=false)
     {
-        var m=new MeshInstance3D{Mesh=new BoxMesh{Size=size,Material=Paint(color)},Position=p};
+        blockCount++;
+        if(!meshes.TryGetValue((size,color),out var mesh)){
+            if(!paints.TryGetValue(color,out var paint))paints[color]=paint=Paint(color);
+            meshes[(size,color)]=mesh=new BoxMesh{Size=size,Material=paint};
+        }
+        var m=new MeshInstance3D{Mesh=mesh,Position=p};
         parent.AddChild(m);
-        if(solid) parent.AddChild(new CollisionShape3D{Shape=new BoxShape3D{Size=size},Position=p});
+        if(solid){
+            if(!shapes.TryGetValue(size,out var shape))shapes[size]=shape=new BoxShape3D{Size=size};
+            parent.AddChild(new CollisionShape3D{Shape=shape,Position=p});
+        }
         return m;
     }
     void Sign(Node3D parent,string words,Vector3 pos,float scale,string ink="ffffff")

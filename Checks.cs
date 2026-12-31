@@ -6,6 +6,17 @@ public partial class Main
         return step is >=9 and <188?Vector3.Forward:Vector3.Zero;
     }
     int run;
+    long allocatedStart;
+    ulong startedUs;
+    void BenchStart(){
+        allocatedStart=System.GC.GetAllocatedBytesForCurrentThread();
+        startedUs=Time.GetTicksUsec();
+    }
+    void BenchEnd(){
+        long bytes=System.GC.GetAllocatedBytesForCurrentThread()-allocatedStart;
+        GD.Print($"PROFILE physics: {bytes} managed bytes, {(Time.GetTicksUsec()-startedUs)/1000} ms elapsed");
+        GD.Print($"PROFILE {blockCount} blocks, {meshes.Count} shared meshes, {paints.Count} materials, {shapes.Count} shapes");
+    }
     float TestForestSteer(){
         float desired=Mathf.Atan2(truck.Position.X-Bend(truck.Position.Z-5),5);
         return Mathf.Clamp((desired-yaw)*9,-1,1);
@@ -29,6 +40,7 @@ public partial class Main
             if(!ok){GD.PrintErr($"FAIL {frame} {label} {box.Position} {player.Position}");GetTree().Quit(1);}
         }
         if(frame==1){
+            BenchStart();
             Check(InsideBay(V(0,0,Destination),0) && !InsideBay(V(1,0,Destination),1),"parking corners");
             speed=10;yaw=-.8f;
             var slide=Advance(V(HalfRoad-HalfWidth(yaw),0,-20),0,1f/60);
@@ -332,6 +344,7 @@ public partial class Main
             Check(done && !lost && condition==100 && Bonus()==240 && bestMs[10]>0,"forest delivery");
         }
         if(frame==12201){
+            BenchEnd();
             GD.Print("PASS forest curves and intact delivery");
             GD.Print("ALL TESTS PASSED");
             GetTree().Quit();

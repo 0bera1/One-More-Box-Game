@@ -1,4 +1,6 @@
-# One More Box! 0.20
+# One More Box! 0.20.1
+
+Otomatik testlerdeki PROFILE satırı ana iş parçacığının test boyunca ayırdığı toplam yönetilen belleği, süreyi ve ortak geometrileri gösterir. Bu sayı anlık RAM tüketimini ölçmez.
 
 Orman rotasında viraj işaretlerini izle. Bariyerlerin içinde kalmak için virajdan önce yavaşla, çıkışta kamyoneti düzleştir. Hasarsız teslimat +240 TL getirir. Eski yağmurlu rota rekorları korunur.
 

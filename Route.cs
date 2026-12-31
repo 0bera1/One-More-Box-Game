@@ -151,7 +151,7 @@ public partial class Main
         }
         bool parked=InsideBay(pos,yaw) && Mathf.Abs(speed)<.15f && !lost && cargo.Y<1.45f && cargo.Z<2.4f;
         parkTime=parked?parkTime+dt:0;
-        Instruments();
+        Instruments(dt);
         hint.Text=impactTime>0?impact:
             Night && System.Array.Exists(Crossings,z=>pos.Z-z is >4.6f and <19f)?L("Kırmızıda dur   •   Forklift geçişi","Stop on red   •   Forklift crossing"):
             Seaside && !stamped && Mathf.Abs(pos.Z-TollZ)<10?L("Turuncu alanda frenle ve 1 saniye bekle","Brake inside the orange zone and stop for 1 second"):
