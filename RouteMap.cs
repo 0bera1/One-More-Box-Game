@@ -38,6 +38,7 @@ public partial class Main
         map.QueueRedraw();
     }
     void DrawRoute(){
+        if(ParkingView){DrawParking();return;}
         map.DrawPolyline(ribbon,new Color("71909f"),26,true);
         map.DrawPolyline(ribbon,roadTint,22,true);
         map.DrawPolyline(ribbon,new Color("acc1c7"),1.5f,true);
@@ -75,6 +76,8 @@ public partial class Main
     }
     void UpdateMap(){
         if(!showMap)return;
+        map.QueueRedraw();
+        if(ParkingView){ParkingReadout();return;}
         mapCaption.Text=(usingPad?"↑":"Tab")+L("   ROTA","   ROUTE");
         float z=truck.Position.Z;
         float nearest=Destination;
@@ -87,12 +90,21 @@ public partial class Main
         if(Night)foreach(float crossing in Crossings)Consider(crossing+4.6f,L("Işık","Signal"));
         if(mission==Mission.Slalom && nextGate<Gates.Length)Consider(Gates[nextGate].Z,L("Kapı","Gate"));
         float remaining=Mathf.Abs(z-nearest);
-        float target=System.Array.IndexOf(Bumps,nearest)>=0?15/3.6f:0;
-        bool hazard=target>0 || nearest==Destination || Seaside && nearest==TollZ;
-        bool urgent=hazard && speed>target && remaining<StoppingDistance(target)+speed*.4f;
+        bool urgent=false;
+        // A gate or a green signal can hide a braking point further down the road.
+        void Warn(float marker,float limit){
+            float distance=z-marker;
+            if(distance<=0 || speed<=limit || distance>=StoppingDistance(limit)+speed*.4f)return;
+            if(!urgent || distance<remaining)remaining=distance;
+            urgent=true;
+        }
+        foreach(float bump in Bumps)Warn(bump,15/3.6f);
+        if(Seaside && !stamped)Warn(TollZ,0);
+        if(Night)for(int i=0;i<Crossings.Length;i++)
+            if(cycles[i]%9>=3)Warn(Crossings[i]+4.6f,0);
+        Warn(Destination,0);
         nextMarker.Modulate=urgent?danger:amber;
         nextMarker.Text=urgent?L($"FREN   {remaining:0} m",$"BRAKE   {remaining:0} m"):$"{label}   {remaining:0} m";
-        map.QueueRedraw();
     }
     float StoppingDistance(float target)=>Mathf.Max(0,(speed*speed-target*target)/(2*BrakeRate));
     void SwitchMap(){

@@ -123,6 +123,7 @@ public partial class Main
                 steer=TestForestSteer();
             }else steer=0;
             brake=gas==0;
+            if(run is 8 or 9)CityControls(out gas,out steer,out brake);
         }
         speed=NextSpeed(speed,gas,brake,(testing && run==2) || KeyDown(Key.Shift)>0 || Pressed(JoyButton.LeftShoulder),dt);
         var pos=Traffic(Advance(truck.Position,steer,dt),dt);

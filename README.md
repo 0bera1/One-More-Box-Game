@@ -1,4 +1,6 @@
-# One More Box! 0.23
+# One More Box! 0.24
+
+Hedefe son 9 metrede rota haritası otomatik olarak tepeden park görünümüne geçer. Kamyonetin tamamını yeşil kutuya sok ve 0,8 saniye dur. Harita artık kırmızı veya sarı ışıkta ve slalom kapısının arkasındaki tümseklerde de fren uyarısı verir. Windows testlerinde altı rota da gerçek sürüş fiziğiyle tamamlanır.
 
 Ana menüde ve molada **F3** ile Türkçe ve İngilizce arasında geçiş yapabilirsin. Press **F3** in the menu or while paused to change language. Moladan çıkarken gamepad B tuşunu basılı tutmak artık teslimatı sıfırlamaz.
 

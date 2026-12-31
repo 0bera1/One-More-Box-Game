@@ -21,6 +21,43 @@ public partial class Main
         float desired=Mathf.Atan2(truck.Position.X-Bend(truck.Position.Z-5),5);
         return Mathf.Clamp((desired-yaw)*9,-1,1);
     }
+    int startingCash;
+    void StartCityTest(Mission route,int id){
+        startingCash=cash;
+        mission=route;
+        rain=route==Mission.Slalom;
+        run=id;
+        SelectJob(id==8?1:2);
+        Reset();
+        box.Position=truck.Position+V(0,1.16f,.8f);
+        Tie(true);
+        StartDrive();
+    }
+    void CityControls(out float gas,out float steer,out bool brake){
+        Vector3 p=truck.Position;
+        steer=0;
+        float remaining=p.Z-Destination;
+        brake=remaining<=StoppingDistance(0)+.25f;
+        gas=1;
+        if(run==8){
+            foreach(float bump in Bumps){
+                float d=p.Z-bump;
+                if(d<=0)continue;
+                if(d<StoppingDistance(4)+.35f && speed>4)brake=true;
+                if(d<1)gas=1f/3;
+            }
+        }else{
+            var target=nextGate<Gates.Length?Gates[nextGate]:V(0,0,Destination);
+            float desired=Mathf.Atan2(p.X-target.X,Mathf.Max(2,p.Z-target.Z));
+            steer=Mathf.Clamp((desired-yaw)*7,-1,1);
+            gas=1f/3;
+        }
+    }
+    void CheckCityRun(int bonus,System.Action<bool,string> check){
+        GD.Print($"{mission}: {driveTime:0.00}s, {condition}%, {hits} gates, {truck.Position}, {Bonus()} TL bonus");
+        check(done && !lost && condition==100 && Bonus()==bonus && bestMs[RecordId]>0,"intact city delivery");
+        check(cash-startingCash==Payment()+bonus+RainPay,"city payment");
+    }
     float PortTestGas(){
         if(truck.Position.Z<Destination+1)return 0;
         for(int i=0;i<2;i++){
@@ -360,8 +397,26 @@ public partial class Main
             DirAccess.RemoveAbsolute(testSave);testSave=null;
         }
         if(frame==12202){
-            BenchEnd();
             GD.Print("PASS forest curves and intact delivery");
+            StartCityTest(Mission.Express,8);
+        }
+        if(frame==13100){
+            CheckCityRun(90,Check);
+            StartCityTest(Mission.Slalom,9);
+        }
+        if(frame==14400){
+            CheckCityRun(135,Check);
+            Check(hits==3 && nextGate==3 && RainPay==60,"wet slalom gates and rain");
+            Check(ParkingView && ParkingPoint(V(0,0,Destination))==BayCenter,"parking coordinates");
+            Check(InsideBay(truck.Position,yaw) && !InsideBay(V(1.8f,0,Destination),.3f),"rotated parking bounds");
+            truck.Position=V(0,0,-17);speed=12;nextGate=0;
+            UpdateMap();
+            Check(!ParkingView && nextMarker.Modulate==danger,"braking warning beyond slalom gate");
+            mission=Mission.Port;cycles[0]=6;
+            truck.Position=V(0,0,Crossings[0]+8);
+            UpdateMap();
+            Check(nextMarker.Modulate==danger,"brake before red light");
+            BenchEnd();
             GD.Print("ALL TESTS PASSED");
             GetTree().Quit();
         }

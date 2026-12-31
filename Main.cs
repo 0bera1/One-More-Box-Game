@@ -83,6 +83,15 @@ public partial class Main : Node3D
         }else if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview-garage")){
             EnterGarage();
             CapturePreview("garage");
+        }else if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview-park")){
+            ResumeGame();
+            truck.Position=V(1.95f,0,Destination+4);
+            yaw=.32f;
+            truck.Rotation=V(0,yaw,0);
+            box.Position=truck.ToGlobal(V(0,1.16f,.8f));
+            Tie(true);
+            StartDrive();
+            CapturePreview("park");
         }else if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview-coast" || a=="--preview-port" || a=="--preview-forest")){
             mission=System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview-port")?Mission.Port:Mission.Coast;
             if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview-forest"))mission=Mission.Forest;
