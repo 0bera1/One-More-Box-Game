@@ -36,15 +36,15 @@ public partial class Main
         guidance.Text="";
         reticle.Modulate=focus?mint:Colors.White;
         if(loaded && settled<=.65f){
-            hint.Text=$"Koli dengeleniyor   •   %{settled/.65f*100:0}";
+            hint.Text=L($"Koli dengeleniyor   •   %{settled/.65f*100:0}",$"Settling   •   {settled/.65f*100:0}%");
             return;
         }
         if(!held)return;
         var local=truck.GlobalTransform.AffineInverse()*box.GlobalTransform;
         Vector3 p=local.Origin;
         if(p.Z>3.5f || p.Z< -1.5f || Mathf.Abs(p.X)>2.1f){
-            if(box.Position.Z>0 && box.Position.Y<1.05f)hint.Text="Yukarı bakarak koliyi kaldır ve kapıdan düz geç";
-            else if(box.Position.Z<0)hint.Text="Kamyonetin arkasına yaklaş ve koliyi kasanın üzerinde tut";
+            if(box.Position.Z>0 && box.Position.Y<1.05f)hint.Text=L("Yukarı bakarak koliyi kaldır ve kapıdan düz geç","Look up to lift the box and walk straight through the door");
+            else if(box.Position.Z<0)hint.Text=L("Kamyonetin arkasına yaklaş ve koliyi kasanın üzerinde tut","Approach the rear and hold the box above the truck bed");
             return;
         }
         var half=Extent(local.Basis);
@@ -58,11 +58,11 @@ public partial class Main
         marker.AlbedoColor=ready?new Color("0e573c"):danger;
         reticle.Modulate=ready?mint:danger;
         if(ready){
-            hint.Text="E   •   Koli kasaya sığıyor, bırak";
-            guidance.Text="Koli durunca kayış takabilirsin";
-        }else if(!high)hint.Text="Koliyi kasanın üstüne kaldır";
-        else if(p.Z+half.Z>2.4f)hint.Text="Biraz daha yaklaş veya koliyi ileri uzat";
-        else if(Mathf.Abs(p.X)+half.X>1.07f)hint.Text="Koliyi kasanın ortasına kaydır";
-        else hint.Text="Koliyi kabinden uzaklaştır ve boş alana getir";
+            hint.Text=L("E   •   Koli kasaya sığıyor, bırak","E   •   Clear to drop");
+            guidance.Text=L("Koli durunca kayış takabilirsin","Secure the box once it settles");
+        }else if(!high)hint.Text=L("Koliyi kasanın üstüne kaldır","Lift the box above the truck bed");
+        else if(p.Z+half.Z>2.4f)hint.Text=L("Biraz daha yaklaş veya koliyi ileri uzat","Step closer or extend your reach");
+        else if(Mathf.Abs(p.X)+half.X>1.07f)hint.Text=L("Koliyi kasanın ortasına kaydır","Slide the box toward the center");
+        else hint.Text=L("Koliyi kabinden uzaklaştır ve boş alana getir","Move the box away from the cab to an open spot");
     }
 }

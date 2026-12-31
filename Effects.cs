@@ -55,7 +55,7 @@ public partial class Main
             pair.Value.VolumeDb=volume==0?-80:Mathf.LinearToDb(volume/100f)-(pair.Key==Effect.Engine?12:4);
             if(volume==0)pair.Value.Stop();
         }
-        volumeButton.Text=volume==0?"M    Ses kapalı":$"M    Ses %{volume}";
+        volumeButton.Text=volume==0?L("M    Ses kapalı","M    Muted"):L($"M    Ses %{volume}",$"M    Sound {volume}%");
     }
     void Play(Effect effect){
         if(volume>0 && !testing)sounds[effect].Play();

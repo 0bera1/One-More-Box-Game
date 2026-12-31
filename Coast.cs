@@ -92,7 +92,7 @@ void fragment(){
         stamped=true;
         stopZone.MaterialOverride=Paint("30be88");
         Play(Effect.Receipt);
-        impact="Gümrük onayı alındı   •   Fenere devam et";
+        impact=L("Gümrük onayı alındı   •   Fenere devam et","Cleared customs   •   Continue to the lighthouse");
         impactTime=2;
     }
 }

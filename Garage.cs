@@ -36,10 +36,13 @@ public partial class Main
         var actions=new HBoxContainer();
         actions.AddThemeConstantOverride("separation",8);
         stack.AddChild(actions);
-        ActionButton(actions,"←   Önceki",Key.Left);
-        ActionButton(actions,"Sonraki   →",Key.Right);
+        var previous=ActionButton(actions,"",Key.Left);
+        Localize(()=>previous.Text=L("←   Önceki","←   Previous"));
+        var next=ActionButton(actions,"",Key.Right);
+        Localize(()=>next.Text=L("Sonraki   →","Next   →"));
         applyPaint=ActionButton(actions,"Uygula",Key.Enter);
-        ActionButton(actions,"Geri",Key.Escape);
+        var cancel=ActionButton(actions,"",Key.Escape);
+        Localize(()=>cancel.Text=L("Geri","Back"));
     }
     void EnterGarage(){
         trial=paintIndex;
@@ -64,11 +67,11 @@ public partial class Main
         var paint=Finishes[trial];
         enamel.AlbedoColor=new Color(paint.Color);
         bool unlocked=perfect>=paint.Needed;
-        paintName.Text=$"GARAJ    /    {trial+1} • {Finishes.Length}     {paint.Name}";
-        unlockInfo.Text=unlocked?$"{perfect} kusursuz teslimat     •     "+(paintIndex==trial?"Şu an seçili":"Ücretsiz uygula"):
-            $"Kilidi açmak için {paint.Needed-perfect} kusursuz teslimat daha yap.";
+        paintName.Text=L($"GARAJ    /    {trial+1} • {Finishes.Length}     {paint.Name}",$"GARAGE    /    {trial+1} • {Finishes.Length}     {FinishNames[trial]}");
+        unlockInfo.Text=unlocked?L($"{perfect} kusursuz teslimat     •     ",$"Perfect deliveries {perfect}     •     ")+(paintIndex==trial?L("Şu an seçili","Equipped"):L("Ücretsiz uygula","Free to apply")):
+            L($"Kilidi açmak için {paint.Needed-perfect} kusursuz teslimat daha yap.",$"Perfect deliveries until unlock    {paint.Needed-perfect}");
         applyPaint.Disabled=!unlocked || saveFailed;
-        applyPaint.Text=usingPad?"A   Uygula":"Enter   Uygula";
+        applyPaint.Text=usingPad?L("A   Uygula","A   Apply"):L("Enter   Uygula","Enter   Apply");
     }
     void GarageKey(Key key){
         if(key==Key.Left || key==Key.Right){

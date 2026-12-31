@@ -47,6 +47,8 @@ public partial class Main : Node3D
         BuildSounds();
         ApplyPreferences();
         Reset();
+        if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--english"))english=true;
+        UpdateLanguage();
         OpenMenu(true);
         Input.JoyConnectionChanged+=PadConnection;
         var devices=Input.GetConnectedJoypads();
@@ -201,17 +203,17 @@ public partial class Main : Node3D
         if(held)Carry();
         bool loaded=OnBed();
         settled=loaded?settled+dt:0;
-        title.Text=$"ONE MORE BOX!     /     01     •     Koliyi kamyonete yükle     /     {elapsed:0.0} sn";
-        hint.Text=held?"Kapıdan geç ve koliyi yeşil zemine bırak":focus?"E   •   Koliyi al":"Koliye yaklaş ve ortadaki noktayı üzerine getir";
+        title.Text=L($"ONE MORE BOX!     /     01     •     Koliyi kamyonete yükle     /     {elapsed:0.0} sn",$"ONE MORE BOX!     /     01     •     Load the truck     /     {elapsed:0.0} s");
+        hint.Text=held?L("Kapıdan geç ve koliyi yeşil zemine bırak","Go through the doorway and drop the box onto the green bed"):focus?L("E   •   Koliyi al","E   •   Pick up"):L("Koliye yaklaş ve ortadaki noktayı üzerine getir","Move closer and aim the dot at the box");
         if(packed>0 && !held && !focus && box.Position.Z>0)
-            hint.Text=$"Depodan {Count}. koliyi getir   •   {packed} koli kasada";
+            hint.Text=L($"Depodan {Count}. koliyi getir   •   {packed} koli kasada",$"Collect box {Count} from the depot   •   Loaded {packed}");
         Guide(focus,loaded);
         if(settled>.65f){
-            title.Text=$"02   /   {Count} koli yüklendi    •    "+(tied?"Kayış bağlı":"Koli serbest");
-            hint.Text=player.Position.DistanceTo(truck.Position)<4.6f?"Q   Kayış tak / çıkar       •       E   Direksiyona geç":"Kamyonete yaklaş";
+            title.Text=L($"02   /   {Count} koli yüklendi    •    ",$"02   /   Boxes loaded {Count}    •    ")+(tied?L("Kayış bağlı","Strapped"):L("Koli serbest","Loose"));
+            hint.Text=player.Position.DistanceTo(truck.Position)<4.6f?L("Q   Kayış tak / çıkar       •       E   Direksiyona geç","Q   Toggle strap       •       E   Drive"):L("Kamyonete yaklaş","Move closer to the truck");
         }
-        if(CanAdd)hint.Text+=$"     •     {(usingPad?"Y":"G")}   Bir koli daha (+{Cargo.Fee} TL)";
-        if(resetTimer>0)hint.Text="Başa dönülüyor…";
+        if(CanAdd)hint.Text+=$"     •     {(usingPad?"Y":"G")}   {L("Bir koli daha","One more box")} (+{Cargo.Fee} TL)";
+        if(resetTimer>0)hint.Text=L("Başa dönülüyor…","Resetting…");
         if(usingPad)hint.Text=hint.Text.Replace("E   ","A   ").Replace("Q   ","X   ");
     }
 }

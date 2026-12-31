@@ -1,4 +1,10 @@
-# One More Box! 0.14 • Teslimat özeti
+# One More Box! 0.15 • Türkçe / English
+
+**English** — Open **F2 Ayarlar / Settings**, change **Dil / Language** to English and press Enter. Select cargo with 1–3 and a job with the arrow keys. Press Enter to start. Use WASD to walk, E to carry or release, Q to strap a settled box and G to request another. Press E near the loaded truck to drive. Slow down with Shift, brake with Space and park fully inside the green bay.
+
+Türkçe varsayılan dildir. F2 ile ayarlara girip Dil / Language satırından dili değiştirebilirsin. Seçim kayıt dosyasına yazılır.
+
+## Teslimat özeti
 
 Sefer sonunda yükleme ve sürüş süreleri, brüt ücret, hasar kesintisi, prim ve bakiye gösterilir. Koli düşerse R (gamepad Y) ile kamyoneti aynı yükle başlangıç konumuna getir. Kayışı düzenleyip yeniden yola çıkabilirsin. Tamamlanmış bir seferde tekrar ödeme verilmez. Enter (gamepad A) ile görev seçimine dön.
 

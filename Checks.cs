@@ -131,10 +131,13 @@ public partial class Main
             MenuKey(Key.Down);MenuKey(Key.Right);
             MenuKey(Key.Down);MenuKey(Key.Right);
             MenuKey(Key.Down);MenuKey(Key.Right);
+            MenuKey(Key.Down);MenuKey(Key.Right);
+            Check(english && choices[6].Text=="Coast" && JobName=="Heavy","English UI");
             MenuKey(Key.Enter);
+            english=false;
             sensitivity=100;inverted=fullscreen=false;cap=2;viewAngle=74;
             LoadCareer();
-            Check(!options.Visible && sensitivity==110 && viewAngle==72 && inverted && fullscreen && cap==3,"preferences reload");
+            Check(!options.Visible && english && sensitivity==110 && viewAngle==72 && inverted && fullscreen && cap==3,"preferences reload");
             EnterGarage();
             GarageKey(Key.Left);GarageKey(Key.Enter);
             Check(garage.Visible && paintIndex==0 && trial==5,"locked finish");
@@ -173,6 +176,8 @@ public partial class Main
             LoadCareer();
             Check(!saveFailed && cash==71 && !reinforced && deliveries==0 && volume==60,"legacy career");
             Check(sensitivity==100 && viewAngle==74 && !fullscreen && !inverted,"legacy preferences");
+            UpdateLanguage();
+            Check(!english && choices[6].Text=="Sahil","Turkish UI restored");
             DirAccess.RemoveAbsolute(testSave);
             testSave=null;
         }

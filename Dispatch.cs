@@ -45,7 +45,7 @@ public partial class Main
         bool passed=Mathf.Abs(x-gate.X)<=1.25f;
         if(passed)hits++;
         beams[nextGate++].MaterialOverride=Paint(passed?"26d793":"e45352");
-        impact=passed?$"Kapı geçildi    •    {hits}/3":"Kapı kaçtı    •    Sıradakine odaklan";
+        impact=passed?L($"Kapı geçildi    •    {hits}/3",$"Gate cleared    •    {hits}/3"):L("Kapı kaçtı    •    Sıradakine odaklan","Missed gate    •    Aim for the next one");
         impactTime=1.25f;
     }
     int Bonus(){
@@ -59,18 +59,18 @@ public partial class Main
     }
     string GoalText(){
         if(!driving)return mission switch{
-            Mission.Coast=>"129 m   /   Gümrükte 1 sn dur ve hasarsız teslim et   /   +170 TL",
-            Mission.Express=>"Hasarsız teslim et   /   Direksiyona geçince 14 sn başlar   /   +90 TL",
-            Mission.Slalom=>"Hasarsız teslimatta her doğru kapı +45 TL   /   Sol • Sağ • Sol",
-            _=>"Mahalle   /   Süre sınırı yok"
+            Mission.Coast=>L("129 m   /   Gümrükte 1 sn dur ve hasarsız teslim et   /   +170 TL","129 m   /   Stop at customs for 1 s and deliver intact   /   +170 TL"),
+            Mission.Express=>L("Hasarsız teslim et   /   Direksiyona geçince 14 sn başlar   /   +90 TL","Deliver intact within 14 s of taking the wheel   /   +90 TL"),
+            Mission.Slalom=>L("Hasarsız teslimatta her doğru kapı +45 TL   /   Sol • Sağ • Sol","Deliver intact for +45 TL per gate   /   Left • Right • Left"),
+            _=>L("Mahalle   /   Süre sınırı yok","Local   /   No time limit")
         };
         string goal=mission switch{
-            Mission.Coast=>stamped?"Gümrük onaylı":truck.Position.Z<TollZ-3.5f?"Gümrüğü geçtin   •   Prim için geri dön":$"Gümrük {Mathf.Max(0,truck.Position.Z-TollZ):0} m   •   Duraklama %{stopTime*100:0}",
-            Mission.Express=>driveTime<=Deadline?$"Prim için {Deadline-driveTime:0.0} sn kaldı":"Prim süresi doldu",
-            Mission.Slalom=>nextGate<3?$"{hits}/3   •   {(Gates[nextGate].X<0?"SOL":"SAĞ")}   {Mathf.Max(0,truck.Position.Z-Gates[nextGate].Z):0} m":$"{hits}/3 kapı",
+            Mission.Coast=>stamped?L("Gümrük onaylı","Customs cleared"):truck.Position.Z<TollZ-3.5f?L("Gümrüğü geçtin   •   Prim için geri dön","Missed customs   •   Reverse for bonus"):L($"Gümrük {Mathf.Max(0,truck.Position.Z-TollZ):0} m   •   Duraklama %{stopTime*100:0}",$"Customs {Mathf.Max(0,truck.Position.Z-TollZ):0} m   •   Stop {stopTime*100:0}%"),
+            Mission.Express=>driveTime<=Deadline?L($"Prim için {Deadline-driveTime:0.0} sn kaldı",$"Bonus time left {Deadline-driveTime:0.0} s"):L("Prim süresi doldu","Bonus expired"),
+            Mission.Slalom=>nextGate<3?$"{hits}/3   •   {(Gates[nextGate].X<0?L("SOL","LEFT"):L("SAĞ","RIGHT"))}   {Mathf.Max(0,truck.Position.Z-Gates[nextGate].Z):0} m":L($"{hits}/3 kapı",$"{hits}/3 gates"),
             _=>"Mahalle"
         };
-        return $"{driveTime:0.0} sn     /     {goal}"+(mission!=Mission.Local && condition<100?"   •   Hasar nedeniyle prim yok":"");
+        return L($"{driveTime:0.0} sn     /     {goal}",$"{driveTime:0.0} s     /     {goal}")+(mission!=Mission.Local && condition<100?L("   •   Hasar nedeniyle prim yok","   •   No bonus"):"");
     }
     void FinishMission(){
         deliveries++;

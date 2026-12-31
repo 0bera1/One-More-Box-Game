@@ -18,9 +18,9 @@ public partial class Main
     }
     void UpdateKeys(){
         keys.Text=usingPad?
-            driving?"RT / LT  Gaz ve geri     LS  Yön     LB  Yavaş     A  Fren     Y  Kamera     B  Sıfırla":
-            "LS  Yürü     RS  Bak     A  Al / Bırak     LB / RB  Mesafe     X + RS  Döndür     B  Sıfırla     Start  Mola":
-            driving?"W S  Gaz • Geri     A D  Yön     Shift  Yavaş     Boşluk  Fren     C  Kamera     R  Sıfırla":walkKeys;
+            driving?L("RT / LT  Gaz ve geri     LS  Yön     LB  Yavaş     A  Fren     Y  Kamera     B  Sıfırla","RT / LT  Drive / Reverse     LS  Steer     LB  Slow     A  Brake     Y  Camera     B  Reset"):
+            L("LS  Yürü     RS  Bak     A  Al / Bırak     LB / RB  Mesafe     X + RS  Döndür     B  Sıfırla     Start  Mola","LS  Walk     RS  Look     A  Grab / Drop     LB / RB  Reach     X + RS  Rotate     B  Reset     Start  Pause"):
+            driving?L("W S  Gaz • Geri     A D  Yön     Shift  Yavaş     Boşluk  Fren     C  Kamera     R  Sıfırla","W S  Drive / Reverse     A D  Steer     Shift  Slow     Space  Brake     C  Camera     R  Reset"):L(walkKeys,"WASD  Walk     E / Left click  Grab • Drop     Right drag  Rotate     Wheel  Reach     Hold R  Reset     Esc  Pause");
     }
     void PadConnection(long device,bool connected){
         if(connected || device!=pad)return;

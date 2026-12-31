@@ -135,10 +135,10 @@ public partial class Main
         parkTime=parked?parkTime+dt:0;
         Instruments();
         hint.Text=impactTime>0?impact:
-            Seaside && !stamped && Mathf.Abs(pos.Z-TollZ)<10?"Turuncu alanda frenle ve 1 saniye bekle":
-            pos.Z>Bumps[^1]?"Sarı tümseklerde Shift ile yavaşla   •   Sınır 15 km/sa":
+            Seaside && !stamped && Mathf.Abs(pos.Z-TollZ)<10?L("Turuncu alanda frenle ve 1 saniye bekle","Brake inside the orange zone and stop for 1 second"):
+            pos.Z>Bumps[^1]?L("Sarı tümseklerde Shift ile yavaşla   •   Sınır 15 km/sa","Shift to slow down at yellow bumps   •   Limit 15 km/h"):
             ParkingAdvice(pos);
-        if(usingPad)hint.Text=hint.Text.Replace("Shift","LB").Replace("R basılı","B basılı").Replace("S ile","LT ile");
+        if(usingPad)hint.Text=hint.Text.Replace("Shift","LB").Replace("R basılı","B basılı").Replace("S ile","LT ile").Replace("S to reverse","LT to reverse");
         if(parkTime>.8f){
             done=true;speed=0;
             ToggleDash(false);

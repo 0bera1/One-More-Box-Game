@@ -64,15 +64,16 @@ public partial class Main
                 var tools=new HBoxContainer();
                 stack.AddChild(tools);
                 garageButton=ActionButton(tools,"G    Garaj",Key.G);
-                settingsButton=ActionButton(tools,"F2    Ayarlar",Key.F2);
+                settingsButton=ActionButton(tools,L("F2    Ayarlar","F2    Settings"),Key.F2);
                 var actions=new HBoxContainer();
                 actions.AddThemeConstantOverride("separation",10);
                 stack.AddChild(actions);
-                play=ActionButton(actions,"ENTER    Başla",Key.Enter);
-                shop=ActionButton(actions,"U    Güçlü kayış • 350 TL",Key.U);
-                back=ActionButton(actions,"B    Görev seç",Key.B);
+                play=ActionButton(actions,L("ENTER    Başla","ENTER    Start"),Key.Enter);
+                shop=ActionButton(actions,L("U    Güçlü kayış • 350 TL","U    Strap • 350 TL"),Key.U);
+                back=ActionButton(actions,L("B    Görev seç","B    Jobs"),Key.B);
                 volumeButton=ActionButton(actions,"",Key.M);
-                ActionButton(actions,"F10    Çıkış",Key.F10);
+                var quit=ActionButton(actions,"",Key.F10);
+                Localize(()=>quit.Text=L("F10    Çıkış","F10    Quit"));
             }
             var line=lines[i]=new Label();
             line.AddThemeFontSizeOverride("font_size",i==0?38:i==3?25:19);
@@ -92,15 +93,15 @@ public partial class Main
     }
     void RefreshMenu(){
         garageButton.Visible=briefing;
-        settingsButton.Text=usingPad?"Back    Ayarlar":"F2    Ayarlar";
-        garageButton.Text=(usingPad?"X":"G")+"    Garaj    •    "+Finishes[paintIndex].Name;
+        settingsButton.Text=usingPad?L("Back    Ayarlar / Settings","Back    Settings"):L("F2    Ayarlar / Settings","F2    Settings / Ayarlar");
+        garageButton.Text=(usingPad?"X":"G")+L("    Garaj    •    ","    Garage    •    ")+L(Finishes[paintIndex].Name,FinishNames[paintIndex]);
         foreach(var row in rows)row.Visible=briefing;
         lines[2].Visible=lines[4].Visible=!briefing;
         lines[7].Visible=false;
         shop.Visible=briefing && !reinforced;
         shop.Disabled=saveFailed || cash<UpgradePrice;
         back.Visible=!briefing;
-        play.Text=briefing?"ENTER    Başla":"ESC    Devam et";
+        play.Text=briefing?L("ENTER    Başla","ENTER    Start"):L("ESC    Devam et","ESC    Resume");
         for(int i=0;i<choices.Length;i++){
             bool selected=i==job || i==3+(int)mission;
             var skin=(StyleBoxFlat)choices[i].GetThemeStylebox("normal");
@@ -108,28 +109,28 @@ public partial class Main
             skin.BorderWidthBottom=selected?3:0;
             skin.BorderColor=new Color("75f6d1");
         }
-        lines[0].Text=briefing?"ONE MORE BOX!":"MOLA";
-        lines[1].Text=$"{cash} TL     /     {deliveries} teslimat     /     {perfect} kusursuz"+(saveFailed?"    •    Kayıt kapalı":recovered?"    •    Kayıt kurtarıldı":"");
-        lines[2].Text=briefing?"1   Standart         2   Kırılabilir         3   Ağır":"WASD   Hareket     •     E   Al ve bırak     •     Q   Kayış";
-        lines[3].Text=briefing?$"{Cargo.Name}    /    {Cargo.Mass} kg    /    {Cargo.Fee} TL":Routes[(int)mission]+"   /   "+Cargo.Name;
-        lines[4].Text=briefing?"←   "+Routes[(int)mission]+"   →          Sol ve sağ oklarla görev seç":"Shift   Yavaş sür     •     Boşluk   Fren     •     C   Kamera";
+        lines[0].Text=briefing?"ONE MORE BOX!":L("MOLA","PAUSED");
+        lines[1].Text=L($"{cash} TL     /     {deliveries} teslimat     /     {perfect} kusursuz",$"{cash} TL     /     Deliveries {deliveries}     /     Perfect {perfect}")+(saveFailed?L("    •    Kayıt kapalı","    •    Saving disabled"):recovered?L("    •    Kayıt kurtarıldı","    •    Save recovered"):"");
+        lines[2].Text=briefing?"1   Standart         2   Kırılabilir         3   Ağır":L("WASD   Hareket     •     E   Al ve bırak     •     Q   Kayış","WASD   Move     •     E   Grab / Drop     •     Q   Strap");
+        lines[3].Text=briefing?$"{JobName}    /    {Cargo.Mass} kg    /    {Cargo.Fee} TL":RouteName+"   /   "+JobName;
+        lines[4].Text=briefing?"←   "+RouteName+"   →          Sol ve sağ oklarla görev seç":L("Shift   Yavaş sür     •     Boşluk   Fren     •     C   Kamera","Shift   Slow     •     Space   Brake     •     C   Camera");
         lines[5].Text=done?objective.Text:GoalText();
         int best=bestMs[(int)mission];
-        lines[6].Text=briefing?(best==0?"Henüz rekor yok":$"En iyi sürüş {best/1000f:0.00} sn")+"     /     "+
-            (reinforced?"Güçlü kayış takılı":cash>=UpgradePrice?"U   Güçlü kayış al (350 TL)":$"Güçlü kayış için {UpgradePrice-cash} TL eksik"):
-            "B   İşi bırak ve görev seçimine dön";
-        lines[8].Text=briefing?"←  →    Görev seç       •       F11   Tam ekran":"F11   Tam ekran";
+        lines[6].Text=briefing?(best==0?L("Henüz rekor yok","No record yet"):L($"En iyi sürüş {best/1000f:0.00} sn",$"Best drive {best/1000f:0.00} s"))+"     /     "+
+            (reinforced?L("Güçlü kayış takılı","Heavy-duty strap equipped"):cash>=UpgradePrice?L("U   Güçlü kayış al (350 TL)","U   Reinforce strap (350 TL)"):L($"Güçlü kayış için {UpgradePrice-cash} TL eksik",$"Earn {UpgradePrice-cash} TL to reinforce strap")):
+            L("B   İşi bırak ve görev seçimine dön","B   Abandon job and return to dispatch");
+        lines[8].Text=briefing?L("←  →    Görev seç       •       F11   Tam ekran","←  →    Choose job       •       F11   Fullscreen"):L("F11   Tam ekran","F11   Fullscreen");
         if(usingPad){
-            play.Text=briefing?"A    Başla":"A    Devam et";
+            play.Text=briefing?L("A    Başla","A    Start"):L("A    Devam et","A    Resume");
             if(!briefing){
-                lines[2].Text="LS   Hareket     •     A   Al ve bırak     •     X   Kayış";
-                lines[4].Text="LB   Yavaş sür     •     A   Fren     •     Y   Kamera";
-                lines[6].Text="Y   İşi bırak ve görev seçimine dön";
+                lines[2].Text=L("LS   Hareket     •     A   Al ve bırak     •     X   Kayış","LS   Move     •     A   Grab / Drop     •     X   Strap");
+                lines[4].Text=L("LB   Yavaş sür     •     A   Fren     •     Y   Kamera","LB   Slow     •     A   Brake     •     Y   Camera");
+                lines[6].Text=L("Y   İşi bırak ve görev seçimine dön","Y   Abandon job and return to dispatch");
             }
-            lines[8].Text=briefing?"LB / RB   Koli     •     Yön tuşları   Görev     •     Y   Kayış al":"Start   Devam et";
+            lines[8].Text=briefing?L("LB / RB   Koli     •     Yön tuşları   Görev     •     Y   Kayış al","LB / RB   Cargo     •     D-pad   Job     •     Y   Upgrade strap"):L("Start   Devam et","Start   Resume");
         }
-        shop.Text=usingPad?"Y    Güçlü kayış • 350 TL":"U    Güçlü kayış • 350 TL";
-        back.Text=usingPad?"Y    Görev seç":"B    Görev seç";
+        shop.Text=usingPad?L("Y    Güçlü kayış • 350 TL","Y    Strap • 350 TL"):L("U    Güçlü kayış • 350 TL","U    Strap • 350 TL");
+        back.Text=usingPad?L("Y    Görev seç","Y    Jobs"):L("B    Görev seç","B    Jobs");
     }
     void ResumeGame(){
         menu.Visible=false;

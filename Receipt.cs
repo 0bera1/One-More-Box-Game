@@ -60,25 +60,25 @@ public partial class Main
         resetTimer=0;
     }
     void ShowReceipt(){
-        bill[0].Text=lost?"KOLİ DÜŞTÜ":condition==100?"KUSURSUZ TESLİMAT":condition==0?"YÜK KULLANILAMAZ":"HASARLI TESLİMAT";
-        bill[1].Text=$"{Routes[(int)mission]}    /    {Count} × {Cargo.Name}    /    {LoadMass} kg";
-        bill[2].Text=$"Yükleme {loadingTime:0.0} sn     •     Sürüş {driveTime:0.00} sn     •     Toplam {elapsed:0.0} sn";
-        bill[3].Text=$"Sipariş bedeli     {GrossFee} TL";
-        bill[4].Text=lost?$"Teslim edilemedi     −{GrossFee} TL":$"Hasar kesintisi     −{GrossFee-Payment()} TL     (%{condition} sağlam)";
-        bill[5].Text=$"Görev primi     +{Bonus()} TL";
-        bill[6].Text=$"Kazanç   +{Payment()+Bonus()} TL      /      Bakiye   {cash} TL";
+        bill[0].Text=lost?L("KOLİ DÜŞTÜ","CARGO LOST"):condition==100?L("KUSURSUZ TESLİMAT","PERFECT DELIVERY"):condition==0?L("YÜK KULLANILAMAZ","CARGO RUINED"):L("HASARLI TESLİMAT","DAMAGED DELIVERY");
+        bill[1].Text=$"{RouteName}    /    {Count} × {JobName}    /    {LoadMass} kg";
+        bill[2].Text=L($"Yükleme {loadingTime:0.0} sn     •     Sürüş {driveTime:0.00} sn     •     Toplam {elapsed:0.0} sn",$"Loading {loadingTime:0.0} s     •     Driving {driveTime:0.00} s     •     Total {elapsed:0.0} s");
+        bill[3].Text=L($"Sipariş bedeli     {GrossFee} TL",$"Order value     {GrossFee} TL");
+        bill[4].Text=lost?L($"Teslim edilemedi     −{GrossFee} TL",$"Undelivered     −{GrossFee} TL"):L($"Hasar kesintisi     −{GrossFee-Payment()} TL     (%{condition} sağlam)",$"Damage deduction     −{GrossFee-Payment()} TL     ({condition}% intact)");
+        bill[5].Text=L($"Görev primi     +{Bonus()} TL",$"Job bonus     +{Bonus()} TL");
+        bill[6].Text=L($"Kazanç   +{Payment()+Bonus()} TL      /      Bakiye   {cash} TL",$"Earned   +{Payment()+Bonus()} TL      /      Balance   {cash} TL");
         string reward="";
         if(done && condition==100){
             foreach(var paint in Finishes)
-                if(paint.Needed==perfect)reward="   •   Yeni renk   "+paint.Name;
+                if(paint.Needed==perfect)reward=L("   •   Yeni renk   "+paint.Name,"   •   New paint   "+FinishNames[System.Array.IndexOf(Finishes,paint)]);
         }
-        bill[7].Text=lost?"Yükleme noktasında kayışı kontrol edip yeniden dene.":
-            (newBest?"Yeni sürüş rekoru!":$"{perfect} kusursuz teslimat")+reward;
+        bill[7].Text=lost?L("Yükleme noktasında kayışı kontrol edip yeniden dene.","Check the strap at the loading bay and try again."):
+            (newBest?L("Yeni sürüş rekoru!","New personal best!"):L($"{perfect} kusursuz teslimat",$"Perfect deliveries    {perfect}"))+reward;
         bill[8].Visible=saveFailed;
-        bill[8].Text="İlerleme kaydedilemedi.";
+        bill[8].Text=L("İlerleme kaydedilemedi.","Could not save progress.");
         again.Visible=lost;
-        again.Text=usingPad?"Y    Yükü geri getir":"R    Yükü geri getir";
-        choose.Text=usingPad?"A    Görev seç":"Enter    Görev seç";
+        again.Text=usingPad?L("Y    Yükü geri getir","Y    Restore load"):L("R    Yükü geri getir","R    Restore load");
+        choose.Text=usingPad?L("A    Görev seç","A    Choose job"):L("Enter    Görev seç","Enter    Choose job");
         if(testing)return;
         receipt.Visible=true;
         hud.Visible=false;

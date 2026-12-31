@@ -3,7 +3,7 @@ using Godot;
 public partial class Main
 {
     readonly CanvasLayer options=new(){Layer=7};
-    static readonly string[] Settings={"Ses","Bakış hassasiyeti","Yaya görüş açısı","Dikey bakış","Ekran","Kare sınırı"};
+    static readonly string[] Settings={"Ses","Bakış hassasiyeti","Yaya görüş açısı","Dikey bakış","Ekran","Kare sınırı","Dil / Language"};
     static readonly int[] FrameCaps={60,90,120,144,165,240,0};
     readonly Label[] values=new Label[Settings.Length];
     int option,sensitivity=100,viewAngle=74,cap=2;
@@ -32,6 +32,7 @@ public partial class Main
         label.AddThemeFontSizeOverride("font_size",30);
         label.AddThemeColorOverride("font_color",amber);
         stack.AddChild(label);
+        Localize(()=>label.Text=L("AYARLAR","SETTINGS"));
         for(int i=0;i<Settings.Length;i++){
             int index=i;
             var row=new HBoxContainer();
@@ -44,8 +45,11 @@ public partial class Main
                 button.ButtonDown+=()=>option=index;
             }
         }
-        stack.AddChild(new Label{Text="Yön tuşlarıyla seç ve değiştir   •   Enter ile kaydet"});
-        ActionButton(stack,"Kaydet ve dön",Key.Enter);
+        var help=new Label();
+        stack.AddChild(help);
+        Localize(()=>help.Text=L("Yön tuşlarıyla seç ve değiştir   •   Enter ile kaydet","Use the arrow keys to adjust   •   Enter to save"));
+        var ok=ActionButton(stack,"",Key.Enter);
+        Localize(()=>ok.Text=L("Kaydet ve dön","Save and return"));
     }
     void ApplyPreferences(){
         cam.Fov=viewAngle;
@@ -62,10 +66,11 @@ public partial class Main
         for(int i=0;i<values.Length;i++){
             string value=i switch{
                 0=>$"%{volume}",1=>$"%{sensitivity}",2=>$"{viewAngle}°",
-                3=>inverted?"Ters":"Normal",4=>fullscreen?"Tam ekran":"Pencere",
-                _=>FrameCaps[cap]==0?"Sınırsız":$"{FrameCaps[cap]} FPS"
+                3=>inverted?L("Ters","Inverted"):"Normal",4=>fullscreen?L("Tam ekran","Fullscreen"):L("Pencere","Windowed"),
+                6=>L("Türkçe","English"),
+                _=>FrameCaps[cap]==0?L("Sınırsız","Unlimited"):$"{FrameCaps[cap]} FPS"
             };
-            values[i].Text=(option==i?"›  ":"    ")+Settings[i]+"     "+value;
+            values[i].Text=(option==i?"›  ":"    ")+L(Settings[i],EnglishSettings[i])+"     "+value;
             values[i].Modulate=i==option?mint:Colors.White;
         }
     }
@@ -79,6 +84,7 @@ public partial class Main
                 case 2:viewAngle=Mathf.Clamp(viewAngle+2*dir,60,100);break;
                 case 3:inverted=!inverted;break;
                 case 4:fullscreen=!fullscreen;break;
+                case 6:english=!english;UpdateLanguage();break;
                 case 5:cap=(cap+FrameCaps.Length+dir)%FrameCaps.Length;break;
             }
             ApplyPreferences();
@@ -99,10 +105,12 @@ public partial class Main
         sensitivity=Read("look",100,30,220);
         viewAngle=Read("fov",74,60,100);
         cap=Read("fps",2,0,FrameCaps.Length-1);
+        english=cfg.GetValue("settings","english",false).AsBool();
         inverted=cfg.GetValue("settings","invert",false).AsBool();
         fullscreen=cfg.GetValue("settings","fullscreen",false).AsBool();
     }
     void WritePreferences(ConfigFile cfg){
+        cfg.SetValue("settings","english",english);
         cfg.SetValue("settings","look",sensitivity);
         cfg.SetValue("settings","fov",viewAngle);
         cfg.SetValue("settings","fps",cap);

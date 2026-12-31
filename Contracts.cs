@@ -26,11 +26,11 @@ public partial class Main
         SaveCareer();
     }
     void ShowContract(){
-        string wallet=saveFailed?$"{cash} TL (kaydedilemedi)":$"Bakiye {cash} TL";
-        string gear=reinforced?"Güçlü kayış":$"U  Güçlü kayış al ({UpgradePrice} TL)";
-        string info=!locked && usingPad?"A   Koliyi al":!locked?"1 Standart   2 Kırılabilir   3 Ağır     |     "+gear:
-            tied?$"Kayış %{strapHealth}":strapHealth==0?"Kayış koptu":"Kayış yok";
-        status.Text=done?wallet:$"{Count} × {Cargo.Name} · {LoadMass} kg · {GrossFee} TL     |     {wallet}     |     {info}";
+        string wallet=saveFailed?L($"{cash} TL (kaydedilemedi)",$"{cash} TL (save failed)"):L($"Bakiye {cash} TL",$"Balance {cash} TL");
+        string gear=reinforced?L("Güçlü kayış","Heavy-duty strap"):L($"U  Güçlü kayış al ({UpgradePrice} TL)",$"U  Reinforce strap ({UpgradePrice} TL)");
+        string info=!locked && usingPad?L("A   Koliyi al","A   Pick up box"):!locked?L("1 Standart   2 Kırılabilir   3 Ağır     |     ","1 Standard   2 Fragile   3 Heavy     /     ")+gear:
+            tied?L($"Kayış %{strapHealth}",$"Strap {strapHealth}%"):strapHealth==0?L("Kayış koptu","Broken strap"):L("Kayış yok","No strap");
+        status.Text=done?wallet:$"{Count} × {JobName} · {LoadMass} kg · {GrossFee} TL     |     {wallet}     |     {info}";
     }
     int Payment()=>lost?0:GrossFee*condition/100;
 
@@ -40,7 +40,7 @@ public partial class Main
         if(shock==0)return;
         int loss=Mathf.Min(condition,Damage(velocity,tied)*Cargo.Fragility);
         condition-=loss;
-        impact=$"Sert geçiş!   −{loss} puan   •   Tümseklerde 15 km/sa altına in";
+        impact=L($"Sert geçiş!   −{loss} puan   •   Tümseklerde 15 km/sa altına in",$"Hard landing!   −{loss} points   •   Stay below 15 km/h on bumps");
         impactTime=1.6f;
         if(!tied)return;
         int wear=Mathf.CeilToInt(shock*LoadMass/(reinforced?8f:4f));
@@ -49,6 +49,6 @@ public partial class Main
         Tie(false);
         Play(Effect.Snap);
         box.LinearVelocity=truck.GlobalBasis*Vector3.Forward*velocity;
-        impact="Kayış koptu!   Gazı bırak ve yavaşla";
+        impact=L("Kayış koptu!   Gazı bırak ve yavaşla","Strap snapped!   Ease off the throttle");
     }
 }

@@ -15,7 +15,7 @@ public partial class Main
         int severity=Mathf.CeilToInt((normalSpeed-1.5f)*2);
         int loss=Mathf.Min(condition,severity*Cargo.Fragility*(tied?1:2));
         condition-=loss;
-        impact=$"Bariyere çarptın   •   −{loss} puan";
+        impact=L($"Bariyere çarptın   •   −{loss} puan",$"Hit barrier   •   −{loss} points");
         impactTime=1.6f;
         Play(Effect.Bump);
     }
@@ -46,10 +46,10 @@ public partial class Main
         return pos;
     }
     string ParkingAdvice(Vector3 p){
-        if(parkTime>0)return $"Park ediliyor   •   %{Mathf.Min(100,parkTime*125):0}";
-        if(p.Z<Destination-4+HalfLength(yaw))return "S ile geri gel";
-        if(Mathf.Abs(p.X)+HalfWidth(yaw)>3)return p.X>0?"Biraz sola yanaş":"Biraz sağa yanaş";
-        if(p.Z>Destination+4-HalfLength(yaw))return "Kamyonetin tamamını yeşil alana getir";
-        return "Freni basılı tut";
+        if(parkTime>0)return L($"Park ediliyor   •   %{Mathf.Min(100,parkTime*125):0}",$"Parking   •   {Mathf.Min(100,parkTime*125):0}%");
+        if(p.Z<Destination-4+HalfLength(yaw))return L("S ile geri gel","S to reverse");
+        if(Mathf.Abs(p.X)+HalfWidth(yaw)>3)return p.X>0?L("Biraz sola yanaş","Move slightly left"):L("Biraz sağa yanaş","Move slightly right");
+        if(p.Z>Destination+4-HalfLength(yaw))return L("Kamyonetin tamamını yeşil alana getir","Move the entire truck into the green zone");
+        return L("Freni basılı tut","Hold the brake");
     }
 }
