@@ -23,6 +23,7 @@ public partial class Main : Node3D
         BuildSettings();
         BuildKeyboard();
         BuildProfiles();
+        BuildConfirmation();
         BuildReceipt();
         BuildLogbook();
         AddChild(player);
@@ -86,6 +87,8 @@ public partial class Main : Node3D
         }else if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview-shift")){
             completedOrders=2;
             SwitchMode();CapturePreview("shift");
+        }else if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview-confirm")){
+            ConfirmExit(true);CapturePreview("confirm");
         }else if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview-profiles")){
             OpenProfiles();CapturePreview("profiles");
         }else if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview-keys")){
@@ -193,17 +196,18 @@ public partial class Main : Node3D
         box.Position=V(0,.33f,3.25f);box.Rotation=box.LinearVelocity=box.AngularVelocity=Vector3.Zero;
         box.Sleeping=false;box.GravityScale=1;
     }
-    bool Paused=>profiles.Visible || keyboard.Visible || menu.Visible || garage.Visible || options.Visible || receipt.Visible || book.Visible;
+    bool Paused=>confirm.Visible || profiles.Visible || keyboard.Visible || menu.Visible || garage.Visible || options.Visible || receipt.Visible || book.Visible;
     public override void _ExitTree()=>Input.JoyConnectionChanged-=PadConnection;
     public override void _Input(InputEvent e){
         if(testing)return;
+        if(e is InputEventJoypadButton shoulder && ShoulderShortcut(shoulder))return;
         bool controllerEvent=e is InputEventJoypadButton;
         if(e is InputEventJoypadButton button && button.Pressed){
             if(Paused && button.ButtonIndex==JoyButton.B)resetBlocked=true;
             pad=button.Device;
             InputHints(true);
             e=new InputEventKey{Pressed=true,Keycode=PadKey(button.ButtonIndex)};
-        }else if(e is InputEventJoypadMotion axis && Mathf.Abs(axis.AxisValue)>.25f){
+        }else if(e is InputEventJoypadMotion axis && DeadZone(axis.AxisValue,axis.Axis)!=0){
             pad=axis.Device;
             InputHints(true);
         }else if(e is InputEventKey || e is InputEventMouseButton || e is InputEventMouseMotion mouse && mouse.Relative.Length()>2)

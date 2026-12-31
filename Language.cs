@@ -7,7 +7,7 @@ public partial class Main
     static readonly string[] FinishNames={"Honey","Coral","Ocean","Mint","Midnight purple","Graphite"};
     static readonly string[] JobNames={"Standard","Fragile","Heavy"};
     static readonly string[] EnglishRoutes={"Local","Express","Slalom","Coast","Port","Forest","Market"};
-    static readonly string[] EnglishSettings={"Volume","Look sensitivity","On-foot FOV","Vertical look","Display","Frame limit","Graphics quality","Language"};
+    static readonly string[] EnglishSettings={"Volume","Look sensitivity","On-foot FOV","Vertical look","Display","Frame limit","Graphics quality","Vibration","Stick dead zone","Language"};
     string L(string turkish,string translation)=>english?translation:turkish;
     string JobName=>L(Cargo.Name,JobNames[job]);
     string RouteName=>L(Routes[(int)mission],EnglishRoutes[(int)mission]);

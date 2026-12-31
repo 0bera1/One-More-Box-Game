@@ -1,4 +1,6 @@
-# One More Box! 0.33
+# One More Box! 0.34
+
+Oyun kumandasında titreşim şiddeti ve çubuk ölü bölgesi F2 ayarlarında değişir. Kayış bağlandığında, koptuğunda ve çarpışmalarda destekleyen kumandalar titreşir. Ana menüde Esc veya gamepad B ile çıkış onayını aç. Mola ekranında B (gamepad Y) ile işi bırakmadan önce onay ver.
 
 **Günün işi** ana menüde J veya gamepad LB + Y ile açılır. Aynı kısayolla önceki moda dön. Sabit hava ve yükle rotanın tüm hedeflerini hasarsız tamamla. Profil başına UTC gününde bir kez 250 TL ek prim kazanırsın. Tekrar oynadığında normal ödemeler sürer. Tarih cihaz saatinden alınır, internet gerekmez.
 

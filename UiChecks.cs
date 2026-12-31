@@ -82,6 +82,8 @@ public partial class Main
             await Tap(JoyButton.DpadRight);
             Expect(english,"language");
             await Tap(Key.Up);
+            await Tap(Key.Up);
+            await Tap(Key.Up);
             await Tap(Key.Left);
             Expect(quality==0 && !sun.ShadowEnabled,"low graphics");
             await Tap(Key.Left);
@@ -159,7 +161,16 @@ public partial class Main
             Expect(!Paused && driving && chase.Current && hud.Visible,"resume driving");
             await Tap(JoyButton.Start);
             await Tap(JoyButton.Y);
+            Expect(confirm.Visible && !closing && driving,"abandon warning");
+            await Tap(JoyButton.B);
+            Expect(menu.Visible && !briefing && driving && chase.Current,"cancel abandon");
+            await Tap(Key.B);
+            await ClickUi(accept);
             Expect(Dispatch() && !driving,"return to dispatch");
+            await Tap(JoyButton.B);
+            Expect(confirm.Visible && closing,"controller quit warning");
+            await Tap(Key.Escape);
+            Expect(Dispatch() && !confirm.Visible,"cancel quit");
             await Tap(Key.F4);
             await Tap(Key.Backspace);
             await Tap(Key.F4);
@@ -180,6 +191,14 @@ public partial class Main
             Expect(daily && mission==task.Trip && job==task.CargoId && rain==DailyWet && !onShift,"daily locked");
             await Tap(Key.J);
             Expect(!daily && !onShift && !rain && !weatherButton.Disabled && mission==Mission.Local,"return to free play");
+            int initialJob=job;
+            await SendUi(new InputEventJoypadButton{ButtonIndex=JoyButton.LeftShoulder,Pressed=true});
+            await Tap(JoyButton.Y);
+            await SendUi(new InputEventJoypadButton{ButtonIndex=JoyButton.LeftShoulder});
+            Expect(daily && previousJob==initialJob,"daily chord keeps original box");
+            await Tap(Key.J);
+            await Tap(JoyButton.LeftShoulder);
+            Expect(!daily && job==(initialJob+2)%3,"shoulder released alone");
             GD.Print("UI TESTS PASSED");
             GetTree().Quit();
         }catch(System.Exception ex){

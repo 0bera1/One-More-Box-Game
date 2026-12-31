@@ -206,11 +206,15 @@ public partial class Main
             MenuKey(Key.Down);MenuKey(Key.Right);
             MenuKey(Key.Down);MenuKey(Key.Right);
             MenuKey(Key.Down);MenuKey(Key.Right);
+            MenuKey(Key.Down);MenuKey(Key.Right);
+            MenuKey(Key.Down);MenuKey(Key.Right);
             Check(english && choices[6].Text=="Coast" && JobName=="Heavy","English UI");
             MenuKey(Key.Enter);
             english=false;
-            sensitivity=100;inverted=fullscreen=false;cap=2;viewAngle=74;quality=1;
+            sensitivity=100;inverted=fullscreen=false;cap=2;viewAngle=74;quality=1;vibration=deadPercent=0;
             LoadCareer();
+            Check(DeadZone(.12f,JoyAxis.TriggerRight)>0 && DeadZone(.12f)==0,"independent trigger input");
+            Check(vibration==75 && deadPercent==20 && DeadZone(.19f)==0 && DeadZone(.21f)>0,"pad preferences");
             Check(!options.Visible && english && sensitivity==110 && viewAngle==72 && inverted && fullscreen && cap==3 && quality==2,"preferences reload");
             EnterGarage();
             GarageKey(Key.Left);GarageKey(Key.Enter);

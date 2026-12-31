@@ -3,7 +3,7 @@ using Godot;
 public partial class Main
 {
     readonly CanvasLayer options=new(){Layer=7};
-    static readonly string[] Settings={"Ses","Bakış hassasiyeti","Yaya görüş açısı","Dikey bakış","Ekran","Kare sınırı","Grafik kalitesi","Dil / Language"};
+    static readonly string[] Settings={"Ses","Bakış hassasiyeti","Yaya görüş açısı","Dikey bakış","Ekran","Kare sınırı","Grafik kalitesi","Titreşim","Çubuk ölü bölgesi","Dil / Language"};
     static readonly int[] FrameCaps={60,90,120,144,165,240,0};
     readonly Label[] values=new Label[Settings.Length];
     int option,sensitivity=100,viewAngle=74,cap=2,quality=1;
@@ -23,10 +23,10 @@ public partial class Main
         var panel=new PanelContainer{CustomMinimumSize=new Vector2(650,0)};
         center.AddChild(panel);
         var skin=new StyleBoxFlat{BgColor=new Color("102f42fa")};
-        skin.SetCornerRadiusAll(14);skin.SetContentMarginAll(28);
+        skin.SetCornerRadiusAll(14);skin.SetContentMarginAll(22);
         panel.AddThemeStyleboxOverride("panel",skin);
         var stack=new VBoxContainer();
-        stack.AddThemeConstantOverride("separation",10);
+        stack.AddThemeConstantOverride("separation",6);
         panel.AddChild(stack);
         var label=new Label{Text="AYARLAR"};
         label.AddThemeFontSizeOverride("font_size",30);
@@ -75,10 +75,12 @@ public partial class Main
         menu.Visible=false;
         for(int i=0;i<values.Length;i++){
             string value=i switch{
-                0=>$"%{volume}",1=>$"%{sensitivity}",2=>$"{viewAngle}°",
+                0=>L($"%{volume}",$"{volume}%"),1=>L($"%{sensitivity}",$"{sensitivity}%"),2=>$"{viewAngle}°",
                 3=>inverted?L("Ters","Inverted"):"Normal",4=>fullscreen?L("Tam ekran","Fullscreen"):L("Pencere","Windowed"),
                 6=>quality switch{0=>L("Düşük","Low"),1=>L("Dengeli","Balanced"),_=>L("Yüksek","High")},
-                7=>L("Türkçe","English"),
+                7=>vibration==0?L("Kapalı","Off"):L($"%{vibration}",$"{vibration}%"),
+                8=>L($"%{deadPercent}",$"{deadPercent}%"),
+                9=>L("Türkçe","English"),
                 _=>FrameCaps[cap]==0?L("Sınırsız","Unlimited"):$"{FrameCaps[cap]} FPS"
             };
             values[i].Text=(option==i?"›  ":"    ")+L(Settings[i],EnglishSettings[i])+"     "+value;
@@ -96,7 +98,9 @@ public partial class Main
                 case 3:inverted=!inverted;break;
                 case 4:fullscreen=!fullscreen;break;
                 case 6:quality=(quality+3+dir)%3;break;
-                case 7:english=!english;UpdateLanguage();break;
+                case 7:vibration=Mathf.Clamp(vibration+dir*25,0,100);Vibrate(Effect.Buckle);break;
+                case 8:deadPercent=Mathf.Clamp(deadPercent+dir*2,6,40);break;
+                case 9:english=!english;UpdateLanguage();break;
                 case 5:cap=(cap+FrameCaps.Length+dir)%FrameCaps.Length;break;
             }
             ApplyPreferences();
@@ -117,6 +121,8 @@ public partial class Main
         ReadBindings(cfg);
         sensitivity=Read("look",100,30,220);
         viewAngle=Read("fov",74,60,100);
+        vibration=Read("rumble",50,0,100);
+        deadPercent=Read("dead_zone",18,6,40);
         quality=Read("quality",1,0,2);
         cap=Read("fps",2,0,FrameCaps.Length-1);
         english=cfg.GetValue("settings","english",false).AsBool();
@@ -134,6 +140,8 @@ public partial class Main
         cfg.SetValue("settings","fov",viewAngle);
         cfg.SetValue("settings","fps",cap);
         cfg.SetValue("settings","quality",quality);
+        cfg.SetValue("settings","rumble",vibration);
+        cfg.SetValue("settings","dead_zone",deadPercent);
         cfg.SetValue("settings","invert",inverted);
         cfg.SetValue("settings","fullscreen",fullscreen);
     }

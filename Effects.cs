@@ -59,6 +59,7 @@ public partial class Main
         volumeButton.Text=volume==0?L("M    Ses kapalı","M    Muted"):L($"M    Ses %{volume}",$"M    Sound {volume}%");
     }
     void Play(Effect effect){
+        Vibrate(effect);
         if(volume>0 && !testing && !uiTesting)sounds[effect].Play();
     }
     void EngineSound(){

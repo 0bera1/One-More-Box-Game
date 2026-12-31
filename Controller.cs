@@ -4,16 +4,46 @@ public partial class Main
 {
     int pad=-1;
     bool usingPad;
-    static float DeadZone(float value){
-        float magnitude=Mathf.Clamp((Mathf.Abs(value)-.18f)/.82f,0,1);
+    int deadPercent=18,vibration=50,shoulderDevice=-1;
+    bool ShoulderShortcut(InputEventJoypadButton e){
+        if(e.ButtonIndex==JoyButton.LeftShoulder){
+            if(e.Pressed && menu.Visible && briefing){
+                pad=shoulderDevice=e.Device;
+                InputHints(true);
+                return true;
+            }
+            if(!e.Pressed && shoulderDevice==e.Device){
+                shoulderDevice=-1;
+                if(menu.Visible && briefing)MenuKey(PadKey(JoyButton.LeftShoulder));
+                return true;
+            }
+        }
+        if(e.Pressed)shoulderDevice=-1;
+        return false;
+    }
+    void Vibrate(Effect effect){
+        if(!usingPad || vibration<=0 || pad<0 || testing || uiTesting || IsPreview)return;
+        (float weak,float strong,float seconds)=effect switch{
+            Effect.Buckle=>(.35f,.08f,.085f),
+            Effect.Bump=>(.22f,Mathf.Clamp(Mathf.Abs(speed)*.08f,.12f,.9f),.14f),
+            Effect.Snap=>(.95f,.85f,.32f),
+            _=>(0f,0f,0f)
+        };
+        if(seconds>0)Input.StartJoyVibration(pad,weak*vibration*.01f,strong*vibration*.01f,seconds);
+    }
+    float DeadZone(float value,JoyAxis axis=JoyAxis.LeftX){
+        float zone=axis is JoyAxis.TriggerLeft or JoyAxis.TriggerRight?.06f:deadPercent*.01f;
+        float magnitude=Mathf.Clamp((Mathf.Abs(value)-zone)/(1-zone),0,1);
         return Mathf.Sign(value)*magnitude;
     }
-    float Axis(JoyAxis axis)=>pad<0 || testing?0:DeadZone(Input.GetJoyAxis(pad,axis));
+    float Axis(JoyAxis axis)=>pad<0 || testing?0:DeadZone(Input.GetJoyAxis(pad,axis),axis);
     bool Pressed(JoyButton b)=>pad>=0 && !testing && Input.IsJoyButtonPressed(pad,b);
     void InputHints(bool controller){
         if(usingPad==controller)return;
         usingPad=controller;
-        if(profiles.Visible)RefreshSlots();
+        if(confirm.Visible)ConfirmHints();
+        else if(receipt.Visible)ReceiptHints();
+        else if(profiles.Visible)RefreshSlots();
         else if(garage.Visible)RefreshPaint();
         else if(Paused)RefreshMenu();
         UpdateKeys();
@@ -29,12 +59,13 @@ public partial class Main
     }
     void PadConnection(long device,bool connected){
         if(connected || device!=pad)return;
-        pad=-1;
+        shoulderDevice=pad=-1;
         if(usingPad && !Paused)OpenMenu(false);
         InputHints(false);
     }
     Key PadKey(JoyButton b){
         if(Paused){
+            if(confirm.Visible)return b switch{JoyButton.B=>Key.Escape,JoyButton.A=>Key.Enter,_=>Key.None};
             return b switch{
                 JoyButton.DpadUp when profiles.Visible=>Key.Up,
                 JoyButton.DpadDown when profiles.Visible=>Key.Down,
@@ -56,12 +87,12 @@ public partial class Main
                 JoyButton.X when briefing=>Key.G,
                 JoyButton.B when garage.Visible=>Key.Escape,
                 JoyButton.A or JoyButton.Start=>Key.Enter,
-                JoyButton.B when !briefing=>Key.Escape,
+                JoyButton.B=>Key.Escape,
                 JoyButton.Y when !briefing=>Key.B,
                 JoyButton.Y=>Key.U,
                 JoyButton.DpadLeft=>Key.Left,
                 JoyButton.DpadRight=>Key.Right,
-                JoyButton.LeftShoulder or JoyButton.DpadUp=>new[]{Key.Key3,Key.Key1,Key.Key2}[job],
+                JoyButton.LeftShoulder=>new[]{Key.Key3,Key.Key1,Key.Key2}[job],
                 JoyButton.RightShoulder or JoyButton.DpadDown=>new[]{Key.Key2,Key.Key3,Key.Key1}[job],
                 _=>Key.None
             };

@@ -87,13 +87,16 @@ public partial class Main
         DailyReceipt();
         if(newBadges>0)bill[7].Text+=L($"   •   {newBadges} yeni başarım",$"   •   New badges {newBadges}");
         bill[8].Text=L("İlerleme kaydedilemedi.","Could not save progress.");
-        again.Visible=lost;
-        again.Text=usingPad?L("Y    Yükü geri getir","Y    Restore load"):L("R    Yükü geri getir","R    Restore load");
-        choose.Text=usingPad?L("A    Görev seç","A    Choose job"):L("Enter    Görev seç","Enter    Choose job");
+        ReceiptHints();
         if(testing)return;
         receipt.Visible=true;
         hud.Visible=false;
         Input.MouseMode=Input.MouseModeEnum.Visible;
+    }
+    void ReceiptHints(){
+        again.Visible=lost;
+        again.Text=usingPad?L("Y    Yükü geri getir","Y    Restore load"):L("R    Yükü geri getir","R    Restore load");
+        choose.Text=usingPad?L("A    Görev seç","A    Choose job"):L("Enter    Görev seç","Enter    Choose job");
     }
     void ReceiptKey(Key key){
         if(key==Key.R && lost){

@@ -6,7 +6,7 @@ public partial class Main
     readonly CanvasLayer hud=new(){Name="HUD"};
     readonly Button[] choices=new Button[3+Routes.Length];
     readonly HBoxContainer[] rows=new HBoxContainer[2];
-    Button play,shop,back;
+    Button play,shop,back,quit;
     readonly Camera3D dispatchView=new(){Fov=57};
     readonly ColorRect shade=new();
     readonly CenterContainer center=new();
@@ -117,8 +117,7 @@ public partial class Main
                 shop=ActionButton(actions,L("U    Güçlü kayış • 350 TL","U    Strap • 350 TL"),Key.U);
                 back=ActionButton(actions,L("B    Görev seç","B    Jobs"),Key.B);
                 volumeButton=ActionButton(actions,"",Key.M);
-                var quit=ActionButton(actions,"",Key.F10);
-                Localize(()=>quit.Text=L("F10    Çıkış","F10    Quit"));
+                quit=ActionButton(actions,"",Key.F10);
             }
             var line=lines[i]=new Label();
             line.AddThemeFontSizeOverride("font_size",i==0?38:i==3?25:19);
@@ -143,6 +142,7 @@ public partial class Main
         RefreshMenu();
     }
     void RefreshMenu(){
+        quit.Text=(usingPad && briefing?"B":"F10")+L("    Çıkış","    Quit");
         profileButton.Visible=briefing;
         profileButton.Text=(usingPad?"↓":"P")+L($"   Profil {activeSlot+1}",$"   Profile {activeSlot+1}");
         logButton.Text=(usingPad?"↑":"Tab")+L("   Kariyer","   Career");
@@ -201,6 +201,7 @@ public partial class Main
         Input.MouseMode=Input.MouseModeEnum.Captured;
     }
     void MenuKey(Key key){
+        if(confirm.Visible){ConfirmKey(key);return;}
         if(profiles.Visible){ProfileKey(key);return;}
         if(keyboard.Visible){BindingKey(key);return;}
         if(key==Key.F4 && (options.Visible || menu.Visible)){OpenKeyboard();return;}
@@ -227,10 +228,10 @@ public partial class Main
             return;
         }
         if(key!=Key.None)Play(Effect.Click);
-        if(key==Key.F10){GetTree().Quit();return;}
+        if(key==Key.F10 || briefing && key==Key.Escape){ConfirmExit(true);return;}
         if(!briefing){
             if(key==Key.Escape || key==Key.Enter)ResumeGame();
-            if(key==Key.B){Reset();OpenMenu(true);}
+            if(key==Key.B)ConfirmExit(false);
             return;
         }
         if(key==Key.P){OpenProfiles();return;}
