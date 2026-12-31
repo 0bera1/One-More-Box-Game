@@ -6,12 +6,16 @@ public partial class Main
     void TestStep(){
         frame++;
         if(frame==1400 && run==0){
-            if(!done){GD.PrintErr("FAIL tied");GetTree().Quit(1);return;}
+            if(!done || condition!=42){GD.PrintErr($"FAIL tied {condition}");GetTree().Quit(1);return;}
             GD.Print("PASS tied delivery ",truck.Position);
             Reset();run=1;frame=451;
         }
         void Check(bool ok,string label){
             if(!ok){GD.PrintErr($"FAIL {frame} {label} {box.Position} {player.Position}");GetTree().Quit(1);}
+        }
+        if(frame==1){
+            Check(Damage(3,false)==0,"safe speed");
+            Check(Damage(-5,false)==6 && Damage(5,true)==3,"reverse and strap");
         }
         if(frame<=400){
             int step=frame%20;
@@ -38,9 +42,9 @@ public partial class Main
             Reset();run=2;frame=451;
         }
         if(frame==2200){
-            Check(done && !lost,"slow delivery");
+            Check(done && !lost && condition==100,"slow delivery");
             GD.Print("Slow unstrapped delivery: ",done);
-            if(done && !lost)GetTree().Quit();
+            if(done && !lost && condition==100)GetTree().Quit();
         }
     }
 }

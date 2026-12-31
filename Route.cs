@@ -10,6 +10,13 @@ public partial class Main
     Vector3 savedSpeed,savedSpin;
     Transform3D mount;
     float speed,yaw,parkTime;
+    int condition;
+    float impactTime;
+    string impact;
+    static int Damage(float velocity,bool secured){
+        int excess=Mathf.CeilToInt(Mathf.Abs(velocity)*3.6f-15);
+        return Mathf.Max(0,excess)*(secured?1:2);
+    }
     string walkKeys;
     static readonly float[] Humps={-24,-46};
     void BuildRoute(StaticBody3D world){
@@ -49,6 +56,8 @@ public partial class Main
         else{box.Sleeping=false;box.LinearVelocity=box.AngularVelocity=Vector3.Zero;}
     }
     void ResetDrive(){
+        condition=100;
+        impactTime=0;
         walkKeys=string.IsNullOrEmpty(walkKeys)?keys.Text:walkKeys;
         keys.Text=walkKeys;
         driving=hood=lost=false;speed=yaw=parkTime=0;
@@ -82,8 +91,18 @@ public partial class Main
             pos=truck.Position;
         }
         yaw=turn;
+        impactTime-=dt;
         pos.Y=0;
         foreach(float z in Humps){
+            // Charge once when crossing the crest, including in reverse.
+            if((truck.Position.Z>z)!=(pos.Z>z)){
+                int loss=Mathf.Min(condition,Damage(speed,tied));
+                if(loss>0){
+                    condition-=loss;
+                    impact=$"Sert geçiş!   −{loss} puan   •   Tümseklerde 15 km/sa altına in";
+                    impactTime=1.6f;
+                }
+            }
             float dist=Mathf.Abs(pos.Z-z);
             if(dist<1.7f)pos.Y+=.17f*(1+Mathf.Cos(dist*Mathf.Pi/1.7f));
         }
@@ -94,10 +113,15 @@ public partial class Main
         if(cargo.Y<.68f || Mathf.Abs(cargo.X)>1.45f || cargo.Z>2.65f)lost=true;
         bool parked=Mathf.Abs(pos.X)<1.6f && Mathf.Abs(pos.Z+63)<2.7f && Mathf.Abs(speed)<.15f && !lost && cargo.Y<1.45f && cargo.Z<2.4f;
         parkTime=parked?parkTime+dt:0;
-        title.Text=$"03   /   TESLİMAT      {Mathf.Abs(speed)*3.6f:0} km/sa      •      {pos.DistanceTo(V(0,0,-63)):0} m      •      {(lost?"Kayıp":tied?"Bağlı":"Serbest")}";
-        hint.Text=lost?"Koli düştü!    R basılı tutarak tekrar dene":pos.Z> -54?"Sarı tümseklerde yavaşla. Yeşil alanda dur.":pos.Z< -65.7f?"S ile geri gel":"Yeşil alanı ortala ve frenle";
+        title.Text=$"03   /   TESLİMAT     {Mathf.Abs(speed)*3.6f:0} km/sa    •    {pos.DistanceTo(V(0,0,-63)):0} m    •    {(lost?"Kayıp":tied?"Bağlı":"Serbest")}    •    Sağlamlık %{condition}";
+        hint.Text=lost?"Koli düştü!    R basılı tutarak tekrar dene":
+            impactTime>0?impact:
+            pos.Z> -46?"Sarı tümseklerde Shift ile yavaşla   •   Sınır 15 km/sa":
+            pos.Z< -65.7f?"S ile geri gel":"Yeşil alanı ortala ve frenle";
         if(parkTime>.8f){
-            done=true;speed=0;title.Text=$"TESLİM EDİLDİ     /     1 • 1     /     {elapsed:0.0} sn";
+            done=true;speed=0;
+            string grade=condition==100?"KUSURSUZ":condition==0?"KULLANILAMAZ":"HASARLI";
+            title.Text=$"TESLİM EDİLDİ    /    {grade}    /    %{condition} sağlam    /    {elapsed:0.0} sn";
         }
     }
 }

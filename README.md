@@ -1,5 +1,8 @@
-# One More Box! 0.2 • İlk teslimat
-Windows x64. ZIP dosyasının tamamını çıkar. Kur-ve-Oyna.cmd projeyi C:\Game Projects\OneMoreBox-0.2 klasörüne kopyalar ve build\OneMoreBox.exe dosyasını açar. Eski sürüm ayrı kalır. Oyunu çalıştırmak için editör gerekmez.
+# One More Box! 0.3 • Koli hasarı
+
+Windows paketinde build\OneMoreBox.exe dosyasını aç. Kaynaktan çalıştırmak için geliştirme bölümüne bak.
+
+Koli her turda 100 sağlamlık puanıyla başlar. Tümseğin tepesinden 15 km/sa üzerinde geçersen sınırı aştığın her km/sa için yukarı yuvarlanmış 1 puan kaybedersin. Kayışsız kayıp iki katına çıkar. Geri geçişler de sayılır. Hasar yalnızca tümseklerde hesaplanır. Sıfır puanla teslimat tamamlanır ancak koli kullanılamaz olarak değerlendirilir.
 
 ## Test sürüşü
 1. Fareyle koliye bak, E ile al. Yukarı bakarak kapıdan düz geç. Tekerlekle mesafeyi, sağ tuş ve yatay fareyle dönüşü ayarla.
@@ -15,4 +18,4 @@ Main.cs etkileşim ve durum yönetimi, Yard.cs avlu, Route.cs sürüş, Checks.c
     dotnet build
     godot --headless --fixed-fps 60 -- --test
 
-Tek oyunculu prototip. Kamyonet basitleştirilmiş bir hareket modeli kullanır. Koli serbestken fizik motorunda simüle edilir. Kayış şimdilik rijit sabitleme sağlar. Hasar, kayış kopması, çok oyunculu mod ve kariyer henüz yok.
+Tek oyunculu prototip. Kamyonet basitleştirilmiş bir hareket modeli kullanır. Koli serbestken fizik motorunda simüle edilir. Kayış şimdilik rijit sabitleme sağlar. Kayış kopması, çok oyunculu mod ve kariyer henüz yok.
