@@ -66,6 +66,7 @@ public partial class Main
         map.DrawRect(new Rect2(end-new Vector2(16,9),new Vector2(32,18)),mint);
         for(int i=0;i<6;i++)
             map.DrawRect(new Rect2(end+new Vector2(i*5-15,i%2==0?-5:0),new Vector2(5,5)),navy);
+        DrawPace();
         var current=MapPoint(truck.Position.X,truck.Position.Z);
         map.DrawCircle(current,11,navy,true,-1,true);
         markerArrow[0]=current+Vector2.Up.Rotated(-yaw)*10;
@@ -75,6 +76,7 @@ public partial class Main
         map.DrawColoredPolygon(markerArrow,Colors.White);
     }
     void UpdateMap(){
+        UpdatePace();
         if(!showMap)return;
         map.QueueRedraw();
         if(ParkingView){ParkingReadout();return;}
@@ -110,7 +112,7 @@ public partial class Main
     void SwitchMap(){
         showMap=!showMap;
         map.Visible=showMap;
-        if(showMap)UpdateMap();
+        UpdateMap();
         SaveCareer();
     }
 }

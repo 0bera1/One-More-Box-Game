@@ -105,6 +105,10 @@ public partial class Main
             player.Position=V(0,.03f,-2.8f);
             await Tap(Key.E);
             Expect(driving && guidance.Text=="","enter truck clears loading prompt");
+            await Tap(JoyButton.DpadDown);
+            Expect(!showPace && showMap,"hide best pace");
+            await Tap(Key.H);
+            Expect(showPace,"restore best pace");
             await Tap(Key.Escape);
             Expect(Paused && chase.Current,"pause driving");
             await ClickUi(play);

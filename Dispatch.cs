@@ -31,6 +31,7 @@ public partial class Main
     void ResetMission(){
         SetScenery();
         driveTime=0;
+        sampleCount=previousBest=0;
         hits=nextGate=0;
         arches.Visible=mission==Mission.Slalom;
         foreach(var beam in beams)beam.MaterialOverride=null;
@@ -87,6 +88,7 @@ public partial class Main
             perfect++;
             if(violations==0 && (!Seaside || stamped) && (mission!=Mission.Slalom || hits==3) && (bestMs[id]==0 || ms<bestMs[id])){
                 bestMs[id]=ms;
+                RecordPace(id,ms);
                 record=true;
             }
         }

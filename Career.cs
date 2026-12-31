@@ -52,6 +52,7 @@ public partial class Main
             paintIndex=cfg.GetValue("garage","paint",0).AsInt32();
             if((uint)paintIndex>=Finishes.Length || Finishes[paintIndex].Needed>perfect)paintIndex=0;
             for(int i=0;i<bestMs.Length;i++)bestMs[i]=cfg.GetValue("records",i.ToString(),0).AsInt32();
+            ReadPace(cfg);
             badges=cfg.GetValue("career","badges",0).AsInt32() & 255;
             boxesMoved=Mathf.Max(0,cfg.GetValue("career","boxes",0).AsInt32());
             grossIncome=System.Math.Max(0,cfg.GetValue("career","income",0).AsInt64());
@@ -89,6 +90,7 @@ public partial class Main
         cfg.SetValue("garage","dampers",dampers);
         cfg.SetValue("garage","paint",paintIndex);
         for(int i=0;i<bestMs.Length;i++)cfg.SetValue("records",i.ToString(),bestMs[i]);
+        WritePace(cfg);
         string temp=SavePath+".tmp";
         using var verify=new ConfigFile();
         saveFailed=!ValidCareer(cfg) || cfg.Save(temp)!=Error.Ok ||

@@ -391,6 +391,9 @@ public partial class Main
         }
         if(frame==12200){
             Check(done && !lost && condition==100 && Bonus()==240 && bestMs[10]>0,"forest delivery");
+            Check(ghosts[10]!=null && ghosts[10].Length>180 && ghosts[11]==null,"dry forest recording");
+            Check(!ValidPace(new Vector2[]{new(0,-6),new(float.NaN,-7)},200),"reject invalid sample");
+            Check(!ValidPace(new Vector2[]{new(0,-6),new(0,-13)},200),"reject recording jump");
         }
         if(frame==12201){
             Check(MapPoint(9,-50).X>120 && MapPoint(-9,-110).X<50,"map bend alignment");
@@ -401,7 +404,15 @@ public partial class Main
             rain=false;speed=0;
             Check((badges & 53)==53 && boxesMoved==3 && grossIncome==350+330+420,"milestone counts");
             testSave="user://book-"+System.Guid.NewGuid().ToString("N")+".cfg";
-            SaveCareer();badges=boxesMoved=0;grossIncome=0;LoadCareer();
+            SaveCareer();badges=boxesMoved=0;grossIncome=0;ghosts[10]=null;LoadCareer();
+            Check(ghosts[10]!=null && ghosts[11]==null && PacePosition().Y< -153,"forest recording reloaded");
+            driveTime=.3f;
+            var midpoint=ghosts[10][1].Lerp(ghosts[10][2],.5f);
+            Check(PacePosition().DistanceTo(midpoint)<.001f,"pace interpolation");
+            UpdatePace();
+            SwitchPace();Check(!pacePanel.Visible,"hide pace");
+            SwitchPace();Check(pacePanel.Visible,"show pace");
+            DirAccess.RemoveAbsolute(testSave+".bak");
             Check(boxesMoved==3 && grossIncome==350+330+420 && (badges & 53)==53,"career reload");
             MenuKey(Key.Tab);
             Check(book.Visible && times[6,1].Text!="—" && times[6,2].Text=="—","record table");
@@ -418,6 +429,7 @@ public partial class Main
         }
         if(frame==14400){
             CheckCityRun(135,Check);
+            Check(ghosts[RecordId]!=null && ghosts[2]==null,"rainy slalom trace only");
             Check(hits==3 && nextGate==3 && RainPay==60,"wet slalom gates and rain");
             Check(ParkingView && ParkingPoint(V(0,0,Destination))==BayCenter,"parking coordinates");
             Check(InsideBay(truck.Position,yaw) && !InsideBay(V(1.8f,0,Destination),.3f),"rotated parking bounds");

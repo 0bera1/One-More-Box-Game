@@ -63,6 +63,10 @@ public partial class Main
         bill[0].Text=lost?L("KOLİ DÜŞTÜ","CARGO LOST"):condition==100?L("KUSURSUZ TESLİMAT","PERFECT DELIVERY"):condition==0?L("YÜK KULLANILAMAZ","CARGO RUINED"):L("HASARLI TESLİMAT","DAMAGED DELIVERY");
         bill[1].Text=$"{RouteName}    /    {Manifest()}    /    {LoadMass} kg";
         bill[2].Text=L($"Yükleme {loadingTime:0.0} sn     •     Sürüş {driveTime:0.00} sn     •     Toplam {elapsed:0.0} sn",$"Loading {loadingTime:0.0} s     •     Driving {driveTime:0.00} s     •     Total {elapsed:0.0} s");
+        if(done && previousBest>0 && showPace){
+            float delta=(Mathf.RoundToInt(driveTime*1000)-previousBest)/1000f;
+            bill[2].Text+=L($"    •    Rekora göre {delta:+0.00;-0.00;0.00} sn",$"    •    vs best {delta:+0.00;-0.00;0.00} s");
+        }
         bill[3].Text=L($"Sipariş bedeli     {GrossFee} TL",$"Order value     {GrossFee} TL");
         bill[4].Text=lost?L($"Teslim edilemedi     −{GrossFee} TL",$"Undelivered     −{GrossFee} TL"):L($"Hasar kesintisi     −{GrossFee-Payment()} TL     (%{condition} sağlam)",$"Damage deduction     −{GrossFee-Payment()} TL     ({condition}% intact)");
         bill[5].Text=L($"Görev primi     +{Bonus()} TL",$"Job bonus     +{Bonus()} TL");

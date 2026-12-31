@@ -86,6 +86,7 @@ public partial class Main
         guidance.Text="";
         RememberLoad();
         PlanMap();
+        BeginPace();
         ToggleDash(true);
         reticle.Visible=false;
         driving=true;chase.Current=true;
@@ -141,6 +142,7 @@ public partial class Main
         AnimateTruck(dt,steer,brake);
         Customs(pos,dt);
         TrackMission(truck.Position,pos,dt);
+        SamplePace(truck.Position,pos,dt);
         truck.Rotation=V(0,yaw,0);truck.Position=pos;
         RainPosition();
         if(tied)box.GlobalTransform=strap.GlobalTransform=truck.GlobalTransform*mount;

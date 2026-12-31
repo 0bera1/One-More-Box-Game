@@ -1,4 +1,6 @@
-# One More Box! 0.26
+# One More Box! 0.27
+
+Her rota için kuru ve yağmurlu rekorlar ayrı tutulur. Yeni rekorunun konumu sürüş boyunca saniyede beş kez örneklenir. Sonraki denemede haritadaki mor halka o anki rekor konumunu gösterir. H veya gamepad yön tuşu aşağıyla açıp kapatabilirsin. On dakikayı geçen rekorlarda ve eski kayıtlarda yalnızca süre karşılaştırılır.
 
 **Karma yük** serbest oyunda kullanılabilir. İlk koliyi bağladıktan sonra 1 / 2 / 3 veya gamepad sol / sağ ile sıradaki koli türünü seç. G veya Y ile depodan iste. En fazla üç kolinin ücretleri ve ağırlıkları toplanır. Kayış aşınmasını toplam ağırlık belirler. Kırılabilir koli varsa yükün tamamı iki kat hassastır. Vardiyada sipariş türü sabittir.
 

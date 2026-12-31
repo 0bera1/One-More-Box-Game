@@ -28,6 +28,7 @@ public partial class Main : Node3D
         AddChild(hud);
         BuildDashboard();
         BuildMap();
+        BuildPace();
         void Text(Label l,float y,int font,string msg,string color){
             hud.AddChild(l);
             l.AnchorLeft=l.AnchorRight=.5f; l.AnchorTop=l.AnchorBottom=y;
@@ -88,6 +89,17 @@ public partial class Main : Node3D
         }else if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview-garage")){
             EnterGarage();
             CapturePreview("garage");
+        }else if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview-pace")){
+            ResumeGame();
+            SampleMixedLoad();
+            truck.Position=V(0,0,-22);
+            showPace=showMap=true;
+            bestMs[RecordId]=12000;
+            ghosts[RecordId]=new Vector2[61];
+            for(int i=0;i<=60;i++)ghosts[RecordId][i]=new Vector2(0,-6-Mathf.Min(57,i));
+            driveTime=5;
+            StartDrive();
+            CapturePreview("pace");
         }else if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview-mixed")){
             ResumeGame();
             SampleMixedLoad();
@@ -175,6 +187,7 @@ public partial class Main : Node3D
                 if(k.Keycode==Key.G)RequestNext();
                 if(k.Keycode==Key.C && driving) hood=!hood;
                 if(k.Keycode==Key.Tab && driving)SwitchMap();
+                if(k.Keycode==Key.H && driving)SwitchPace();
                 if(k.Keycode==Key.Q && !driving && settled>.65f) Tie(!tied);
                 if(k.Keycode==Key.E && !driving)toggle=true;
             }
