@@ -96,6 +96,7 @@ public partial class Main
                 stack.AddChild(tools);
                 garageButton=ActionButton(tools,"G    Garaj",Key.G);
                 shiftButton=ActionButton(tools,"",Key.V);
+                logButton=ActionButton(tools,"",Key.Tab);
                 settingsButton=ActionButton(tools,L("F2    Ayarlar","F2    Settings"),Key.F2);
                 var actions=new HBoxContainer();
                 actions.AddThemeConstantOverride("separation",10);
@@ -126,9 +127,11 @@ public partial class Main
         RefreshMenu();
     }
     void RefreshMenu(){
+        logButton.Text=(usingPad?"↑":"Tab")+L("   Kariyer","   Career");
         garageButton.Visible=briefing;
-        settingsButton.Text=usingPad?L("Back    Ayarlar / Settings","Back    Settings"):L("F2    Ayarlar / Settings","F2    Settings / Ayarlar");
-        garageButton.Text=(usingPad?"X":"G")+L("    Garaj    •    ","    Garage    •    ")+L(Finishes[paintIndex].Name,FinishNames[paintIndex]);
+        settingsButton.Text=(usingPad?"Back":"F2")+L("   Ayarlar","   Settings");
+        garageButton.Text=(usingPad?"X":"G")+L("   Garaj","   Garage");
+        garageButton.TooltipText=L(Finishes[paintIndex].Name,FinishNames[paintIndex]);
         foreach(var row in rows)row.Visible=briefing;
         lines[2].Visible=lines[4].Visible=!briefing;
         lines[7].Visible=false;
@@ -177,9 +180,11 @@ public partial class Main
         Input.MouseMode=Input.MouseModeEnum.Captured;
     }
     void MenuKey(Key key){
+        if(book.Visible){LogbookKey(key);return;}
         if(receipt.Visible){ReceiptKey(key);return;}
         if(options.Visible){SettingsKey(key);return;}
         if(garage.Visible){GarageKey(key);return;}
+        if(key==Key.Tab){OpenLogbook();return;}
         if(key==Key.F2){ShowOptions();return;}
         if(key==Key.M){
             volume=(volume+20)%120;

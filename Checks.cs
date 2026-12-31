@@ -344,6 +344,16 @@ public partial class Main
             Check(done && !lost && condition==100 && Bonus()==240 && bestMs[10]>0,"forest delivery");
         }
         if(frame==12201){
+            Check((badges & 53)==53 && boxesMoved==3 && grossIncome==350+330+420,"milestone counts");
+            testSave="user://book-"+System.Guid.NewGuid().ToString("N")+".cfg";
+            SaveCareer();badges=boxesMoved=0;grossIncome=0;LoadCareer();
+            Check(boxesMoved==3 && grossIncome==350+330+420 && (badges & 53)==53,"career reload");
+            MenuKey(Key.Tab);
+            Check(book.Visible && times[6,1].Text!="—" && times[6,2].Text=="—","record table");
+            LogbookKey(Key.Enter);menu.Visible=false;
+            DirAccess.RemoveAbsolute(testSave);testSave=null;
+        }
+        if(frame==12202){
             BenchEnd();
             GD.Print("PASS forest curves and intact delivery");
             GD.Print("ALL TESTS PASSED");

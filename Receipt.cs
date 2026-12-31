@@ -78,6 +78,7 @@ public partial class Main
             (newBest?L("Yeni sürüş rekoru!","New personal best!"):L($"{perfect} kusursuz teslimat",$"Perfect deliveries    {perfect}"))+reward;
         bill[8].Visible=saveFailed;
         OrderReceipt();
+        if(newBadges>0)bill[7].Text+=L($"   •   {newBadges} yeni başarım",$"   •   New badges {newBadges}");
         bill[8].Text=L("İlerleme kaydedilemedi.","Could not save progress.");
         again.Visible=lost;
         again.Text=usingPad?L("Y    Yükü geri getir","Y    Restore load"):L("R    Yükü geri getir","R    Restore load");

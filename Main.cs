@@ -21,6 +21,7 @@ public partial class Main : Node3D
         BuildGarage();
         BuildSettings();
         BuildReceipt();
+        BuildLogbook();
         AddChild(player);
         player.AddChild(new CollisionShape3D{Shape=new CapsuleShape3D{Radius=.28f,Height=1.76f},Position=V(0,.88f,0)});
         player.AddChild(cam);
@@ -57,7 +58,9 @@ public partial class Main : Node3D
         Input.JoyConnectionChanged+=PadConnection;
         var devices=Input.GetConnectedJoypads();
         if(devices.Count>0 && !testing){pad=devices[0];InputHints(true);}
-        if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview-shift")){
+        if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview-book")){
+            OpenLogbook();CapturePreview("book");
+        }else if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview-shift")){
             completedOrders=2;
             SwitchMode();CapturePreview("shift");
         }else if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview-settings")){
@@ -100,7 +103,7 @@ public partial class Main : Node3D
     void Reset(){
         footprint.Visible=false;guidance.Text="";
         ClearRacks();
-        shiftPay=0;orderAccepted=false;
+        shiftPay=newBadges=0;orderAccepted=false;
         PrepareOrder();
         ResetDrive();
         ResetMission();
@@ -112,7 +115,7 @@ public partial class Main : Node3D
         box.Position=V(0,.33f,3.25f);box.Rotation=box.LinearVelocity=box.AngularVelocity=Vector3.Zero;
         box.Sleeping=false;box.GravityScale=1;
     }
-    bool Paused=>menu.Visible || garage.Visible || options.Visible || receipt.Visible;
+    bool Paused=>menu.Visible || garage.Visible || options.Visible || receipt.Visible || book.Visible;
     public override void _ExitTree()=>Input.JoyConnectionChanged-=PadConnection;
     public override void _Input(InputEvent e){
         if(testing)return;

@@ -166,6 +166,7 @@ public partial class Main
             SettleOrder();
             int earned=Payment()+Bonus()+shiftPay+RainPay;
             cash+=earned;
+            TrackCareer(earned);
             SaveCareer();
             ShowReceipt();
         }

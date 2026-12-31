@@ -47,6 +47,10 @@ public partial class Main
             paintIndex=cfg.GetValue("garage","paint",0).AsInt32();
             if((uint)paintIndex>=Finishes.Length || Finishes[paintIndex].Needed>perfect)paintIndex=0;
             for(int i=0;i<bestMs.Length;i++)bestMs[i]=cfg.GetValue("records",i.ToString(),0).AsInt32();
+            badges=cfg.GetValue("career","badges",0).AsInt32() & 255;
+            boxesMoved=Mathf.Max(0,cfg.GetValue("career","boxes",0).AsInt32());
+            grossIncome=System.Math.Max(0,cfg.GetValue("career","income",0).AsInt64());
+            CreditMilestones();
             if(path!=SavePath){
                 recovered=true;
                 if(FileAccess.FileExists(SavePath)){
@@ -73,6 +77,9 @@ public partial class Main
         cfg.SetValue("career","reinforced",reinforced);
         cfg.SetValue("career","deliveries",deliveries);
         cfg.SetValue("career","perfect",perfect);
+        cfg.SetValue("career","badges",badges);
+        cfg.SetValue("career","boxes",boxesMoved);
+        cfg.SetValue("career","income",grossIncome);
         cfg.SetValue("garage","paint",paintIndex);
         for(int i=0;i<bestMs.Length;i++)cfg.SetValue("records",i.ToString(),bestMs[i]);
         string temp=SavePath+".tmp";

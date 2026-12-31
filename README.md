@@ -1,4 +1,8 @@
-# One More Box! 0.20.1
+# One More Box! 0.21
+
+## Kariyer
+
+Ana menüde veya mola ekranında Tab (gamepad yön tuşu yukarı) ile kariyer ekranına geç. Altı rotanın kuru ve yağmurlu zemin rekorları ile sekiz yerel başarım burada görünür. Eski kayıtlardan doğrulanabilen başarımlar otomatik açılır. Koli sayısı ve toplam gelir 0.21 ile birlikte kaydedilmeye başlar. Steam başarımları henüz bağlı değildir.
 
 Otomatik testlerdeki PROFILE satırı ana iş parçacığının test boyunca ayırdığı toplam yönetilen belleği, süreyi ve ortak geometrileri gösterir. Bu sayı anlık RAM tüketimini ölçmez.
 

@@ -8,7 +8,7 @@ public partial class Main
     readonly Node3D pavement=new();
     ShaderMaterial wet;
     // The first five dry and wet slots were shipped with 0.19.
-    int RecordId=>(int)mission<5?(int)mission+(rain?5:0):2*(int)mission+(rain?1:0);
+    int RecordId=>RecordSlot((int)mission,rain);
     int RainPay=>rain && condition==100 && !lost?60:0;
     float BrakeRate=>rain?9:14;
     void BuildWeather(){
