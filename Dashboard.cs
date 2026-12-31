@@ -73,6 +73,7 @@ public partial class Main
         nextUpdate-=dt;
         if(nextUpdate>0 && condition==shownHealth && strapHealth==shownStrap && shownLanguage==english)return;
         nextUpdate=.05f;
+        UpdateMap();
         shownLanguage=english;shownHealth=condition;shownStrap=strapHealth;
         float km=Mathf.Abs(speed)*3.6f;
         velocity.Text=$"{km:00}";

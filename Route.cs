@@ -84,6 +84,7 @@ public partial class Main
     }
     void StartDrive(){
         RememberLoad();
+        PlanMap();
         ToggleDash(true);
         reticle.Visible=false;
         driving=true;chase.Current=true;

@@ -27,6 +27,7 @@ public partial class Main : Node3D
         player.AddChild(cam);
         AddChild(hud);
         BuildDashboard();
+        BuildMap();
         void Text(Label l,float y,int font,string msg,string color){
             hud.AddChild(l);
             l.AnchorLeft=l.AnchorRight=.5f; l.AnchorTop=l.AnchorBottom=y;
@@ -147,6 +148,7 @@ public partial class Main : Node3D
                 }
                 if(k.Keycode==Key.G)RequestNext();
                 if(k.Keycode==Key.C && driving) hood=!hood;
+                if(k.Keycode==Key.Tab && driving)SwitchMap();
                 if(k.Keycode==Key.Q && !driving && settled>.65f) Tie(!tied);
                 if(k.Keycode==Key.E && !driving)toggle=true;
             }

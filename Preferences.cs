@@ -106,11 +106,13 @@ public partial class Main
         viewAngle=Read("fov",74,60,100);
         cap=Read("fps",2,0,FrameCaps.Length-1);
         english=cfg.GetValue("settings","english",false).AsBool();
+        showMap=cfg.GetValue("settings","map",true).AsBool();
         inverted=cfg.GetValue("settings","invert",false).AsBool();
         fullscreen=cfg.GetValue("settings","fullscreen",false).AsBool();
     }
     void WritePreferences(ConfigFile cfg){
         cfg.SetValue("settings","english",english);
+        cfg.SetValue("settings","map",showMap);
         cfg.SetValue("settings","look",sensitivity);
         cfg.SetValue("settings","fov",viewAngle);
         cfg.SetValue("settings","fps",cap);

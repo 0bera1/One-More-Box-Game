@@ -1,4 +1,6 @@
-# One More Box! 0.21
+# One More Box! 0.22
+
+Sürüşte Tab veya gamepad yön tuşu yukarıyla rota haritasını açıp kapat. Ok kamyonetin yönünü, sarı çizgiler tümsekleri, damalı alan hedefi gösterir. Yaklaşan tümsek, gümrük veya park alanında hava koşullarına ve hıza bağlı fren uyarısı çıkar.
 
 ## Kariyer
 

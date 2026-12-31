@@ -344,6 +344,12 @@ public partial class Main
             Check(done && !lost && condition==100 && Bonus()==240 && bestMs[10]>0,"forest delivery");
         }
         if(frame==12201){
+            Check(MapPoint(9,-50).X>120 && MapPoint(-9,-110).X<50,"map bend alignment");
+            Check(MapPoint(0,Destination).Y<MapPoint(0,-6).Y,"map direction");
+            SwitchMap();Check(!map.Visible,"hide map");SwitchMap();
+            speed=12;float stopping=StoppingDistance(0);rain=true;
+            Check(stopping<StoppingDistance(0) && StoppingDistance(0)>StoppingDistance(4),"braking warning");
+            rain=false;speed=0;
             Check((badges & 53)==53 && boxesMoved==3 && grossIncome==350+330+420,"milestone counts");
             testSave="user://book-"+System.Guid.NewGuid().ToString("N")+".cfg";
             SaveCareer();badges=boxesMoved=0;grossIncome=0;LoadCareer();
