@@ -45,6 +45,7 @@ public partial class Main
         Localize(()=>cancel.Text=L("Geri","Back"));
     }
     void EnterGarage(){
+        previewLoad.Visible=false;
         trial=paintIndex;
         angle=2.45f;
         menu.Visible=false;

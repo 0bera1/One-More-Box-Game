@@ -1,4 +1,6 @@
-# One More Box! 0.17
+# One More Box! 0.18
+
+Görev ekranı seçilen rotayı, araç boyasını, yükün türünü ve vardiyada istenen koli sayısını gösterir. Önizlemedeki koliler sefer başladığında kaldırılır.
 
 ## Vardiya
 
@@ -67,6 +69,7 @@ Başlangıç menüsünde fareyle veya 1–3 ile koliyi, oklarla görevi seç. En
 | Mahalle | Standart ücret, süre sınırı yok |
 | Ekspres | Direksiyona geçtikten sonra 14 saniye içinde parkı tamamlarsan +90 TL |
 | Slalom | Sol, sağ, sol sırasındaki kapılardan doğru geçtiğin her biri için +45 TL |
+| Liman | Gece vardiyasında ışık ihlali yapmadan ve yükü hasarsız getirirsen +210 TL |
 | Sahil | 129 metrelik yolda turuncu gümrük alanında 1 saniye kesintisiz dur ve hasarsız teslim et, +170 TL |
 
 Sahil rekoru için gümrük onayı ve hasarsız teslimat gerekir. Gümrüğü kaçırırsan geri dönüp onay alabilir veya temel ücretle devam edebilirsin.
@@ -87,7 +90,7 @@ Koliyi ilk kez almadan önce sayı tuşlarıyla iş seç. R ile yeniden başlama
 
 Ücret, sağlamlık yüzdesine göre hesaplanıp tam TL'ye aşağı yuvarlanır. Düşen koli ödeme getirmez. Tümseklerde hız ve ağırlık kayışı aşındırır. Dayanıklılık sıfıra düşünce koli serbest kalır. Koliyi almadan önce U ile 350 TL karşılığında kalıcı güçlü kayış alabilirsin. Aşınmayı yaklaşık yarıya indirir. Bakiye ve yükseltme Godot user://delivery.cfg dosyasında saklanır.
 
-Koli her turda 100 sağlamlık puanıyla başlar. Tümseğin tepesinden 15 km/sa üzerinde geçersen sınırı aştığın her km/sa için yukarı yuvarlanmış 1 puan kaybedersin. Kayışsız kayıp iki katına çıkar. Geri geçişler de sayılır. Hasar yalnızca tümseklerde hesaplanır. Sıfır puanla teslimat tamamlanır ancak koli kullanılamaz olarak değerlendirilir.
+Koli her turda 100 sağlamlık puanıyla başlar. Tümseğin tepesinden 15 km/sa üzerinde geçersen sınırı aştığın her km/sa için yukarı yuvarlanmış 1 puan kaybedersin. Kayışsız kayıp iki katına çıkar. Geri geçişler de sayılır. Bariyer çarpışmaları da hasar verir. Sıfır puanla teslimat tamamlanır ancak koli kullanılamaz olarak değerlendirilir.
 
 ## Test sürüşü
 1. Fareyle koliye bak, E ile al. Yukarı bakarak kapıdan düz geç. Tekerlekle mesafeyi, sağ tuş ve yatay fareyle dönüşü ayarla.

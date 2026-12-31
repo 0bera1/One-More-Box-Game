@@ -40,13 +40,18 @@ public partial class Main
             Block(world,V(i*2.25f,.37f,.12f),V(3.5f,.74f,.03f),teal);
             Wall(V(i*12,1,0),V(.3f,2,24),teal);
             if(i==1)Wall(V(0,1,i*12),V(24,2,.3f),teal);
+            for(int line=0;line<6;line++){
+                Block(world,V(i*1.52f,.016f,-1-line*1.4f),V(.09f,.02f,.85f),cream);
+                Block(world,V(i*3.89f,2,1+line*1.15f),V(.05f,3.95f,.09f),teal);
+            }
             for(int j=0;j<6;j++){
                 if(i==-1 && j>=2 && j<=4)continue;
                 float h=4+(j*7+(i+1))%5;
                 Block(world,V((j-3)*5,h/2,i*15),V(4.95f,h,4),j%2==0?"dda07a":"94b2ba");
                 for(int k=0;k<3;k++)Block(world,V((j-3)*5+k*1.4f-1.4f,3,i*12.98f),V(.86f,1,.05f),ink);
-                Block(world,V(i*1.45f,.016f,-1-j*1.4f),V(.09f,.02f,.85f),cream);
-                Block(world,V(i*3.89f,2,1+j*1.2f),V(.05f,3.95f,.09f),teal);
+                Block(world,V((j-3)*5,h+.06f,i*15),V(5,.18f,4.2f),ink);
+                Block(world,V((j-3)*5,1.06f,i*12.98f),V(3.4f,2.1f,.08f),teal);
+                Block(world,V((j-3)*5,2.22f,i*12.68f),V(3.65f,.13f,.7f),gold);
             }
             for(int j=0;j<3;j++){
                 Wall(V(i*3,.5f,2+j*1.15f),V(1,1,1),"995334");
@@ -55,6 +60,7 @@ public partial class Main
         }
         for(int j=0;j<9;j++)Wall(V(3+j*.5f,.065f,-3),V(.5f,.13f,.5f),j%2==0?gold:ink);
         for(int j=0;j<4;j++)Block(world,V(0,.023f,1+j*.78f),V(.11f,.01f,.4f),cream);
+        DecorateYard(world);
         BuildRoute();
         truck=new AnimatableBody3D{Name="Truck",Position=V(0,0,-6),SyncToPhysics=false};
         AddChild(truck);

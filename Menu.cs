@@ -7,6 +7,27 @@ public partial class Main
     readonly Button[] choices=new Button[3+Routes.Length];
     readonly HBoxContainer[] rows=new HBoxContainer[2];
     Button play,shop,back;
+    readonly Camera3D dispatchView=new(){Fov=57};
+    readonly ColorRect shade=new();
+    readonly CenterContainer center=new();
+    readonly Node3D previewLoad=new();
+    readonly MeshInstance3D[] displayBoxes=new MeshInstance3D[3];
+    void DispatchView(){
+        shade.Color=new Color(briefing?"081a2b12":"081a2bdc");
+        center.AnchorRight=briefing?0:1;
+        center.OffsetRight=briefing?834:0;
+        if(!briefing || testing || !menu.Visible)return;
+        dispatchView.Current=true;
+        var target=truck.Position+V(0,1.1f,0);
+        dispatchView.Position=target+V(-3.1f,4.6f,9.8f);
+        dispatchView.LookAt(target,Vector3.Up);
+        dispatchView.TranslateObjectLocal(V(-6.52f,0,0));
+        previewLoad.Visible=true;
+        for(int i=0;i<3;i++){
+            displayBoxes[i].MaterialOverride=carton.MaterialOverride;
+            displayBoxes[i].GetParent<Node3D>().Visible=i<Needed;
+        }
+    }
     Button ActionButton(Container parent,string caption,Key key){
         var b=new Button{Text=caption,FocusMode=Control.FocusModeEnum.None,
             SizeFlagsHorizontal=Control.SizeFlags.ExpandFill,CustomMinimumSize=new Vector2(0,44),
@@ -36,15 +57,24 @@ public partial class Main
     bool briefing;
     void BuildMenu(){
         AddChild(menu);
-        var shade=new ColorRect{Color=new Color("081a2bdc")};
+        AddChild(dispatchView);
+        truck.AddChild(previewLoad);
+        previewLoad.Visible=false;
+        for(int i=0;i<3;i++){
+            var crate=new Node3D{Position=i==0?V(0,1.16f,1.15f):V(i==1?-.5f:.5f,1.16f,-.2f)};
+            previewLoad.AddChild(crate);
+            displayBoxes[i]=Block(crate,Vector3.Zero,V(.64f,.6f,.58f),"e58739");
+            Block(crate,Vector3.Zero,V(.105f,.608f,.588f),"ffe09e");
+            Block(crate,V(0,.32f,0),V(.7f,.04f,.11f),"ec3441");
+            foreach(int side in new[]{-1,1})Block(crate,V(.335f*side,0,0),V(.04f,.65f,.11f),"ec3441");
+        }
         menu.AddChild(shade);
         shade.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-        var center=new CenterContainer();
         menu.AddChild(center);
         center.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         var panel=new PanelContainer{CustomMinimumSize=new Vector2(780,0)};
         center.AddChild(panel);
-        var skin=new StyleBoxFlat{BgColor=new Color("102f42"),BorderColor=new Color("ffbc49"),BorderWidthTop=6};
+        var skin=new StyleBoxFlat{BgColor=new Color("102f42f9"),BorderColor=new Color("ffbc49"),BorderWidthTop=6};
         skin.SetCornerRadiusAll(14);
         skin.SetContentMarginAll(32);
         panel.AddThemeStyleboxOverride("panel",skin);
@@ -70,6 +100,8 @@ public partial class Main
                 actions.AddThemeConstantOverride("separation",10);
                 stack.AddChild(actions);
                 play=ActionButton(actions,L("ENTER    Başla","ENTER    Start"),Key.Enter);
+                ((StyleBoxFlat)play.GetThemeStylebox("normal")).BgColor=new Color("ffbf50");
+                play.AddThemeColorOverride("font_color",new Color("102f42"));
                 shop=ActionButton(actions,L("U    Güçlü kayış • 350 TL","U    Strap • 350 TL"),Key.U);
                 back=ActionButton(actions,L("B    Görev seç","B    Jobs"),Key.B);
                 volumeButton=ActionButton(actions,"",Key.M);
@@ -133,8 +165,11 @@ public partial class Main
         shop.Text=usingPad?L("Y    Güçlü kayış • 350 TL","Y    Strap • 350 TL"):L("U    Güçlü kayış • 350 TL","U    Strap • 350 TL");
         back.Text=usingPad?L("Y    Görev seç","Y    Jobs"):L("B    Görev seç","B    Jobs");
         ShowShift();
+        DispatchView();
     }
     void ResumeGame(){
+        previewLoad.Visible=false;
+        if(dispatchView.Current)cam.Current=true;
         menu.Visible=false;
         hud.Visible=true;
         Input.MouseMode=Input.MouseModeEnum.Captured;
