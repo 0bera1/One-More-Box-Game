@@ -78,6 +78,7 @@ public partial class Main
         roll=0;AnimateTruck(0,0,false);
     }
     void StartDrive(){
+        RememberLoad();
         ToggleDash(true);
         reticle.Visible=false;
         driving=true;chase.Current=true;
@@ -124,12 +125,16 @@ public partial class Main
         if(tied)box.GlobalTransform=strap.GlobalTransform=truck.GlobalTransform*mount;
         Follow();
         var cargo=truck.ToLocal(box.Position);
-        if(cargo.Y<.68f || Mathf.Abs(cargo.X)>1.45f || cargo.Z>2.65f)lost=true;
+        if(cargo.Y<.68f || Mathf.Abs(cargo.X)>1.45f || cargo.Z>2.65f){
+            lost=true;
+            speed=0;
+            ShowReceipt();
+            return;
+        }
         bool parked=InsideBay(pos,yaw) && Mathf.Abs(speed)<.15f && !lost && cargo.Y<1.45f && cargo.Z<2.4f;
         parkTime=parked?parkTime+dt:0;
         Instruments();
-        hint.Text=lost?"Koli düştü!    R basılı tutarak tekrar dene":
-            impactTime>0?impact:
+        hint.Text=impactTime>0?impact:
             Seaside && !stamped && Mathf.Abs(pos.Z-TollZ)<10?"Turuncu alanda frenle ve 1 saniye bekle":
             pos.Z>Bumps[^1]?"Sarı tümseklerde Shift ile yavaşla   •   Sınır 15 km/sa":
             ParkingAdvice(pos);
@@ -137,13 +142,12 @@ public partial class Main
         if(parkTime>.8f){
             done=true;speed=0;
             ToggleDash(false);
-            string grade=condition==100?"KUSURSUZ":condition==0?"KULLANILAMAZ":"HASARLI";
             FinishMission();
             Play(Effect.Receipt);
             int earned=Payment()+Bonus();
             cash+=earned;
             SaveCareer();
-            title.Text=$"TESLİM EDİLDİ    /    {grade}    /    %{condition} sağlam    /    +{earned} TL    /    {elapsed:0.0} sn";
+            ShowReceipt();
         }
     }
 }

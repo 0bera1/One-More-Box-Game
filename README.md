@@ -1,4 +1,8 @@
-# One More Box! 0.13 • Ayarlar
+# One More Box! 0.14 • Teslimat özeti
+
+Sefer sonunda yükleme ve sürüş süreleri, brüt ücret, hasar kesintisi, prim ve bakiye gösterilir. Koli düşerse R (gamepad Y) ile kamyoneti aynı yükle başlangıç konumuna getir. Kayışı düzenleyip yeniden yola çıkabilirsin. Tamamlanmış bir seferde tekrar ödeme verilmez. Enter (gamepad A) ile görev seçimine dön.
+
+## Ayarlar
 
 Ana menüde veya molada F2 (gamepad Back) ile ayarlara gir. Yön tuşlarıyla değiştir, Enter veya A ile kaydet. Ses, bakış hassasiyeti, yaya görüş açısı, ters dikey bakış, tam ekran ve kare sınırı kaydedilir. F11 oyun sırasında da kullanılabilir.
 

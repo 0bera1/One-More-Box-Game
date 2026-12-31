@@ -31,6 +31,8 @@ public partial class Main
     Key PadKey(JoyButton b){
         if(Paused){
             return b switch{
+                JoyButton.Y when receipt.Visible=>Key.R,
+                JoyButton.B when receipt.Visible=>Key.Escape,
                 JoyButton.Back=>Key.F2,
                 JoyButton.DpadUp when options.Visible=>Key.Up,
                 JoyButton.DpadDown when options.Visible=>Key.Down,

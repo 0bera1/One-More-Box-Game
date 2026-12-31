@@ -137,6 +137,7 @@ public partial class Main
         Input.MouseMode=Input.MouseModeEnum.Captured;
     }
     void MenuKey(Key key){
+        if(receipt.Visible){ReceiptKey(key);return;}
         if(options.Visible){SettingsKey(key);return;}
         if(garage.Visible){GarageKey(key);return;}
         if(key==Key.F2){ShowOptions();return;}

@@ -18,6 +18,7 @@ public partial class Main : Node3D
         BuildMenu();
         BuildGarage();
         BuildSettings();
+        BuildReceipt();
         AddChild(player);
         player.AddChild(new CollisionShape3D{Shape=new CapsuleShape3D{Radius=.28f,Height=1.76f},Position=V(0,.88f,0)});
         player.AddChild(cam);
@@ -52,6 +53,11 @@ public partial class Main : Node3D
         if(devices.Count>0 && !testing){pad=devices[0];InputHints(true);}
         if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview-settings")){
             ShowOptions();CapturePreview("settings");
+        }else if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview-receipt")){
+            ResumeGame();
+            loadingTime=12;driveTime=11.38f;elapsed=23.38f;condition=85;done=true;
+            cash+=Payment();
+            ShowReceipt();CapturePreview("receipt");
         }else if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview-load")){
             ResumeGame();
             player.Position=V(0,.03f,-2.8f);
@@ -93,7 +99,7 @@ public partial class Main : Node3D
         box.Position=V(0,.33f,3.25f);box.Rotation=box.LinearVelocity=box.AngularVelocity=Vector3.Zero;
         box.Sleeping=false;box.GravityScale=1;
     }
-    bool Paused=>menu.Visible || garage.Visible || options.Visible;
+    bool Paused=>menu.Visible || garage.Visible || options.Visible || receipt.Visible;
     public override void _ExitTree()=>Input.JoyConnectionChanged-=PadConnection;
     public override void _Input(InputEvent e){
         if(testing)return;
@@ -176,7 +182,7 @@ public partial class Main : Node3D
         if(resetTimer>.8f || box.Position.Y < -4)Reset();
         if(testing)TestStep();
         if(!driving || done)ShowContract();
-        if(done){hint.Text=usingPad?"A   •   Yeni görev":"Bir kutu daha?    Enter   •   Tekrar oyna";return;}
+        if(done || lost)return;
         if(!driving)objective.Text=GoalText();
         elapsed+=dt;
         if(driving){Drive(dt);return;}

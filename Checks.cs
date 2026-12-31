@@ -74,6 +74,9 @@ public partial class Main
         if(frame==1400 && run==1){
             Check(lost && !done && cash==50 && Payment()==0,"free load");
             GD.Print("Fast unstrapped load lost: ",lost);
+            Check(again.Visible && bill[6].Text.Contains("+0 TL"),"failed receipt");
+            RetryLoad();
+            Check(!lost && !driving && !tied && OnBed() && cash==50,"cargo recovery");
             Reset();run=2;frame=451;
         }
         if(frame==2200){
@@ -81,6 +84,8 @@ public partial class Main
                 GD.PrintErr("FAIL slow delivery or payment");GetTree().Quit(1);return;
             }
             GD.Print("Slow unstrapped delivery: ",done);
+            Check(!again.Visible && bill[6].Text.Contains("+120 TL"),"paid receipt");
+            RetryLoad();Check(done && cash==170,"cannot replay payment");
             Reset();Upgrade();
             Check(!reinforced && cash==170,"insufficient money");
             SelectJob(1);CrossBump(5);

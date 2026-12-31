@@ -84,6 +84,6 @@ public partial class Main
                 record=true;
             }
         }
-        objective.Text=$"Sürüş {driveTime:0.00} sn   •   Ücret {Payment()} TL   •   Prim {Bonus()} TL"+(record?"   •   Yeni rekor!":"");
+        newBest=record;
     }
 }
