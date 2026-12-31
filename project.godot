@@ -2,7 +2,7 @@ config_version=5
 [application]
 config/name="One More Box!"
 config/icon="res://crate.svg"
-config/version="0.29"
+config/version="0.30"
 run/main_scene="res://Main.tscn"
 config/features=PackedStringArray("4.8", "C#", "GL Compatibility")
 [display]

@@ -50,11 +50,14 @@ public partial class Main
                 leaves.Add(new Transform3D(basis,V(x,height*.57f,z)));
             }
         void Grove(List<Transform3D> transforms,float top,float bottom,float h,string color){
-            var mesh=new MultiMesh{TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,
-                Mesh=new CylinderMesh{RadialSegments=7,TopRadius=top,BottomRadius=bottom,Height=h,Material=Paint(color)},
-                InstanceCount=transforms.Count};
-            for(int i=0;i<transforms.Count;i++)mesh.SetInstanceTransform(i,transforms[i]);
-            forest.AddChild(new MultiMeshInstance3D{Multimesh=mesh});
+            var tree=new CylinderMesh{RadialSegments=7,TopRadius=top,BottomRadius=bottom,Height=h,Material=Paint(color)};
+            // Trees are sorted along each side of the road. Cull in small groves.
+            for(int first=0;first<transforms.Count;first+=20){
+                var mesh=new MultiMesh{TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,
+                    Mesh=tree,InstanceCount=Mathf.Min(20,transforms.Count-first)};
+                for(int i=0;i<mesh.InstanceCount;i++)mesh.SetInstanceTransform(i,transforms[first+i]);
+                forest.AddChild(new MultiMeshInstance3D{Multimesh=mesh});
+            }
         }
         Grove(trunks,.09f,.13f,.35f,"764d31");
         Grove(leaves,0,.78f,.8f,"236454");

@@ -49,12 +49,22 @@ public partial class Main : Node3D
         testing=System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--test");
         uiTesting=System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--ui-test");
         IsPreview=System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a.StartsWith("--preview"));
+        if(!(IsPreview && System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--unbatched"))){
+            BatchScenery(town);
+            BatchScenery(market);
+            BatchScenery(terminal);
+            BatchScenery(coast);
+            BatchScenery(forest);
+            BatchScenery(depot);
+        }
         Input.MouseMode=Input.MouseModeEnum.Captured;
         LoadCareer();
         if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--rain"))rain=true;
         if(IsPreview)onShift=false;
         enamel.AlbedoColor=new Color(Finishes[paintIndex].Color);
         BuildSounds();
+        if(IsPreview && System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--low"))quality=0;
+        if(IsPreview && System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--high"))quality=2;
         ApplyPreferences();
         Reset();
         if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--english"))english=true;
@@ -63,6 +73,7 @@ public partial class Main : Node3D
         Input.JoyConnectionChanged+=PadConnection;
         var devices=Input.GetConnectedJoypads();
         if(uiTesting){RunUiChecks();return;}
+        if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview-profile")){ProfileScenery();return;}
         if(devices.Count>0 && !testing){pad=devices[0];InputHints(true);}
         if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview-book")){
             OpenLogbook();CapturePreview("book");

@@ -68,6 +68,13 @@ public partial class Main
             await Tap(JoyButton.DpadUp);
             await Tap(JoyButton.DpadRight);
             Expect(english,"language");
+            await Tap(Key.Up);
+            await Tap(Key.Left);
+            Expect(quality==0 && !sun.ShadowEnabled,"low graphics");
+            await Tap(Key.Left);
+            Expect(quality==2 && sun.ShadowEnabled && sun.DirectionalShadowMaxDistance==100,"high graphics");
+            await Tap(Key.Left);
+            Expect(quality==1 && sun.ShadowEnabled,"balanced graphics");
             await Tap(JoyButton.B);
             Expect(Dispatch() && !options.Visible,"return from options");
             await Tap(Key.F3);

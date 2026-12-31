@@ -205,12 +205,13 @@ public partial class Main
             MenuKey(Key.Down);MenuKey(Key.Right);
             MenuKey(Key.Down);MenuKey(Key.Right);
             MenuKey(Key.Down);MenuKey(Key.Right);
+            MenuKey(Key.Down);MenuKey(Key.Right);
             Check(english && choices[6].Text=="Coast" && JobName=="Heavy","English UI");
             MenuKey(Key.Enter);
             english=false;
-            sensitivity=100;inverted=fullscreen=false;cap=2;viewAngle=74;
+            sensitivity=100;inverted=fullscreen=false;cap=2;viewAngle=74;quality=1;
             LoadCareer();
-            Check(!options.Visible && english && sensitivity==110 && viewAngle==72 && inverted && fullscreen && cap==3,"preferences reload");
+            Check(!options.Visible && english && sensitivity==110 && viewAngle==72 && inverted && fullscreen && cap==3 && quality==2,"preferences reload");
             EnterGarage();
             GarageKey(Key.Left);GarageKey(Key.Enter);
             Check(garage.Visible && paintIndex==0 && trial==5,"locked finish");
@@ -384,6 +385,7 @@ public partial class Main
         if(frame==9363){
             mission=Mission.Forest;
             Reset();
+            Check(batches>0 && instances>1000,"static scenery batching");
             Check(RecordId==10 && Bend(-50)>8 && Bend(-110)< -8,"forest geometry");
             rain=true;Check(RecordId==11,"wet forest slot");
             mission=Mission.Coast;Check(RecordId==8,"original wet coast slot");

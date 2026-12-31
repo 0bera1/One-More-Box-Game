@@ -237,6 +237,6 @@ public partial class Main
         RefreshMenu();
     }
     public override void _Notification(int what){
-        if(what==NotificationApplicationFocusOut && IsNodeReady() && !uiTesting && !Paused)OpenMenu(false);
+        if(what==NotificationApplicationFocusOut && IsNodeReady() && !uiTesting && !IsPreview && !Paused)OpenMenu(false);
     }
 }

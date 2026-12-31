@@ -1,4 +1,6 @@
-# One More Box! 0.29
+# One More Box! 0.30
+
+F2 → Grafik kalitesi ile düşük, dengeli (varsayılan) veya yüksek seçilebilir. Düşük ayar yönlü gölgeleri ve MSAA’yı kapatır. Sabit dekorlar bölgelere göre gruplanır. Çizim çağrılarını görmek için oyunu `-- --preview-profile` ile çalıştır. `--unbatched` ekleyerek sabit kutu gruplamasını kapatabilir, `--low` veya `--high` ekleyerek grafik profillerini karşılaştırabilirsin.
 
 **Pazar** rotasında üç koli yükle. Sol ve sağdaki turuncu alanlara sırayla tamamen gir ve birer saniye dur. Son koliyi yeşil alana park ederek teslim et. İnen koliler sonraki darbelerden etkilenmez. Tüm ödemeyi son durakta alırsın. Hasarsız teslimat primi 270 TL. Yolda yükü kaybedersen üç koliyle baştan deneyebilirsin.
 

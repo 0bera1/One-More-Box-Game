@@ -3,10 +3,10 @@ using Godot;
 public partial class Main
 {
     readonly CanvasLayer options=new(){Layer=7};
-    static readonly string[] Settings={"Ses","Bakış hassasiyeti","Yaya görüş açısı","Dikey bakış","Ekran","Kare sınırı","Dil / Language"};
+    static readonly string[] Settings={"Ses","Bakış hassasiyeti","Yaya görüş açısı","Dikey bakış","Ekran","Kare sınırı","Grafik kalitesi","Dil / Language"};
     static readonly int[] FrameCaps={60,90,120,144,165,240,0};
     readonly Label[] values=new Label[Settings.Length];
-    int option,sensitivity=100,viewAngle=74,cap=2;
+    int option,sensitivity=100,viewAngle=74,cap=2,quality=1;
     bool fullscreen,inverted;
     float LookScale=>sensitivity*.01f;
     int Vertical=>inverted?-1:1;
@@ -26,7 +26,7 @@ public partial class Main
         skin.SetCornerRadiusAll(14);skin.SetContentMarginAll(28);
         panel.AddThemeStyleboxOverride("panel",skin);
         var stack=new VBoxContainer();
-        stack.AddThemeConstantOverride("separation",14);
+        stack.AddThemeConstantOverride("separation",10);
         panel.AddChild(stack);
         var label=new Label{Text="AYARLAR"};
         label.AddThemeFontSizeOverride("font_size",30);
@@ -53,6 +53,12 @@ public partial class Main
     }
     void ApplyPreferences(){
         cam.Fov=viewAngle;
+        sun.ShadowEnabled=quality>0;
+        sun.DirectionalShadowMode=quality==2?DirectionalLight3D.ShadowMode.Parallel4Splits:DirectionalLight3D.ShadowMode.Parallel2Splits;
+        sun.DirectionalShadowMaxDistance=quality==2?100:64;
+        if(!testing && !uiTesting)GetViewport().Msaa3D=quality switch{
+            0=>Viewport.Msaa.Disabled,1=>Viewport.Msaa.Msaa2X,_=>Viewport.Msaa.Msaa4X
+        };
         ApplyVolume();
         if(testing || uiTesting || IsPreview)return;
         Engine.MaxFps=FrameCaps[cap];
@@ -67,7 +73,8 @@ public partial class Main
             string value=i switch{
                 0=>$"%{volume}",1=>$"%{sensitivity}",2=>$"{viewAngle}°",
                 3=>inverted?L("Ters","Inverted"):"Normal",4=>fullscreen?L("Tam ekran","Fullscreen"):L("Pencere","Windowed"),
-                6=>L("Türkçe","English"),
+                6=>quality switch{0=>L("Düşük","Low"),1=>L("Dengeli","Balanced"),_=>L("Yüksek","High")},
+                7=>L("Türkçe","English"),
                 _=>FrameCaps[cap]==0?L("Sınırsız","Unlimited"):$"{FrameCaps[cap]} FPS"
             };
             values[i].Text=(option==i?"›  ":"    ")+L(Settings[i],EnglishSettings[i])+"     "+value;
@@ -84,7 +91,8 @@ public partial class Main
                 case 2:viewAngle=Mathf.Clamp(viewAngle+2*dir,60,100);break;
                 case 3:inverted=!inverted;break;
                 case 4:fullscreen=!fullscreen;break;
-                case 6:english=!english;UpdateLanguage();break;
+                case 6:quality=(quality+3+dir)%3;break;
+                case 7:english=!english;UpdateLanguage();break;
                 case 5:cap=(cap+FrameCaps.Length+dir)%FrameCaps.Length;break;
             }
             ApplyPreferences();
@@ -104,6 +112,7 @@ public partial class Main
         }
         sensitivity=Read("look",100,30,220);
         viewAngle=Read("fov",74,60,100);
+        quality=Read("quality",1,0,2);
         cap=Read("fps",2,0,FrameCaps.Length-1);
         english=cfg.GetValue("settings","english",false).AsBool();
         showPace=cfg.GetValue("settings","pace",true).AsBool();
@@ -118,6 +127,7 @@ public partial class Main
         cfg.SetValue("settings","look",sensitivity);
         cfg.SetValue("settings","fov",viewAngle);
         cfg.SetValue("settings","fps",cap);
+        cfg.SetValue("settings","quality",quality);
         cfg.SetValue("settings","invert",inverted);
         cfg.SetValue("settings","fullscreen",fullscreen);
     }

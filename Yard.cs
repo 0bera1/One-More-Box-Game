@@ -32,9 +32,10 @@ public partial class Main
         Localize(()=>sign.Text=L(words,EnglishSign(words)));
         return sign;
     }
+    StaticBody3D depot;
     void Yard()
     {
-        var world=new StaticBody3D{Name="Garage"};
+        var world=depot=new StaticBody3D{Name="Garage"};
         AddChild(world);
         void Wall(Vector3 p,Vector3 size,string c)=>Block(world,p,size,c,true);
         const string teal="126566", cream="ffe5ae", ink="23344a",gold="ffad26";
