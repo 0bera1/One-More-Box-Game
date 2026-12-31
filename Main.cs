@@ -22,6 +22,7 @@ public partial class Main : Node3D
         BuildGarage();
         BuildSettings();
         BuildKeyboard();
+        BuildProfiles();
         BuildReceipt();
         BuildLogbook();
         AddChild(player);
@@ -59,6 +60,7 @@ public partial class Main : Node3D
             BatchScenery(depot);
         }
         Input.MouseMode=Input.MouseModeEnum.Captured;
+        activeSlot=ReadActive();
         LoadCareer();
         RefreshShortcuts();
         if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--rain"))rain=true;
@@ -82,6 +84,8 @@ public partial class Main : Node3D
         }else if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview-shift")){
             completedOrders=2;
             SwitchMode();CapturePreview("shift");
+        }else if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview-profiles")){
+            OpenProfiles();CapturePreview("profiles");
         }else if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview-keys")){
             OpenKeyboard();CapturePreview("keys");
         }else if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview-settings")){
@@ -171,6 +175,7 @@ public partial class Main : Node3D
         GetTree().Quit();
     }
     void Reset(){
+        savedSpeed=savedSpin=Vector3.Zero;
         compass.Visible=turning=false;
         footprint.Visible=false;guidance.Text="";
         ClearRacks();
@@ -186,7 +191,7 @@ public partial class Main : Node3D
         box.Position=V(0,.33f,3.25f);box.Rotation=box.LinearVelocity=box.AngularVelocity=Vector3.Zero;
         box.Sleeping=false;box.GravityScale=1;
     }
-    bool Paused=>keyboard.Visible || menu.Visible || garage.Visible || options.Visible || receipt.Visible || book.Visible;
+    bool Paused=>profiles.Visible || keyboard.Visible || menu.Visible || garage.Visible || options.Visible || receipt.Visible || book.Visible;
     public override void _ExitTree()=>Input.JoyConnectionChanged-=PadConnection;
     public override void _Input(InputEvent e){
         if(testing)return;

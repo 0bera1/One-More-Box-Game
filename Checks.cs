@@ -516,6 +516,31 @@ public partial class Main
             GD.Print($"Market: {driveTime:0.00}s, {unloaded} stalls, {truck.Position}, {RemainingMass} kg final load");
             Check(done && !lost && unloaded==2 && RemainingMass==12 && Bonus()==270 && cash-startingCash==780,"three-stop delivery");
             Check(bestMs[12]>0 && ghosts[12]!=null,"market record");
+            testSave="user://profiles-"+System.Guid.NewGuid().ToString("N")+".cfg";
+            string first=testSave,second=SlotPath(1),third=SlotPath(2),index=IndexPath;
+            int firstCash=cash;
+            SaveCareer();
+            Check(!saveFailed && ReadActive()==0 && SavePath==first,"legacy profile");
+            Check(RememberSlot(1) && ReadActive()==1,"remember slot two");
+            SelectSlot(1);
+            Check(cash==0 && !brakes && !reinforced && !HasTime(6) && SavePath==second && completedOrders==0,"independent new slot");
+            cash=950;SaveCareer();
+            Purchase(PartId.Brakes);
+            Check(brakes && cash==350 && !dampers,"profile two upgrades");
+            SelectSlot(0);
+            Check(cash==firstCash && dampers && HasTime(6) && ghosts[12]!=null,"profile one progress restored");
+            SelectSlot(1);
+            Check(cash==350 && brakes && !dampers && ghosts[12]==null,"profile two progress restored");
+            using(var future=new ConfigFile()){
+                future.SetValue("career","version",SaveVersion+1);
+                future.SetValue("career","cash",9999);
+                future.Save(third);
+                SlotSummary(2,out bool available);
+                Check(!available && cash==350,"future profile blocked");
+            }
+            foreach(var p in new[]{first,second,second+".bak",third,index})DirAccess.RemoveAbsolute(p);
+            testSave=null;
+            GD.Print("PASS independent career slots and protected future saves");
             BenchEnd();
             GD.Print("ALL TESTS PASSED");
             GetTree().Quit();

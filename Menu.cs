@@ -72,13 +72,14 @@ public partial class Main
         shade.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         menu.AddChild(center);
         center.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-        var languageRow=new HBoxContainer();
+        var languageRow=new VBoxContainer();
         menu.AddChild(languageRow);
         languageRow.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.TopRight);
         languageRow.OffsetLeft=-186;
         languageRow.OffsetRight=-24;
         languageRow.OffsetTop=22;
         var languageButton=ActionButton(languageRow,"",Key.F3);
+        profileButton=ActionButton(languageRow,"",Key.P);
         Localize(()=>languageButton.Text=L("F3    English","F3    Türkçe"));
         var panel=new PanelContainer{CustomMinimumSize=new Vector2(780,0)};
         center.AddChild(panel);
@@ -137,6 +138,8 @@ public partial class Main
         RefreshMenu();
     }
     void RefreshMenu(){
+        profileButton.Visible=briefing;
+        profileButton.Text=(usingPad?"↓":"P")+L($"   Profil {activeSlot+1}",$"   Profile {activeSlot+1}");
         logButton.Text=(usingPad?"↑":"Tab")+L("   Kariyer","   Career");
         garageButton.Visible=briefing;
         settingsButton.Text=(usingPad?"Back":"F2")+L("   Ayarlar","   Settings");
@@ -192,6 +195,7 @@ public partial class Main
         Input.MouseMode=Input.MouseModeEnum.Captured;
     }
     void MenuKey(Key key){
+        if(profiles.Visible){ProfileKey(key);return;}
         if(keyboard.Visible){BindingKey(key);return;}
         if(key==Key.F4 && (options.Visible || menu.Visible)){OpenKeyboard();return;}
         if(book.Visible){LogbookKey(key);return;}
@@ -223,6 +227,7 @@ public partial class Main
             if(key==Key.B){Reset();OpenMenu(true);}
             return;
         }
+        if(key==Key.P){OpenProfiles();return;}
         if(key==Key.V){SwitchMode();return;}
         if(key==Key.T){rain=!rain;ResetMission();SaveCareer();RefreshMenu();return;}
         if(onShift && key is Key.Left or Key.Right or Key.Key1 or Key.Key2 or Key.Key3)return;

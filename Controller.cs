@@ -13,7 +13,8 @@ public partial class Main
     void InputHints(bool controller){
         if(usingPad==controller)return;
         usingPad=controller;
-        if(garage.Visible)RefreshPaint();
+        if(profiles.Visible)RefreshSlots();
+        else if(garage.Visible)RefreshPaint();
         else if(Paused)RefreshMenu();
         UpdateKeys();
     }
@@ -35,6 +36,10 @@ public partial class Main
     Key PadKey(JoyButton b){
         if(Paused){
             return b switch{
+                JoyButton.DpadUp when profiles.Visible=>Key.Up,
+                JoyButton.DpadDown when profiles.Visible=>Key.Down,
+                JoyButton.B when profiles.Visible=>Key.Escape,
+                JoyButton.DpadDown when menu.Visible && briefing=>Key.P,
                 JoyButton.B when keyboard.Visible=>Key.Escape,
                 JoyButton.Y when garage.Visible=>Key.Tab,
                 JoyButton.B when book.Visible=>Key.Escape,

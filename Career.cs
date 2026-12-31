@@ -5,7 +5,7 @@ public partial class Main
     const int SaveVersion=2;
     bool recovered;
     string archived;
-    string SavePath=>uiTesting?null:testing?testSave:"user://delivery.cfg";
+    string SavePath=>SlotPath(activeSlot);
     string testSave;
 
     static bool ValidCareer(ConfigFile cfg){
@@ -32,7 +32,7 @@ public partial class Main
             any=true;
             using var cfg=new ConfigFile();
             if(cfg.Load(path)!=Error.Ok)continue;
-            if(path==SavePath && cfg.GetValue("career","version",0).AsInt64()>SaveVersion){
+            if(cfg.GetValue("career","version",0).AsInt64()>SaveVersion){
                 saveFailed=true;
                 return;
             }
@@ -57,7 +57,7 @@ public partial class Main
             boxesMoved=Mathf.Max(0,cfg.GetValue("career","boxes",0).AsInt32());
             grossIncome=System.Math.Max(0,cfg.GetValue("career","income",0).AsInt64());
             CreditMilestones();
-            if(path!=SavePath){
+            if(path!=SavePath && !IsPreview){
                 recovered=true;
                 if(FileAccess.FileExists(SavePath)){
                     archived=SavePath+".invalid-"+System.Guid.NewGuid().ToString("N");

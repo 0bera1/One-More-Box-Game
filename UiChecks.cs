@@ -164,6 +164,15 @@ public partial class Main
             await Tap(Key.Backspace);
             await Tap(Key.F4);
             Expect(Dispatch() && Bound(Key.E)==Key.E,"restore defaults");
+            await Tap(JoyButton.DpadDown);
+            Expect(profiles.Visible && selectedSlot==0,"profile list");
+            await Tap(JoyButton.DpadUp);
+            Expect(selectedSlot==2,"profile wrap");
+            await Tap(JoyButton.B);
+            Expect(Dispatch() && activeSlot==0 && brakes,"cancel slot change");
+            await Tap(Key.P);
+            await ClickUi(slotButtons[1]);
+            Expect(Dispatch() && activeSlot==1 && SavePath==null && cash==0 && !brakes && !rain && !onShift,"new career");
             GD.Print("UI TESTS PASSED");
             GetTree().Quit();
         }catch(System.Exception ex){

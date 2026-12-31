@@ -1,4 +1,6 @@
-# One More Box! 0.31
+# One More Box! 0.32
+
+Ana menüde P veya gamepad yön tuşu aşağıyla üç kariyerden birini seç. İlk profil mevcut `delivery.cfg` dosyasını kullanır. İkinci ve üçüncü profiller `delivery-2.cfg` ve `delivery-3.cfg` dosyalarına kaydedilir. Yeni profil başlangıçta klavye, dil ve ekran ayarlarını devralır. Sonraki değişiklikler ve kariyer ilerlemesi bağımsızdır. Oyun son seçilen profili hatırlar.
 
 **F4** veya Ayarlar → Tuşları değiştir ile yükleme ve sürüş için 14 tuşu düzenle. Tuşun üzerine tıkla veya Enter ile seç. Yeni tuş zaten atanmışsa iki eylem yer değiştirir. F4 kaydeder, Esc iptal eder. Menü kısayolları sabittir.
 
