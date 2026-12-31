@@ -91,7 +91,7 @@ public partial class Main
         lines[2].Visible=lines[4].Visible=!briefing;
         lines[7].Visible=false;
         shop.Visible=briefing && !reinforced;
-        shop.Disabled=cash<UpgradePrice;
+        shop.Disabled=saveFailed || cash<UpgradePrice;
         back.Visible=!briefing;
         play.Text=briefing?"ENTER    Başla":"ESC    Devam et";
         for(int i=0;i<choices.Length;i++){
@@ -102,7 +102,7 @@ public partial class Main
             skin.BorderColor=new Color("75f6d1");
         }
         lines[0].Text=briefing?"ONE MORE BOX!":"MOLA";
-        lines[1].Text=$"{cash} TL     /     {deliveries} teslimat     /     {perfect} kusursuz"+(saveFailed?"    •    Kayıt hatası":"");
+        lines[1].Text=$"{cash} TL     /     {deliveries} teslimat     /     {perfect} kusursuz"+(saveFailed?"    •    Kayıt kapalı":recovered?"    •    Kayıt kurtarıldı":"");
         lines[2].Text=briefing?"1   Standart         2   Kırılabilir         3   Ağır":"WASD   Hareket     •     E   Al ve bırak     •     Q   Kayış";
         lines[3].Text=briefing?$"{Cargo.Name}    /    {Cargo.Mass} kg    /    {Cargo.Fee} TL":Routes[(int)mission]+"   /   "+Cargo.Name;
         lines[4].Text=briefing?"←   "+Routes[(int)mission]+"   →          Sol ve sağ oklarla görev seç":"Shift   Yavaş sür     •     Boşluk   Fren     •     C   Kamera";

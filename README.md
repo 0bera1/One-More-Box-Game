@@ -1,4 +1,6 @@
-# One More Box! 0.9 • Bir koli daha
+# One More Box! 0.9.1 • Kayıt kurtarma
+
+Windows kayıt klasörü `%APPDATA%\Godot\app_userdata\One More Box!`. Oyun açılışta önce delivery.cfg dosyasını denetler. Geçersizse sırasıyla tamamlanmış geçici kayıt ve yedek denenir. Kurtarma başarılı olduğunda eski dosya .invalid- ile başlayan benzersiz bir son ekle korunur. Desteklenmeyen yeni bir kayıt sürümü veya kurtarılamayan kayıt varsa otomatik kayıt ve satın alma kapatılır. Eski 0.4 kayıtları desteklenir.
 
 Kasaya bıraktığın koli durunca Q ile bağla. G (gamepad Y) ilk koliyi ön bölmeye sabitler ve depoya aynı türden yeni bir koli getirir. Depoya dönüp onu da yükle. Tek seferde üç koli taşıyabilirsin. İstediğin yükle yola çıkmak için yeni koli istemeden E kullan.
 

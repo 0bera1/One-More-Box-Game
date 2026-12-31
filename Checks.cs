@@ -110,8 +110,30 @@ public partial class Main
             Check(!saveFailed && cash==71 && bestMs[2]==9000 && volume==20,"save reload");
             var backup=new ConfigFile();
             Check(backup.Load(testSave+".bak")==Error.Ok && backup.GetValue("career","cash").AsInt32()==50,"previous save");
+            var invalid=new ConfigFile();
+            invalid.SetValue("career","cash",-1);
+            invalid.Save(testSave);
+            LoadCareer();
+            Check(!saveFailed && recovered && cash==50 && FileAccess.FileExists(archived),"invalid career rescued");
+            DirAccess.RemoveAbsolute(archived);
+            cash=71;
+            SaveCareer();
+            DirAccess.RenameAbsolute(testSave,testSave+".tmp");
+            cash=0;LoadCareer();
+            Check(!saveFailed && cash==71 && FileAccess.FileExists(testSave),"interrupted write recovery");
+            DirAccess.RemoveAbsolute(testSave+".tmp");
+            invalid.SetValue("career","cash",91);
+            invalid.SetValue("career","version",SaveVersion+1);
+            invalid.Save(testSave);
+            LoadCareer();SaveCareer();
+            Check(saveFailed && backup.Load(testSave)==Error.Ok && backup.GetValue("career","cash").AsInt32()==91,"future save untouched");
+            saveFailed=recovered=false;
             DirAccess.RemoveAbsolute(testSave);
             DirAccess.RemoveAbsolute(testSave+".bak");
+            invalid.Clear();invalid.SetValue("career","cash",71);invalid.Save(testSave);
+            LoadCareer();
+            Check(!saveFailed && cash==71 && !reinforced && deliveries==0 && volume==60,"legacy career");
+            DirAccess.RemoveAbsolute(testSave);
             testSave=null;
         }
         if(frame==2202){
@@ -159,7 +181,10 @@ public partial class Main
                     RequestNext();
                     Check(Count==3 && tied && Payment()==360 && LoadMass==18,"three boxes");
                     CrossBump(5);
-                    Check(strapHealth==93 && Payment()==349,"bundle wear and fee");
+                    Check(!reinforced && strapHealth==86 && Payment()==349,"standard bundle wear and fee");
+                    reinforced=true;strapHealth=100;condition=100;
+                    CrossBump(5);
+                    Check(strapHealth==93 && Payment()==349,"upgraded bundle wear and fee");
                     lost=true;Check(Payment()==0,"bundle loss");
                     Reset();
                     Check(Count==1 && !racks[0].Visible && rackShapes[1].Disabled,"clear cargo");

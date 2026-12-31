@@ -1,0 +1,74 @@
+using Godot;
+
+public partial class Main
+{
+    const int SaveVersion=1;
+    bool recovered;
+    string archived;
+    string SavePath=>testing?testSave:"user://delivery.cfg";
+    string testSave;
+
+    static bool ValidCareer(ConfigFile cfg){
+        bool Number(string section,string key,long low=0,long high=int.MaxValue){
+            if(!cfg.HasSectionKey(section,key))return true;
+            var value=cfg.GetValue(section,key);
+            return value.VariantType==Variant.Type.Int && value.AsInt64()>=low && value.AsInt64()<=high;
+        }
+        if(!cfg.HasSectionKey("career","cash") || !Number("career","cash") ||
+            !Number("career","version",0,SaveVersion) || !Number("settings","volume",0,100) ||
+            !Number("career","deliveries") ||
+            !Number("career","perfect",0,cfg.GetValue("career","deliveries",0).AsInt64()) ||
+            cfg.GetValue("career","reinforced",false).VariantType!=Variant.Type.Bool)return false;
+        for(int i=0;i<Routes.Length;i++)if(!Number("records",i.ToString()))return false;
+        return true;
+    }
+    void LoadCareer(){
+        if(SavePath==null)return;
+        bool any=false;
+        foreach(string path in new[]{SavePath,SavePath+".tmp",SavePath+".bak"}){
+            if(!FileAccess.FileExists(path))continue;
+            any=true;
+            using var cfg=new ConfigFile();
+            if(cfg.Load(path)!=Error.Ok)continue;
+            if(path==SavePath && cfg.GetValue("career","version",0).AsInt64()>SaveVersion){
+                saveFailed=true;
+                return;
+            }
+            if(!ValidCareer(cfg))continue;
+            cash=cfg.GetValue("career","cash",0).AsInt32();
+            volume=cfg.GetValue("settings","volume",60).AsInt32();
+            reinforced=cfg.GetValue("career","reinforced",false).AsBool();
+            deliveries=cfg.GetValue("career","deliveries",0).AsInt32();
+            perfect=cfg.GetValue("career","perfect",0).AsInt32();
+            for(int i=0;i<bestMs.Length;i++)bestMs[i]=cfg.GetValue("records",i.ToString(),0).AsInt32();
+            if(path!=SavePath){
+                recovered=true;
+                if(FileAccess.FileExists(SavePath)){
+                    archived=SavePath+".invalid-"+System.Guid.NewGuid().ToString("N");
+                    if(DirAccess.RenameAbsolute(SavePath,archived)!=Error.Ok){saveFailed=true;return;}
+                }
+                saveFailed=DirAccess.CopyAbsolute(path,SavePath)!=Error.Ok;
+            }
+            return;
+        }
+        // Never replace unreadable progress with a blank career.
+        saveFailed=any;
+    }
+    void SaveCareer(){
+        if(SavePath==null || saveFailed)return;
+        using var cfg=new ConfigFile();
+        cfg.SetValue("career","version",SaveVersion);
+        cfg.SetValue("career","cash",cash);
+        cfg.SetValue("settings","volume",volume);
+        cfg.SetValue("career","reinforced",reinforced);
+        cfg.SetValue("career","deliveries",deliveries);
+        cfg.SetValue("career","perfect",perfect);
+        for(int i=0;i<bestMs.Length;i++)cfg.SetValue("records",i.ToString(),bestMs[i]);
+        string temp=SavePath+".tmp";
+        using var verify=new ConfigFile();
+        saveFailed=!ValidCareer(cfg) || cfg.Save(temp)!=Error.Ok ||
+            verify.Load(temp)!=Error.Ok || !ValidCareer(verify) ||
+            (FileAccess.FileExists(SavePath) && DirAccess.CopyAbsolute(SavePath,SavePath+".bak")!=Error.Ok) ||
+            DirAccess.RenameAbsolute(temp,SavePath)!=Error.Ok;
+    }
+}
