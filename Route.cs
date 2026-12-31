@@ -57,6 +57,7 @@ public partial class Main
     }
     void ResetDrive(){
         condition=100;
+        strapHealth=100;
         impactTime=0;
         walkKeys=string.IsNullOrEmpty(walkKeys)?keys.Text:walkKeys;
         keys.Text=walkKeys;
@@ -96,12 +97,7 @@ public partial class Main
         foreach(float z in Humps){
             // Charge once when crossing the crest, including in reverse.
             if((truck.Position.Z>z)!=(pos.Z>z)){
-                int loss=Mathf.Min(condition,Damage(speed,tied));
-                if(loss>0){
-                    condition-=loss;
-                    impact=$"Sert geçiş!   −{loss} puan   •   Tümseklerde 15 km/sa altına in";
-                    impactTime=1.6f;
-                }
+                CrossBump(speed);
             }
             float dist=Mathf.Abs(pos.Z-z);
             if(dist<1.7f)pos.Y+=.17f*(1+Mathf.Cos(dist*Mathf.Pi/1.7f));
@@ -121,7 +117,10 @@ public partial class Main
         if(parkTime>.8f){
             done=true;speed=0;
             string grade=condition==100?"KUSURSUZ":condition==0?"KULLANILAMAZ":"HASARLI";
-            title.Text=$"TESLİM EDİLDİ    /    {grade}    /    %{condition} sağlam    /    {elapsed:0.0} sn";
+            int earned=Payment();
+            cash+=earned;
+            SaveCareer();
+            title.Text=$"TESLİM EDİLDİ    /    {grade}    /    %{condition} sağlam    /    +{earned} TL    /    {elapsed:0.0} sn";
         }
     }
 }

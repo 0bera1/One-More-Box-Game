@@ -1,6 +1,18 @@
-# One More Box! 0.3 • Koli hasarı
+# One More Box! 0.4 • Teslimat ekonomisi
 
 Windows paketinde build\OneMoreBox.exe dosyasını aç. Kaynaktan çalıştırmak için geliştirme bölümüne bak.
+
+## İş seçimi ve kazanç
+
+Koliyi ilk kez almadan önce sayı tuşlarıyla iş seç. R ile yeniden başlamak kazanç sağlamaz. Her tur yeni bir kayışla başlar.
+
+| Tuş | Koli | Kütle | Tam ücret | Özellik |
+| --- | --- | --- | --- | --- |
+| 1 | Standart | 6 kg | 120 TL | Turuncu |
+| 2 | Kırılabilir | 4 kg | 210 TL | Pembe, iki kat hasar |
+| 3 | Ağır | 12 kg | 180 TL | Mavi, kayışı iki kat hızlı aşındırır |
+
+Ücret, sağlamlık yüzdesine göre hesaplanıp tam TL'ye aşağı yuvarlanır. Düşen koli ödeme getirmez. Tümseklerde hız ve ağırlık kayışı aşındırır. Dayanıklılık sıfıra düşünce koli serbest kalır. Koliyi almadan önce U ile 350 TL karşılığında kalıcı güçlü kayış alabilirsin. Aşınmayı yaklaşık yarıya indirir. Bakiye ve yükseltme Godot user://delivery.cfg dosyasında saklanır.
 
 Koli her turda 100 sağlamlık puanıyla başlar. Tümseğin tepesinden 15 km/sa üzerinde geçersen sınırı aştığın her km/sa için yukarı yuvarlanmış 1 puan kaybedersin. Kayışsız kayıp iki katına çıkar. Geri geçişler de sayılır. Hasar yalnızca tümseklerde hesaplanır. Sıfır puanla teslimat tamamlanır ancak koli kullanılamaz olarak değerlendirilir.
 
@@ -18,4 +30,4 @@ Main.cs etkileşim ve durum yönetimi, Yard.cs avlu, Route.cs sürüş, Checks.c
     dotnet build
     godot --headless --fixed-fps 60 -- --test
 
-Tek oyunculu prototip. Kamyonet basitleştirilmiş bir hareket modeli kullanır. Koli serbestken fizik motorunda simüle edilir. Kayış şimdilik rijit sabitleme sağlar. Kayış kopması, çok oyunculu mod ve kariyer henüz yok.
+Tek oyunculu prototip. Kamyonet basitleştirilmiş bir hareket modeli kullanır. Koli serbestken fizik motorunda simüle edilir. Kayış kopana kadar koliyi sabitler. Çok oyunculu mod yok.

@@ -71,10 +71,9 @@ public partial class Main
         }
         box=new RigidBody3D{Name="Cargo",Mass=6,ContinuousCd=true,CollisionLayer=2,CollisionMask=1,AngularDamp=3};
         AddChild(box);
-        Block(box,Vector3.Zero,V(.64f,.6f,.58f),"e58739",true);
+        carton=Block(box,Vector3.Zero,V(.64f,.6f,.58f),"e58739",true);
         Block(box,Vector3.Zero,V(.105f,.608f,.588f),"ffe09e");
         Block(box,V(-.161f,.04f,.296f),V(.21f,.18f,.008f),"ffefca");
         Sign(box,"↑↑",V(-.161f,.04f,.304f),.002f,ink);
-        Sign(box,"01",V(.17f,-.1f,.296f),.002f,ink);
     }
 }

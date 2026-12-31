@@ -24,15 +24,19 @@ public partial class Main : Node3D
             l.AddThemeColorOverride("font_outline_color",new Color("132536"));l.AddThemeConstantOverride("outline_size",6);
         }
         Text(title,.065f,24,"","ffdc73");
+        Text(status,.13f,17,"","ffffff");
         Text(new Label(),.5f,24,"•","ffffff");
         Text(hint,.84f,24,"","ffffff");
         Text(keys,.94f,17,"WASD  Yürü      E / Sol tık  Al • Bırak      Sağ tuş + fare  Döndür      Tekerlek  Mesafe      R  Basılı tut • Sıfırla      Esc  Duraklat","ffffff");
         testing=System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--test");
         Input.MouseMode=Input.MouseModeEnum.Captured;
+        LoadCareer();
         Reset();
     }
     void Reset(){
         ResetDrive();
+        locked=false;
+        SelectJob(job);
         done=held=toggle=false; elapsed=settled=resetTimer=0;reach=1.65f;
         player.Position=V(0,.03f,5);player.Rotation=player.Velocity=Vector3.Zero;
         cam.Rotation=V(-.53f,0,0);
@@ -44,6 +48,12 @@ public partial class Main : Node3D
         if(e is InputEventKey k && k.Pressed && !k.Echo){
             if(k.Keycode==Key.Escape){Input.MouseMode=Paused?Input.MouseModeEnum.Captured:Input.MouseModeEnum.Visible;return;}
             if(!Paused && !done){
+                if(!locked){
+                    if(k.Keycode==Key.Key1)SelectJob(0);
+                    if(k.Keycode==Key.Key2)SelectJob(1);
+                    if(k.Keycode==Key.Key3)SelectJob(2);
+                    if(k.Keycode==Key.U)Upgrade();
+                }
                 if(k.Keycode==Key.C && driving) hood=!hood;
                 if(k.Keycode==Key.Q && !driving && settled>.65f) Tie(!tied);
                 if(k.Keycode==Key.E && !driving)toggle=true;
@@ -71,6 +81,7 @@ public partial class Main : Node3D
         return hit.Count>0 && hit["collider"].AsGodotObject()==box;
     }
     void Grip(bool take){
+        if(take)locked=true;
         held=take;box.Sleeping=false;box.GravityScale=held?0:1;
         box.LinearVelocity=box.AngularVelocity=Vector3.Zero;
     }
@@ -93,6 +104,7 @@ public partial class Main : Node3D
         resetTimer=KeyDown(Key.R)>0?resetTimer+dt:0;
         if(resetTimer>.8f || box.Position.Y < -4)Reset();
         if(testing)TestStep();
+        ShowContract();
         if(done){hint.Text="Bir kutu daha?    Enter   •   Tekrar oyna";return;}
         elapsed+=dt;
         if(driving){Drive(dt);return;}

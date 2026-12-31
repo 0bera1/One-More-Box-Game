@@ -6,7 +6,7 @@ public partial class Main
     void TestStep(){
         frame++;
         if(frame==1400 && run==0){
-            if(!done || condition!=42){GD.PrintErr($"FAIL tied {condition}");GetTree().Quit(1);return;}
+            if(!done || condition!=42 || cash!=50 || strapHealth!=12){GD.PrintErr($"FAIL tied {condition} {cash} {strapHealth}");GetTree().Quit(1);return;}
             GD.Print("PASS tied delivery ",truck.Position);
             Reset();run=1;frame=451;
         }
@@ -37,14 +37,29 @@ public partial class Main
         if(frame==800){Check(settled>.65f,"load");if(run==0)Tie(true);toggle=true;}
         if(frame==810)Check(driving,"start");
         if(frame==1400 && run==1){
-            Check(lost && !done,"free load");
+            Check(lost && !done && cash==50 && Payment()==0,"free load");
             GD.Print("Fast unstrapped load lost: ",lost);
             Reset();run=2;frame=451;
         }
         if(frame==2200){
-            Check(done && !lost && condition==100,"slow delivery");
+            if(!done || lost || condition!=100 || cash!=170){
+                GD.PrintErr("FAIL slow delivery or payment");GetTree().Quit(1);return;
+            }
             GD.Print("Slow unstrapped delivery: ",done);
-            if(done && !lost && condition==100)GetTree().Quit();
+            Reset();Upgrade();
+            Check(!reinforced && cash==170,"insufficient money");
+            SelectJob(1);CrossBump(5);
+            Check(condition==88 && Payment()==184,"fragile");
+            Reset();SelectJob(2);Tie(true);CrossBump(12);CrossBump(12);
+            Check(!tied && !box.Freeze && !strap.Visible && strapHealth==0,"strap break");
+            Reset();cash=400;Upgrade();Upgrade();
+            Check(cash==50 && reinforced,"upgrade once");
+            Tie(true);CrossBump(12);CrossBump(12);
+            Check(tied && strapHealth==12 && Payment()==75,"reinforced heavy");
+        }
+        if(frame==2201){
+            GD.Print("PASS contracts, payments, strap break and upgrade");
+            GetTree().Quit();
         }
     }
 }
