@@ -106,7 +106,8 @@ public partial class Main
     }
     void SelectSlot(int slot){
         activeSlot=slot;
-        saveFailed=recovered=reinforced=brakes=dampers=onShift=rain=false;
+        daily=saveFailed=recovered=reinforced=brakes=dampers=onShift=rain=false;
+        dailyDay=lastClaimed=dailyWins=0;
         archived=null;
         cash=deliveries=perfect=badges=boxesMoved=completedOrders=paintIndex=0;
         grossIncome=0;

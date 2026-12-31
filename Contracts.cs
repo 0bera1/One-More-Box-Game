@@ -25,7 +25,8 @@ public partial class Main
         string gear=reinforced?L("Güçlü kayış","Heavy-duty strap"):L($"U  Güçlü kayış al ({UpgradePrice} TL)",$"U  Reinforce strap ({UpgradePrice} TL)");
         string info=!locked && usingPad?L("A   Koliyi al","A   Pick up box"):!locked?L("1 Standart   2 Kırılabilir   3 Ağır     |     ","1 Standard   2 Fragile   3 Heavy     /     ")+gear:
             tied?L($"Kayış %{strapHealth}",$"Strap {strapHealth}%"):strapHealth==0?L("Kayış koptu","Broken strap"):L("Kayış yok","No strap");
-        if(onShift && !locked)info=L("En az %80 sağlamlık","At least 80% intact");
+        if(daily && !locked)info=L("Günlük hedef • Hasarsız teslimat","Daily goal • Deliver intact");
+        else if(onShift && !locked)info=L("En az %80 sağlamlık","At least 80% intact");
         status.Text=done?wallet:$"{LoadTitle} · {LoadMass} kg · {GrossFee} TL     |     {wallet}     |     {info}";
     }
     int Payment()=>ShipmentValue();

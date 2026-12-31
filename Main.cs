@@ -81,6 +81,8 @@ public partial class Main : Node3D
         if(devices.Count>0 && !testing){pad=devices[0];InputHints(true);}
         if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview-book")){
             OpenLogbook();CapturePreview("book");
+        }else if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview-daily")){
+            ToggleDaily();CapturePreview("daily");
         }else if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview-shift")){
             completedOrders=2;
             SwitchMode();CapturePreview("shift");
@@ -179,7 +181,7 @@ public partial class Main : Node3D
         compass.Visible=turning=false;
         footprint.Visible=false;guidance.Text="";
         ClearRacks();
-        shiftPay=newBadges=0;orderAccepted=false;
+        dailyPay=shiftPay=newBadges=0;orderAccepted=false;
         PrepareOrder();
         ResetDrive();
         ResetMission();
@@ -226,7 +228,7 @@ public partial class Main : Node3D
             if(k.Keycode==Key.Escape){OpenMenu(false);return;}
             var command=controllerEvent?k.Keycode:GameplayKey(k);
             if(!Paused && !done){
-                if(!locked && !onShift){
+                if(!locked && !FixedJob){
                     if(command==Key.Key1)SelectJob(0);
                     if(command==Key.Key2)SelectJob(1);
                     if(command==Key.Key3)SelectJob(2);
@@ -331,15 +333,15 @@ public partial class Main : Node3D
             title.Text=L($"02   /   {Count} koli yüklendi    •    ",$"02   /   Boxes loaded {Count}    •    ")+(tied?L("Kayış bağlı","Strapped"):L("Koli serbest","Loose"));
             hint.Text=player.Position.DistanceTo(truck.Position)<4.6f?L("Q   Kayış tak / çıkar       •       E   Direksiyona geç","Q   Toggle strap       •       E   Drive"):L("Kamyonete yaklaş","Move closer to the truck");
         }
-        if(CanAdd && !onShift)guidance.Text=NextBoxHint();
-        if(Market && !onShift){
+        if(CanAdd && !FixedJob)guidance.Text=NextBoxHint();
+        if(Market && !FixedJob){
             title.Text=L($"Pazar   /   {Count} • 3   /   {JobName}",$"Market   /   {Count} • 3   /   {JobName}");
             if(!ReadyToLeave && settled>.65f)hint.Text=tied?
                 (usingPad?"Y":Shortcut(Key.G))+L("   •   Sıradaki koliyi iste","   •   Request the next box"):
                 L("Q   •   Yeni koli için kayışı bağla","Q   •   Strap this box to request the next");
         }
-        if(onShift){
-            title.Text=$"{ShiftNumber}    /    {RouteName}    /    {Count} • {Needed}    /    {JobName}";
+        if(FixedJob){
+            title.Text=$"{(daily?DailyName:ShiftNumber)}    /    {RouteName}    /    {Count} • {Needed}    /    {JobName}";
             if(!ReadyToLeave && settled>.65f)hint.Text=tied?
                 (usingPad?"Y":Shortcut(Key.G))+L("   •   Sıradaki koliyi iste","   •   Request the next box"):
                 L("Q   •   Yeni koli için önce kayışı bağla","Q   •   Strap this box before requesting the next");

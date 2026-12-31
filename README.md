@@ -1,4 +1,6 @@
-# One More Box! 0.32
+# One More Box! 0.33
+
+**Günün işi** ana menüde J veya gamepad LB + Y ile açılır. Aynı kısayolla önceki moda dön. Sabit hava ve yükle rotanın tüm hedeflerini hasarsız tamamla. Profil başına UTC gününde bir kez 250 TL ek prim kazanırsın. Tekrar oynadığında normal ödemeler sürer. Tarih cihaz saatinden alınır, internet gerekmez.
 
 Ana menüde P veya gamepad yön tuşu aşağıyla üç kariyerden birini seç. İlk profil mevcut `delivery.cfg` dosyasını kullanır. İkinci ve üçüncü profiller `delivery-2.cfg` ve `delivery-3.cfg` dosyalarına kaydedilir. Yeni profil başlangıçta klavye, dil ve ekran ayarlarını devralır. Sonraki değişiklikler ve kariyer ilerlemesi bağımsızdır. Oyun son seçilen profili hatırlar.
 

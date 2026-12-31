@@ -44,6 +44,7 @@ public partial class Main
                 JoyButton.Y when garage.Visible=>Key.Tab,
                 JoyButton.B when book.Visible=>Key.Escape,
                 JoyButton.DpadUp when !options.Visible=>Key.Tab,
+                JoyButton.Y when briefing && menu.Visible && Pressed(JoyButton.LeftShoulder)=>Key.J,
                 JoyButton.Y when receipt.Visible=>Key.R,
                 JoyButton.B when receipt.Visible=>Key.Escape,
                 JoyButton.Back=>Key.F2,

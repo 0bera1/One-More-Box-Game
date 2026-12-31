@@ -80,6 +80,7 @@ public partial class Main
         languageRow.OffsetTop=22;
         var languageButton=ActionButton(languageRow,"",Key.F3);
         profileButton=ActionButton(languageRow,"",Key.P);
+        dailyButton=ActionButton(languageRow,"",Key.J);
         Localize(()=>languageButton.Text=L("F3    English","F3    Türkçe"));
         var panel=new PanelContainer{CustomMinimumSize=new Vector2(780,0)};
         center.AddChild(panel);
@@ -129,6 +130,10 @@ public partial class Main
     void OpenMenu(bool start){
         if(testing)return;
         briefing=start;
+        if(start && daily && dailyDay!=Today){
+            dailyDay=Today;
+            Reset();
+        }
         hud.Visible=false;
         menu.Visible=true;
         Input.MouseMode=Input.MouseModeEnum.Visible;
@@ -184,6 +189,7 @@ public partial class Main
         back.Text=usingPad?L("Y    Görev seç","Y    Jobs"):L("B    Görev seç","B    Jobs");
         ShowShift();
         WeatherChoice();
+        ShowDaily();
         DispatchView();
     }
     void ResumeGame(){
@@ -228,9 +234,11 @@ public partial class Main
             return;
         }
         if(key==Key.P){OpenProfiles();return;}
+        if(key==Key.J){ToggleDaily();return;}
+        if(daily && key is Key.V or Key.T)return;
         if(key==Key.V){SwitchMode();return;}
         if(key==Key.T){rain=!rain;ResetMission();SaveCareer();RefreshMenu();return;}
-        if(onShift && key is Key.Left or Key.Right or Key.Key1 or Key.Key2 or Key.Key3)return;
+        if(FixedJob && key is Key.Left or Key.Right or Key.Key1 or Key.Key2 or Key.Key3)return;
         switch(key){
             case Key.G:EnterGarage();return;
             case Key.Left:case Key.Right:

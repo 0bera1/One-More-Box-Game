@@ -59,6 +59,7 @@ public partial class Main
         cam.Rotation=V(-.2f,0,0);
         resetTimer=0;
     }
+    int TotalEarned=>Payment()+Bonus()+shiftPay+RainPay+dailyPay;
     void ShowReceipt(){
         bill[0].Text=lost?L("KOLİ DÜŞTÜ","CARGO LOST"):condition==100?L("KUSURSUZ TESLİMAT","PERFECT DELIVERY"):condition==0?L("YÜK KULLANILAMAZ","CARGO RUINED"):L("HASARLI TESLİMAT","DAMAGED DELIVERY");
         bill[1].Text=$"{RouteName}    /    {Manifest()}    /    {LoadMass} kg";
@@ -72,7 +73,7 @@ public partial class Main
         if(Market && !lost)bill[4].Text=L($"Hasar kesintisi   −{GrossFee-Payment()} TL   /   Duraklar   %{deliveredAt[0]}   •   %{deliveredAt[1]}   •   %{condition}",$"Damage   −{GrossFee-Payment()} TL   /   Stops   {deliveredAt[0]}%   •   {deliveredAt[1]}%   •   {condition}%");
         bill[5].Text=L($"Görev primi     +{Bonus()} TL",$"Job bonus     +{Bonus()} TL");
         if(rain)bill[5].Text+=L($"    /    Yağmur +{RainPay} TL",$"    /    Rain +{RainPay} TL");
-        int total=Payment()+Bonus()+shiftPay+RainPay;
+        int total=TotalEarned;
         bill[6].Text=L($"Kazanç   +{total} TL      /      Bakiye   {cash} TL",$"Earned   +{total} TL      /      Balance   {cash} TL");
         string reward="";
         if(done && condition==100){
@@ -83,6 +84,7 @@ public partial class Main
             (newBest?L("Yeni sürüş rekoru!","New personal best!"):L($"{perfect} kusursuz teslimat",$"Perfect deliveries    {perfect}"))+reward;
         bill[8].Visible=saveFailed;
         OrderReceipt();
+        DailyReceipt();
         if(newBadges>0)bill[7].Text+=L($"   •   {newBadges} yeni başarım",$"   •   New badges {newBadges}");
         bill[8].Text=L("İlerleme kaydedilemedi.","Could not save progress.");
         again.Visible=lost;

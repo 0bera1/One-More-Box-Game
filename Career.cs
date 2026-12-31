@@ -16,6 +16,7 @@ public partial class Main
         }
         if(!cfg.HasSectionKey("career","cash") || !Number("career","cash") ||
             !Number("career","version",0,SaveVersion) || !Number("settings","volume",0,100) ||
+            !Number("daily","day") || !Number("daily","wins") ||
             !Number("career","deliveries") ||
             !Number("career","perfect",0,cfg.GetValue("career","deliveries",0).AsInt64()) ||
             cfg.GetValue("garage","brakes",false).VariantType!=Variant.Type.Bool ||
@@ -42,6 +43,8 @@ public partial class Main
             ReadPreferences(cfg);
             rain=cfg.GetValue("settings","rain",false).AsBool();
             onShift=cfg.GetValue("shift","active",false).AsBool();
+            lastClaimed=cfg.GetValue("daily","day",0).AsInt32();
+            dailyWins=cfg.GetValue("daily","wins",0).AsInt32();
             completedOrders=Mathf.Clamp(cfg.GetValue("shift","completed",0).AsInt32(),0,10000000);
             reinforced=cfg.GetValue("career","reinforced",false).AsBool();
             deliveries=cfg.GetValue("career","deliveries",0).AsInt32();
@@ -77,7 +80,9 @@ public partial class Main
         cfg.SetValue("career","cash",cash);
         cfg.SetValue("settings","volume",volume);
         WritePreferences(cfg);
-        cfg.SetValue("settings","rain",rain);
+        cfg.SetValue("settings","rain",daily?previousRain:rain);
+        cfg.SetValue("daily","day",lastClaimed);
+        cfg.SetValue("daily","wins",dailyWins);
         cfg.SetValue("shift","active",onShift);
         cfg.SetValue("shift","completed",completedOrders);
         cfg.SetValue("career","reinforced",reinforced);

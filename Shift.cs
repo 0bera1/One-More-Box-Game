@@ -12,10 +12,11 @@ public partial class Main
     bool onShift,orderAccepted;
     int completedOrders,shiftPay;
     Order CurrentOrder=>Orders[completedOrders%Orders.Length];
-    int Needed=>onShift?CurrentOrder.Quantity:Market?3:1;
+    int Needed=>daily?Challenge(dailyDay).Quantity:onShift?CurrentOrder.Quantity:Market?3:1;
     bool ReadyToLeave=>Count>=Needed;
     string ShiftNumber=>L($"Vardiya {completedOrders/3+1}",$"Shift {completedOrders/3+1}");
     void PrepareOrder(){
+        if(daily){ApplyDaily();return;}
         if(!onShift)return;
         mission=CurrentOrder.Trip;
         SelectJob(CurrentOrder.CargoId);
@@ -36,7 +37,7 @@ public partial class Main
         foreach(var row in rows)row.Visible=false;
     }
     void SettleOrder(){
-        if(!onShift || !done || lost || orderAccepted || condition<80)return;
+        if(daily || !onShift || !done || lost || orderAccepted || condition<80)return;
         var order=CurrentOrder;
         if(Mixed || mission!=order.Trip || job!=order.CargoId || Count!=order.Quantity)return;
         orderAccepted=true;
@@ -44,7 +45,7 @@ public partial class Main
         if(completedOrders%3==0)shiftPay=300;
     }
     void OrderReceipt(){
-        if(!onShift || lost)return;
+        if(daily || !onShift || lost)return;
         if(!orderAccepted){
             bill[7].Text=L("Sağlamlık %80 altında   •   Siparişi yeniden dene","Below 80% intact   •   Retry this order");
             return;

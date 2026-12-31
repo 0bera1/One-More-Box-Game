@@ -25,7 +25,7 @@ public partial class Main
         }
     }
     void ChooseNext(Key key){
-        if(!CanAdd || onShift)return;
+        if(!CanAdd || FixedJob)return;
         nextJob=key switch{
             Key.Key1=>0,Key.Key2=>1,Key.Key3=>2,
             Key.Left=>(nextJob+Jobs.Length-1)%Jobs.Length,
@@ -53,7 +53,7 @@ public partial class Main
             return mass;
         }
     }
-    bool CanAdd=>(!onShift || Count<Needed) && packed<racks.Length && !driving && !held && tied && settled>.65f;
+    bool CanAdd=>(!FixedJob || Count<Needed) && packed<racks.Length && !driving && !held && tied && settled>.65f;
     void BuildRacks(){
         for(int i=0;i<racks.Length;i++){
             var center=V(i==0?-.49f:.49f,1.16f,-.43f);
@@ -86,7 +86,7 @@ public partial class Main
         rackShapes[packed].Disabled=false;
         packed++;
         Tie(false);
-        if(!onShift)SelectJob(nextJob);
+        if(!FixedJob)SelectJob(nextJob);
         box.Position=V(0,.33f,3.25f);
         box.Rotation=Vector3.Zero;
         box.GravityScale=1;

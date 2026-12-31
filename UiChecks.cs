@@ -173,6 +173,13 @@ public partial class Main
             await Tap(Key.P);
             await ClickUi(slotButtons[1]);
             Expect(Dispatch() && activeSlot==1 && SavePath==null && cash==0 && !brakes && !rain && !onShift,"new career");
+            await ClickUi(dailyButton);
+            var task=Challenge(Today);
+            Expect(daily && mission==task.Trip && job==task.CargoId && Needed==task.Quantity && weatherButton.Disabled,"open daily");
+            await Tap(Key.V);await Tap(Key.T);await Tap(Key.Right);await Tap(Key.Key3);
+            Expect(daily && mission==task.Trip && job==task.CargoId && rain==DailyWet && !onShift,"daily locked");
+            await Tap(Key.J);
+            Expect(!daily && !onShift && !rain && !weatherButton.Disabled && mission==Mission.Local,"return to free play");
             GD.Print("UI TESTS PASSED");
             GetTree().Quit();
         }catch(System.Exception ex){

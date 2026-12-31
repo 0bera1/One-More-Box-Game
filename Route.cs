@@ -183,7 +183,8 @@ public partial class Main
             FinishMission();
             Play(Effect.Receipt);
             SettleOrder();
-            int earned=Payment()+Bonus()+shiftPay+RainPay;
+            SettleDaily();
+            int earned=TotalEarned;
             cash+=earned;
             TrackCareer(earned);
             SaveCareer();

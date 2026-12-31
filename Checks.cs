@@ -541,6 +541,52 @@ public partial class Main
             foreach(var p in new[]{first,second,second+".bak",third,index})DirAccess.RemoveAbsolute(p);
             testSave=null;
             GD.Print("PASS independent career slots and protected future saves");
+            testSave="user://daily-"+System.Guid.NewGuid().ToString("N")+".cfg";
+            bool[] seen=new bool[Routes.Length];
+            for(int day=21000;day<21007;day++){
+                var order=Challenge(day);
+                seen[(int)order.Trip]=true;
+                Check(order.Quantity is >=1 and <=3 && (order.Trip!=Mission.Market || order.Quantity==3),"daily manifest");
+            }
+            Check(System.Array.TrueForAll(seen,x=>x),"all routes in weekly rotation");
+            onShift=true;completedOrders=1;rain=true;
+            ToggleDaily();
+            dailyDay=21000;
+            while(Challenge(dailyDay).Trip!=Mission.Express)dailyDay++;
+            Reset();
+            packed=Needed-1;
+            if(packed==1)rackJobs[0]=job;
+            done=true;driveTime=Deadline+1;
+            SettleDaily();
+            Check(dailyPay==0 && dailyWins==0,"daily missed deadline");
+            driveTime=Deadline;condition=99;SettleDaily();
+            Check(dailyPay==0,"daily damaged");
+            condition=100;SettleOrder();SettleDaily();SettleDaily();
+            Check(dailyPay==250 && dailyWins==1 && completedOrders==1 && shiftPay==0,"one daily reward, no shift credit");
+            SaveCareer();
+            dailyWins=lastClaimed=dailyPay=0;LoadCareer();ApplyDaily();SettleDaily();
+            Check(dailyWins==1 && dailyPay==0 && lastClaimed==dailyDay,"daily duplicate after reload");
+            ToggleDaily();
+            Check(onShift && mission==Mission.Express && job==1 && rain && !daily,"restore shift and weather");
+            DirAccess.RemoveAbsolute(SavePath);testSave=null;
+            daily=true;
+            dailyDay=21100;
+            while(Challenge(dailyDay).Trip!=Mission.Express || !DailyWet || Challenge(dailyDay).Quantity!=2)dailyDay++;
+            Reset();
+            startingCash=cash;
+            for(int i=0;i<2;i++){
+                box.Position=truck.Position+V(0,1.16f,1);
+                settled=1;
+                Tie(true);
+                if(i==0)RequestNext();
+            }
+            run=8;
+            StartDrive();
+        }
+        if(frame==18300){
+            GD.Print($"Daily wet express: {driveTime:0.00}s, {condition}%, {dailyPay} TL daily, {TotalEarned} TL total");
+            Check(done && !lost && condition==100 && dailyPay==250 && cash-startingCash==GrossFee+90+60+250 && dailyWins==2,"full daily route");
+            GD.Print("PASS daily rotation, objectives, one-time credit and shift return");
             BenchEnd();
             GD.Print("ALL TESTS PASSED");
             GetTree().Quit();
