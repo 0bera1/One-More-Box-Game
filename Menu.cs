@@ -131,6 +131,7 @@ public partial class Main
         hud.Visible=false;
         menu.Visible=true;
         Input.MouseMode=Input.MouseModeEnum.Visible;
+        turning=false;
         resetTimer=0;
         toggle=false;
         RefreshMenu();

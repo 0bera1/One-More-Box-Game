@@ -58,6 +58,7 @@ public partial class Main
         }
         return b switch{
             JoyButton.Start=>Key.Escape,
+            JoyButton.RightStick when !driving=>Key.F,
             JoyButton.DpadUp when driving=>Key.Tab,
             JoyButton.DpadDown when driving=>Key.H,
             JoyButton.DpadLeft when CanAdd=>Key.Left,
@@ -71,6 +72,7 @@ public partial class Main
     }
     void PadLook(float dt){
         float x=Axis(JoyAxis.RightX),y=Axis(JoyAxis.RightY);
+        if(x!=0 || y!=0)turning=false;
         if(held && Pressed(JoyButton.X))box.AngularVelocity=Vector3.Up*(-4*x);
         else{
             player.RotateY(-x*dt*2.65f*LookScale);

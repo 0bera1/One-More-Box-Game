@@ -29,6 +29,7 @@ public partial class Main : Node3D
         BuildDashboard();
         BuildMap();
         BuildPace();
+        BuildCompass();
         void Text(Label l,float y,int font,string msg,string color){
             hud.AddChild(l);
             l.AnchorLeft=l.AnchorRight=.5f; l.AnchorTop=l.AnchorBottom=y;
@@ -89,6 +90,17 @@ public partial class Main : Node3D
         }else if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview-garage")){
             EnterGarage();
             CapturePreview("garage");
+        }else if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview-return")){
+            ResumeGame();
+            player.Position=V(0,.03f,-2.8f);
+            cam.Rotation=V(-.23f,0,0);
+            box.Position=truck.Position+V(0,1.16f,1);
+            locked=true;
+            settled=1;
+            Tie(true);
+            ChooseNext(Key.Key2);
+            RequestNext();
+            CapturePreview("return");
         }else if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview-pace")){
             ResumeGame();
             SampleMixedLoad();
@@ -135,6 +147,7 @@ public partial class Main : Node3D
         GetTree().Quit();
     }
     void Reset(){
+        compass.Visible=turning=false;
         footprint.Visible=false;guidance.Text="";
         ClearRacks();
         shiftPay=newBadges=0;orderAccepted=false;
@@ -184,6 +197,7 @@ public partial class Main : Node3D
                     if(k.Keycode==Key.U)Upgrade();
                 }
                 ChooseNext(k.Keycode);
+                if(k.Keycode==Key.F && !driving)turning=!turning;
                 if(k.Keycode==Key.G)RequestNext();
                 if(k.Keycode==Key.C && driving) hood=!hood;
                 if(k.Keycode==Key.Tab && driving)SwitchMap();
@@ -200,6 +214,7 @@ public partial class Main : Node3D
             if(b.ButtonIndex==MouseButton.WheelDown)reach=Mathf.Max(.85f,reach-.13f);
         }
         if(!Paused && e is InputEventMouseMotion m){
+            if(m.Relative.Length()>1)turning=false;
             if(held && Input.IsMouseButtonPressed(MouseButton.Right)){
                 box.AngularVelocity=Vector3.Up*Mathf.Clamp(-m.Relative.X*.45f,-5,5);return;
             }
@@ -221,6 +236,7 @@ public partial class Main : Node3D
     void Grip(bool take){
         Play(Effect.Cardboard);
         if(take)locked=true;
+        turning=false;
         held=take;box.Sleeping=false;box.GravityScale=held?0:1;
         box.LinearVelocity=box.AngularVelocity=Vector3.Zero;
     }
@@ -254,6 +270,7 @@ public partial class Main : Node3D
         ShowContract();
         objective.Text=GoalText();
         if(pad>=0)PadLook(dt);
+        FaceGoal(dt);
         var move=V(KeyDown(Key.D)-KeyDown(Key.A)+Axis(JoyAxis.LeftX),0,KeyDown(Key.S)-KeyDown(Key.W)+Axis(JoyAxis.LeftY));
         if(testing)move=TestMove();
         var vel=player.Basis*move.LimitLength(1)*(held?2.6f:4);
@@ -273,6 +290,7 @@ public partial class Main : Node3D
         if(packed>0 && !held && !focus && box.Position.Z>0)
             hint.Text=L($"Depodan {Count}. koliyi getir   •   {packed} koli kasada",$"Collect box {Count} from the depot   •   Loaded {packed}");
         Guide(focus,loaded);
+        UpdateCompass(focus,loaded);
         if(settled>.65f){
             title.Text=L($"02   /   {Count} koli yüklendi    •    ",$"02   /   Boxes loaded {Count}    •    ")+(tied?L("Kayış bağlı","Strapped"):L("Koli serbest","Loose"));
             hint.Text=player.Position.DistanceTo(truck.Position)<4.6f?L("Q   Kayış tak / çıkar       •       E   Direksiyona geç","Q   Toggle strap       •       E   Drive"):L("Kamyonete yaklaş","Move closer to the truck");

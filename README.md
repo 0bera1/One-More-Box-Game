@@ -1,4 +1,6 @@
-# One More Box! 0.27
+# One More Box! 0.28
+
+Depoda yön oku kapıyı, koliyi veya kamyoneti gösterir. F veya gamepad sağ çubuğuna basınca bakışın hedefe döner. Fare ya da sağ çubukla yön verirsen yardım kesilir. İkinci koliyi almak için kapıya dönüp depoya yürü, ardından F ile koliye bak. Koliyi aldıktan sonra tekrar F ile kapıya yönel.
 
 Her rota için kuru ve yağmurlu rekorlar ayrı tutulur. Yeni rekorunun konumu sürüş boyunca saniyede beş kez örneklenir. Sonraki denemede haritadaki mor halka o anki rekor konumunu gösterir. H veya gamepad yön tuşu aşağıyla açıp kapatabilirsin. On dakikayı geçen rekorlarda ve eski kayıtlarda yalnızca süre karşılaştırılır.
 

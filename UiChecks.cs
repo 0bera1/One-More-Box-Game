@@ -99,10 +99,29 @@ public partial class Main
             await Tap(Key.Key3);
             await Tap(JoyButton.Y);
             Expect(Count==2 && job==2 && Mixed && !tied,"request selected box");
-            box.Position=truck.Position+V(0,1.16f,1);
-            Tie(true);
-            settled=1;
             player.Position=V(0,.03f,-2.8f);
+            await Tap(JoyButton.RightStick);
+            for(int i=0;i<20;i++)await UiTick();
+            Expect(!turning && compass.Visible && Mathf.Abs(bearing)<.01f,"turn toward the door");
+            async Task Walk(int ticks){
+                await SendUi(new InputEventKey{Keycode=Key.W,PhysicalKeycode=Key.W,Pressed=true});
+                for(int i=0;i<ticks;i++)await UiTick();
+                await SendUi(new InputEventKey{Keycode=Key.W,PhysicalKeycode=Key.W});
+            }
+            await Walk(31);
+            await Tap(Key.F);
+            for(int i=0;i<10;i++)await UiTick();
+            await Tap(Key.E);
+            Expect(held,"collect second box from the depot");
+            await Tap(Key.F);
+            for(int i=0;i<30;i++)await UiTick();
+            Expect(held && !turning && Mathf.Abs(bearing)<.02f,"turn carrying cargo");
+            await Walk(49);
+            Expect(held && footprint.Visible,$"load second box {player.Position} {box.Position}");
+            await Tap(Key.E);
+            for(int i=0;i<40;i++)await UiTick();
+            await Tap(Key.Q);
+            Expect(tied && settled>.65f,$"strap second box {box.Position}");
             await Tap(Key.E);
             Expect(driving && guidance.Text=="","enter truck clears loading prompt");
             await Tap(JoyButton.DpadDown);

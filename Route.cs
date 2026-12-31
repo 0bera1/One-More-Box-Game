@@ -83,6 +83,7 @@ public partial class Main
         roll=0;AnimateTruck(0,0,false);
     }
     void StartDrive(){
+        compass.Visible=turning=false;
         guidance.Text="";
         RememberLoad();
         PlanMap();
