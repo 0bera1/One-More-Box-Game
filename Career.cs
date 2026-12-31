@@ -5,7 +5,7 @@ public partial class Main
     const int SaveVersion=1;
     bool recovered;
     string archived;
-    string SavePath=>testing?testSave:"user://delivery.cfg";
+    string SavePath=>uiTesting?null:testing?testSave:"user://delivery.cfg";
     string testSave;
 
     static bool ValidCareer(ConfigFile cfg){

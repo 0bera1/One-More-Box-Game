@@ -1,0 +1,94 @@
+using Godot;
+using System.Threading.Tasks;
+
+public partial class Main
+{
+    // Feed the same viewport event path used by native input and GUI buttons.
+    async Task UiTick(){
+        await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+        await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+    }
+    async Task SendUi(InputEvent input){
+        if(input is InputEventMouse)GetViewport().PushInput(input,true);
+        else Input.ParseInputEvent(input);
+        Input.FlushBufferedEvents();
+        await UiTick();
+    }
+    async Task Tap(Key key){
+        await SendUi(new InputEventKey{Keycode=key,Pressed=true});
+        await SendUi(new InputEventKey{Keycode=key});
+    }
+    async Task Tap(JoyButton button){
+        await SendUi(new InputEventJoypadButton{ButtonIndex=button,Pressed=true});
+        await SendUi(new InputEventJoypadButton{ButtonIndex=button});
+    }
+    async Task ClickUi(Button button){
+        var point=button.GetGlobalRect().GetCenter();
+        await SendUi(new InputEventMouseMotion{Position=point,GlobalPosition=point});
+        await SendUi(new InputEventMouseButton{Position=point,GlobalPosition=point,ButtonIndex=MouseButton.Left,Pressed=true});
+        await SendUi(new InputEventMouseButton{Position=point,GlobalPosition=point,ButtonIndex=MouseButton.Left});
+    }
+    async void RunUiChecks(){
+        void Expect(bool ok,string description){
+            if(!ok)throw new System.InvalidOperationException(description);
+        }
+        bool Dispatch()=>menu.Visible && briefing && dispatchView.Current && previewLoad.Visible && !hud.Visible;
+        try{
+            await UiTick();
+            Expect(SavePath==null && Dispatch() && box.Freeze,"isolated dispatch");
+            await Tap(Key.Right);
+            Expect(mission==(Mission)1 && Dispatch(),"select route");
+            await Tap(JoyButton.RightShoulder);
+            Expect(usingPad && job==1,"controller cargo");
+            await Tap(JoyButton.X);
+            Expect(garage.Visible && showcase.Current && !previewLoad.Visible,"garage camera");
+            await Tap(JoyButton.DpadRight);
+            await Tap(JoyButton.B);
+            Expect(Dispatch() && !garage.Visible && paintIndex==0,"cancel paint");
+            await Tap(Key.F2);
+            Expect(options.Visible && !usingPad,"settings");
+            await Tap(JoyButton.DpadUp);
+            await Tap(JoyButton.DpadRight);
+            Expect(english,"language");
+            await Tap(JoyButton.B);
+            Expect(Dispatch() && !options.Visible,"return from options");
+            await Tap(Key.F3);
+            Expect(!english && Dispatch(),"language shortcut");
+            await Tap(JoyButton.RightStick);
+            Expect(onShift && Dispatch(),"shift");
+            await Tap(Key.V);
+            await Tap(Key.T);
+            Expect(rain && !onShift && Dispatch(),"weather");
+            await ClickUi(play);
+            Expect(!Paused && !box.Freeze && hud.Visible && cam.Current && !previewLoad.Visible && !held,$"mouse start {Paused} {box.Freeze} {hud.Visible} {cam.Current} {previewLoad.Visible} {held} {play.GetGlobalRect()}");
+            await Tap(JoyButton.Start);
+            Expect(Paused && !briefing && box.Freeze && cam.Current,"pause");
+            float stoppedAt=elapsed;
+            await Tap(JoyButton.DpadUp);
+            Expect(book.Visible,"career");
+            await Tap(JoyButton.B);
+            Expect(menu.Visible && !briefing && !book.Visible && elapsed==stoppedAt,"return to pause");
+            await SendUi(new InputEventJoypadButton{ButtonIndex=JoyButton.B,Pressed=true});
+            for(int i=0;i<32;i++)await UiTick();
+            Expect(elapsed>stoppedAt+1 && resetTimer==0 && Pressed(JoyButton.B),"held cancel must not reset");
+            await SendUi(new InputEventJoypadButton{ButtonIndex=JoyButton.B});
+            Expect(!Paused && cam.Current && elapsed>stoppedAt,"resume on foot");
+            box.Position=truck.Position+V(0,1.16f,.8f);
+            locked=true;
+            Tie(true);
+            StartDrive();
+            await Tap(Key.Escape);
+            Expect(Paused && chase.Current,"pause driving");
+            await ClickUi(play);
+            Expect(!Paused && driving && chase.Current && hud.Visible,"resume driving");
+            await Tap(JoyButton.Start);
+            await Tap(JoyButton.Y);
+            Expect(Dispatch() && !driving,"return to dispatch");
+            GD.Print("UI TESTS PASSED");
+            GetTree().Quit();
+        }catch(System.Exception ex){
+            GD.PrintErr("UI FAIL ",ex);
+            GetTree().Quit(1);
+        }
+    }
+}

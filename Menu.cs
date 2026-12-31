@@ -72,6 +72,14 @@ public partial class Main
         shade.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         menu.AddChild(center);
         center.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        var languageRow=new HBoxContainer();
+        menu.AddChild(languageRow);
+        languageRow.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.TopRight);
+        languageRow.OffsetLeft=-186;
+        languageRow.OffsetRight=-24;
+        languageRow.OffsetTop=22;
+        var languageButton=ActionButton(languageRow,"",Key.F3);
+        Localize(()=>languageButton.Text=L("F3    English","F3    Türkçe"));
         var panel=new PanelContainer{CustomMinimumSize=new Vector2(780,0)};
         center.AddChild(panel);
         var skin=new StyleBoxFlat{BgColor=new Color("102f42f9"),BorderColor=new Color("ffbc49"),BorderWidthTop=6};
@@ -123,6 +131,7 @@ public partial class Main
         hud.Visible=false;
         menu.Visible=true;
         Input.MouseMode=Input.MouseModeEnum.Visible;
+        resetTimer=0;
         toggle=false;
         RefreshMenu();
     }
@@ -186,6 +195,14 @@ public partial class Main
         if(garage.Visible){GarageKey(key);return;}
         if(key==Key.Tab){OpenLogbook();return;}
         if(key==Key.F2){ShowOptions();return;}
+        if(key==Key.F3){
+            english=!english;
+            UpdateLanguage();
+            SaveCareer();
+            RefreshMenu();
+            Play(Effect.Click);
+            return;
+        }
         if(key==Key.M){
             volume=(volume+20)%120;
             ApplyVolume();
@@ -218,6 +235,6 @@ public partial class Main
         RefreshMenu();
     }
     public override void _Notification(int what){
-        if(what==NotificationApplicationFocusOut && IsNodeReady() && !Paused)OpenMenu(false);
+        if(what==NotificationApplicationFocusOut && IsNodeReady() && !uiTesting && !Paused)OpenMenu(false);
     }
 }

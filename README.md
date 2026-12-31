@@ -1,4 +1,8 @@
-# One More Box! 0.22
+# One More Box! 0.23
+
+Ana menüde ve molada **F3** ile Türkçe ve İngilizce arasında geçiş yapabilirsin. Press **F3** in the menu or while paused to change language. Moladan çıkarken gamepad B tuşunu basılı tutmak artık teslimatı sıfırlamaz.
+
+Windows derlemesi, gerçek kayıttan yalıtılan `--ui-test` ile fare, klavye ve sanal gamepad akışını, ardından `--test` ile fizik ve kariyer kurallarını doğrular.
 
 Sürüşte Tab veya gamepad yön tuşu yukarıyla rota haritasını açıp kapat. Ok kamyonetin yönünü, sarı çizgiler tümsekleri, damalı alan hedefi gösterir. Yaklaşan tümsek, gümrük veya park alanında hava koşullarına ve hıza bağlı fren uyarısı çıkar.
 

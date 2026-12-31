@@ -6,10 +6,10 @@ public partial class Main : Node3D
     readonly CharacterBody3D player=new(){Name="Player",CollisionLayer=4,CollisionMask=1};
     readonly Camera3D cam=new(){Position=new(0,1.56f,0),Fov=74};
     readonly Label hint=new(), title=new();
-    bool held,done,toggle,testing;
+    bool held,done,toggle,testing,resetBlocked;
     float reach=1.65f,resetTimer,settled,elapsed;
     int frame;
-    bool IsPreview;
+    bool IsPreview,uiTesting;
     public override void _Ready(){
         Yard();
         BuildRacks();
@@ -44,6 +44,7 @@ public partial class Main : Node3D
         Text(guidance,.25f,18,"","7debd3");
         Text(keys,.94f,17,"WASD  Yürü      E / Sol tık  Al • Bırak      Sağ tuş + fare  Döndür      Tekerlek  Mesafe      R  Basılı tut • Sıfırla      Esc  Duraklat","ffffff");
         testing=System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--test");
+        uiTesting=System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--ui-test");
         IsPreview=System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a.StartsWith("--preview"));
         Input.MouseMode=Input.MouseModeEnum.Captured;
         LoadCareer();
@@ -58,6 +59,7 @@ public partial class Main : Node3D
         OpenMenu(true);
         Input.JoyConnectionChanged+=PadConnection;
         var devices=Input.GetConnectedJoypads();
+        if(uiTesting){RunUiChecks();return;}
         if(devices.Count>0 && !testing){pad=devices[0];InputHints(true);}
         if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview-book")){
             OpenLogbook();CapturePreview("book");
@@ -121,6 +123,7 @@ public partial class Main : Node3D
     public override void _Input(InputEvent e){
         if(testing)return;
         if(e is InputEventJoypadButton button && button.Pressed){
+            if(Paused && button.ButtonIndex==JoyButton.B)resetBlocked=true;
             pad=button.Device;
             InputHints(true);
             e=new InputEventKey{Pressed=true,Keycode=PadKey(button.ButtonIndex)};
@@ -137,7 +140,10 @@ public partial class Main : Node3D
                 if(options.Visible)ShowOptions();
                 return;
             }
-            if(Paused){MenuKey(k.Keycode);return;}
+            if(Paused){
+                if(k.Keycode==Key.R)resetBlocked=true;
+                MenuKey(k.Keycode);return;
+            }
             if(k.Keycode==Key.Escape){OpenMenu(false);return;}
             if(!Paused && !done){
                 if(!locked && !onShift){
@@ -201,8 +207,13 @@ public partial class Main : Node3D
         float dt=(float)delta;
         if(Paused){if(!box.Freeze){savedSpeed=box.LinearVelocity;savedSpin=box.AngularVelocity;box.Freeze=true;}return;}
         if(box.Freeze && !tied){box.Freeze=false;box.LinearVelocity=savedSpeed;box.AngularVelocity=savedSpin;}
-        resetTimer=KeyDown(Key.R)>0 || Pressed(JoyButton.B)?resetTimer+dt:0;
-        if(resetTimer>.8f || box.Position.Y < -4)Reset();
+        bool resetting=KeyDown(Key.R)>0 || Pressed(JoyButton.B);
+        if(!resetting)resetBlocked=false;
+        resetTimer=resetting && !resetBlocked?resetTimer+dt:0;
+        if(resetTimer>.8f || box.Position.Y < -4){
+            resetBlocked=resetting;
+            Reset();
+        }
         if(testing)TestStep();
         if(done || lost)return;
         elapsed+=dt;

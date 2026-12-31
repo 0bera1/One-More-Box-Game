@@ -54,7 +54,7 @@ public partial class Main
     void ApplyPreferences(){
         cam.Fov=viewAngle;
         ApplyVolume();
-        if(testing || IsPreview)return;
+        if(testing || uiTesting || IsPreview)return;
         Engine.MaxFps=FrameCaps[cap];
         var window=GetWindow();
         var mode=fullscreen?Window.ModeEnum.Fullscreen:Window.ModeEnum.Windowed;

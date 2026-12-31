@@ -25,10 +25,7 @@ try {
         Copy-Item -LiteralPath (Join-Path $notices $name) -Destination $stage
     }
     Copy-Item -LiteralPath 'GODOT-LICENSE.txt','GODOT-COPYRIGHT.txt' -Destination $stage
-    $process = Start-Process -FilePath $exe -WorkingDirectory $stage -ArgumentList '--headless --fixed-fps 60 --quit-after 16000 --log-file package.log -- --test' -WindowStyle Hidden -PassThru -Wait
-    $result = Get-Content -LiteralPath (Join-Path $stage 'package.log') -Raw
-    Write-Output $result
-    if ($process.ExitCode -ne 0 -or $result -match 'FAIL|ERROR:' -or $result -notmatch 'ALL TESTS PASSED') { throw 'Release test failed' }
+    & "$PSScriptRoot/Invoke-GameChecks.ps1" -Exe $exe
     tar.exe -a -cf $zip --exclude=*.log --exclude=*.pdb -C $stage .
     if ($LASTEXITCODE -ne 0) { throw 'Zip failed' }
     Get-FileHash -LiteralPath $zip -Algorithm SHA256

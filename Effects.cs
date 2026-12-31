@@ -59,18 +59,18 @@ public partial class Main
         volumeButton.Text=volume==0?L("M    Ses kapalı","M    Muted"):L($"M    Ses %{volume}",$"M    Sound {volume}%");
     }
     void Play(Effect effect){
-        if(volume>0 && !testing)sounds[effect].Play();
+        if(volume>0 && !testing && !uiTesting)sounds[effect].Play();
     }
     void EngineSound(){
         var shower=sounds[Effect.Rain];
-        if(!rain || done || Paused || volume==0 || testing || IsPreview){
+        if(!rain || done || Paused || volume==0 || testing || uiTesting || IsPreview){
             if(shower.Playing)shower.Stop();
         }else{
             shower.VolumeDb=Mathf.LinearToDb(volume/100f)-(driving || player.Position.Z<0?9:19);
             if(!shower.Playing)shower.Play();
         }
         var engine=sounds[Effect.Engine];
-        if(!driving || done || Paused || volume==0 || testing || IsPreview){
+        if(!driving || done || Paused || volume==0 || testing || uiTesting || IsPreview){
             if(engine.Playing)engine.Stop();
             return;
         }
