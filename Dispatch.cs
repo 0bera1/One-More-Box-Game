@@ -8,7 +8,7 @@ public partial class Main
     static readonly Vector3[] Gates={new(-2.3f,0,-18),new(2.3f,0,-35),new(-2.3f,0,-52)};
     readonly Node3D arches=new();
     readonly MeshInstance3D[] beams=new MeshInstance3D[3];
-    readonly int[] bestMs=new int[Routes.Length];
+    readonly int[] bestMs=new int[Routes.Length*2];
     int deliveries,perfect,nextGate,hits;
     float driveTime;
     const float Deadline=14;
@@ -77,7 +77,7 @@ public partial class Main
     }
     void FinishMission(){
         deliveries++;
-        int id=(int)mission;
+        int id=RecordId;
         int ms=Mathf.RoundToInt(driveTime*1000);
         bool record=false;
         if(condition==100){

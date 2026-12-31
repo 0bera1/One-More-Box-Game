@@ -96,6 +96,13 @@ public partial class Main
             Mathf.Clamp(chase.Position.Z,Destination-11,-.5f));
         chase.LookAt(truck.ToGlobal(hood?V(0,1,-13):V(0,.8f,-2)),Vector3.Up);
     }
+    float NextSpeed(float current,float gas,bool brake,bool slow,float dt){
+        if(brake)return Mathf.MoveToward(current,0,dt*BrakeRate);
+        float target=gas*(gas>0?12:5);
+        if(slow)target=Mathf.Clamp(target,-3,3);
+        float rate=slow && Mathf.Abs(current)>3?(rain?4:6):gas==0?2:4;
+        return Mathf.MoveToward(current,target,dt*rate);
+    }
     void Drive(float dt){
         float gas=Mathf.Clamp(KeyDown(Key.W)-KeyDown(Key.S)+Axis(JoyAxis.TriggerRight)-Axis(JoyAxis.TriggerLeft),-1,1);
         float steer=Mathf.Clamp(KeyDown(Key.A)-KeyDown(Key.D)-Axis(JoyAxis.LeftX),-1,1);
@@ -106,8 +113,7 @@ public partial class Main
             if(run==6)gas=PortTestGas();
             brake=gas==0;steer=0;
         }
-        speed=Mathf.MoveToward(speed,brake?0:gas*(gas>0?12:5),dt*(brake?14:gas==0?2:4));
-        if((testing && run==2) || KeyDown(Key.Shift)>0 || Pressed(JoyButton.LeftShoulder))speed=Mathf.MoveToward(speed,Mathf.Clamp(speed,-3,3),dt*10);
+        speed=NextSpeed(speed,gas,brake,(testing && run==2) || KeyDown(Key.Shift)>0 || Pressed(JoyButton.LeftShoulder),dt);
         var pos=Traffic(Advance(truck.Position,steer,dt),dt);
         impactTime-=dt;
         pos.Y=0;
@@ -123,6 +129,7 @@ public partial class Main
         Customs(pos,dt);
         TrackMission(truck.Position,pos,dt);
         truck.Rotation=V(0,yaw,0);truck.Position=pos;
+        RainPosition();
         if(tied)box.GlobalTransform=strap.GlobalTransform=truck.GlobalTransform*mount;
         Follow();
         var cargo=truck.ToLocal(box.Position);
@@ -147,7 +154,7 @@ public partial class Main
             FinishMission();
             Play(Effect.Receipt);
             SettleOrder();
-            int earned=Payment()+Bonus()+shiftPay;
+            int earned=Payment()+Bonus()+shiftPay+RainPay;
             cash+=earned;
             SaveCareer();
             ShowReceipt();

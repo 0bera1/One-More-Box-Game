@@ -77,6 +77,7 @@ void fragment(){
     }
     void SetScenery(){
         Lighting();
+        SetWeather();
         town.Visible=!Seaside && !Night;
         town.CollisionLayer=Seaside || Night?0u:1u;
         coast.Visible=Seaside;

@@ -19,7 +19,7 @@ public partial class Main
             !Number("career","deliveries") ||
             !Number("career","perfect",0,cfg.GetValue("career","deliveries",0).AsInt64()) ||
             cfg.GetValue("career","reinforced",false).VariantType!=Variant.Type.Bool)return false;
-        for(int i=0;i<Routes.Length;i++)if(!Number("records",i.ToString()))return false;
+        for(int i=0;i<Routes.Length*2;i++)if(!Number("records",i.ToString()))return false;
         return true;
     }
     void LoadCareer(){
@@ -38,6 +38,7 @@ public partial class Main
             cash=cfg.GetValue("career","cash",0).AsInt32();
             volume=cfg.GetValue("settings","volume",60).AsInt32();
             ReadPreferences(cfg);
+            rain=cfg.GetValue("settings","rain",false).AsBool();
             onShift=cfg.GetValue("shift","active",false).AsBool();
             completedOrders=Mathf.Clamp(cfg.GetValue("shift","completed",0).AsInt32(),0,10000000);
             reinforced=cfg.GetValue("career","reinforced",false).AsBool();
@@ -66,6 +67,7 @@ public partial class Main
         cfg.SetValue("career","cash",cash);
         cfg.SetValue("settings","volume",volume);
         WritePreferences(cfg);
+        cfg.SetValue("settings","rain",rain);
         cfg.SetValue("shift","active",onShift);
         cfg.SetValue("shift","completed",completedOrders);
         cfg.SetValue("career","reinforced",reinforced);

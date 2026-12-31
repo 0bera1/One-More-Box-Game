@@ -293,6 +293,26 @@ public partial class Main
         }
         if(frame==9362){
             GD.Print("PASS shift progression, resume and bonus");
+            float BrakeDistance(){
+                float v=12,d=0;
+                for(int tick=0;tick<120 && v>0;tick++){
+                    v=NextSpeed(v,1,true,false,1f/60);
+                    d+=v/60;
+                }
+                return d;
+            }
+            float dry=BrakeDistance();
+            int clearRecord=bestMs[RecordId];
+            MenuKey(Key.T);
+            float wet=BrakeDistance();
+            GD.Print($"Brake distances at 12 m/s: dry {dry:0.00}, rain {wet:0.00}");
+            Check(dry>5 && dry<5.1f && wet>7.8f && wet<8.1f,"weather braking");
+            Check(rain && RainPay==60 && bestMs[RecordId]==0,"rain bonus and independent record");
+            condition=99;Check(RainPay==0,"rain damage cancels bonus");
+            MenuKey(Key.T);
+            Check(!rain && bestMs[RecordId]==clearRecord,"clear restored");
+        }
+        if(frame==9363){
             GD.Print("ALL TESTS PASSED");
             GetTree().Quit();
         }

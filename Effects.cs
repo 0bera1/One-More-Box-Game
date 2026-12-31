@@ -3,15 +3,15 @@ using System.Collections.Generic;
 
 public partial class Main
 {
-    enum Effect { Engine, Cardboard, Buckle, Snap, Bump, Receipt, Click }
+    enum Effect { Engine, Cardboard, Buckle, Snap, Bump, Receipt, Click, Rain }
     readonly Dictionary<Effect,AudioStreamPlayer> sounds=new();
     int volume=60;
     Button volumeButton;
     const int SampleRate=22050;
 
     static AudioStreamWav MakeSound(Effect effect){
-        bool loop=effect==Effect.Engine;
-        int count=loop?SampleRate:effect switch{
+        bool loop=effect is Effect.Engine or Effect.Rain;
+        int count=loop?(effect==Effect.Rain?4:1)*SampleRate:effect switch{
             Effect.Click=>1500, Effect.Buckle=>4200, Effect.Receipt=>10500, _=>7800
         };
         byte[] samples=new byte[count*2];
@@ -22,6 +22,7 @@ public partial class Main
             float noise=(float)random.NextDouble()*2-1;
             low+=.17f*(noise-low);
             float value=effect switch{
+                Effect.Rain=>(.34f*low+.045f*noise)*(.8f+.1f*Mathf.Sin(phase*.75f)+.08f*Mathf.Cos(phase*1.25f)),
                 Effect.Engine=>.31f*Mathf.Sin(phase*48+.22f*Mathf.Sin(phase*8))
                     +.19f*Mathf.Sin(phase*96)+.07f*Mathf.Sin(phase*144)
                     +.18f*low*(1-Mathf.Cos(phase*24)),
@@ -61,8 +62,15 @@ public partial class Main
         if(volume>0 && !testing)sounds[effect].Play();
     }
     void EngineSound(){
+        var shower=sounds[Effect.Rain];
+        if(!rain || done || Paused || volume==0 || testing || IsPreview){
+            if(shower.Playing)shower.Stop();
+        }else{
+            shower.VolumeDb=Mathf.LinearToDb(volume/100f)-(driving || player.Position.Z<0?9:19);
+            if(!shower.Playing)shower.Play();
+        }
         var engine=sounds[Effect.Engine];
-        if(!driving || done || Paused || volume==0 || testing){
+        if(!driving || done || Paused || volume==0 || testing || IsPreview){
             if(engine.Playing)engine.Stop();
             return;
         }

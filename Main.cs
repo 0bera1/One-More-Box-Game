@@ -15,6 +15,7 @@ public partial class Main : Node3D
         BuildRacks();
         BuildGuide();
         BuildGates();
+        BuildWeather();
         BuildMenu();
         BuildGarage();
         BuildSettings();
@@ -43,6 +44,7 @@ public partial class Main : Node3D
         IsPreview=System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a.StartsWith("--preview"));
         Input.MouseMode=Input.MouseModeEnum.Captured;
         LoadCareer();
+        if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--rain"))rain=true;
         if(IsPreview)onShift=false;
         enamel.AlbedoColor=new Color(Finishes[paintIndex].Color);
         BuildSounds();

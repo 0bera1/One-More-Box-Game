@@ -1,4 +1,6 @@
-# One More Box! 0.18
+# One More Box! 0.19
+
+Görev seçiminde T veya sol çubuğa basarak yağmuru aç. Islak zeminde daha erken fren yap. Yağmurda hasarsız teslimata fazladan 60 TL ödenir. Yağmurlu ve kuru zemin için sürüş rekorları ayrı tutulur.
 
 Görev ekranı seçilen rotayı, araç boyasını, yükün türünü ve vardiyada istenen koli sayısını gösterir. Önizlemedeki koliler sefer başladığında kaldırılır.
 

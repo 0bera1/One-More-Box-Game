@@ -66,7 +66,8 @@ public partial class Main
         bill[3].Text=L($"Sipariş bedeli     {GrossFee} TL",$"Order value     {GrossFee} TL");
         bill[4].Text=lost?L($"Teslim edilemedi     −{GrossFee} TL",$"Undelivered     −{GrossFee} TL"):L($"Hasar kesintisi     −{GrossFee-Payment()} TL     (%{condition} sağlam)",$"Damage deduction     −{GrossFee-Payment()} TL     ({condition}% intact)");
         bill[5].Text=L($"Görev primi     +{Bonus()} TL",$"Job bonus     +{Bonus()} TL");
-        int total=Payment()+Bonus()+shiftPay;
+        if(rain)bill[5].Text+=L($"    /    Yağmur +{RainPay} TL",$"    /    Rain +{RainPay} TL");
+        int total=Payment()+Bonus()+shiftPay+RainPay;
         bill[6].Text=L($"Kazanç   +{total} TL      /      Bakiye   {cash} TL",$"Earned   +{total} TL      /      Balance   {cash} TL");
         string reward="";
         if(done && condition==100){

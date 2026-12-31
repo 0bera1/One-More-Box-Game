@@ -91,6 +91,7 @@ public partial class Main
                     choices[r*3+j]=ActionButton(row,r==0?$"{j+1}   {Jobs[j].Name}":Routes[j],Key.None);
             }
             if(i==7){
+                weatherButton=ActionButton(stack,"",Key.T);
                 var tools=new HBoxContainer();
                 stack.AddChild(tools);
                 garageButton=ActionButton(tools,"G    Garaj",Key.G);
@@ -148,7 +149,7 @@ public partial class Main
         lines[3].Text=briefing?$"{JobName}    /    {Cargo.Mass} kg    /    {Cargo.Fee} TL":RouteName+"   /   "+JobName;
         lines[4].Text=briefing?"←   "+RouteName+"   →          Sol ve sağ oklarla görev seç":L("Shift   Yavaş sür     •     Boşluk   Fren     •     C   Kamera","Shift   Slow     •     Space   Brake     •     C   Camera");
         lines[5].Text=done?objective.Text:GoalText();
-        int best=bestMs[(int)mission];
+        int best=bestMs[RecordId];
         lines[6].Text=briefing?(best==0?L("Henüz rekor yok","No record yet"):L($"En iyi sürüş {best/1000f:0.00} sn",$"Best drive {best/1000f:0.00} s"))+"     /     "+
             (reinforced?L("Güçlü kayış takılı","Heavy-duty strap equipped"):cash>=UpgradePrice?L("U   Güçlü kayış al (350 TL)","U   Reinforce strap (350 TL)"):L($"Güçlü kayış için {UpgradePrice-cash} TL eksik",$"Earn {UpgradePrice-cash} TL to reinforce strap")):
             L("B   İşi bırak ve görev seçimine dön","B   Abandon job and return to dispatch");
@@ -165,6 +166,7 @@ public partial class Main
         shop.Text=usingPad?L("Y    Güçlü kayış • 350 TL","Y    Strap • 350 TL"):L("U    Güçlü kayış • 350 TL","U    Strap • 350 TL");
         back.Text=usingPad?L("Y    Görev seç","Y    Jobs"):L("B    Görev seç","B    Jobs");
         ShowShift();
+        WeatherChoice();
         DispatchView();
     }
     void ResumeGame(){
@@ -195,6 +197,7 @@ public partial class Main
             return;
         }
         if(key==Key.V){SwitchMode();return;}
+        if(key==Key.T){rain=!rain;ResetMission();SaveCareer();RefreshMenu();return;}
         if(onShift && key is Key.Left or Key.Right or Key.Key1 or Key.Key2 or Key.Key3)return;
         switch(key){
             case Key.G:EnterGarage();return;
