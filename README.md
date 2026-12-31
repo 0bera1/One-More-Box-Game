@@ -1,4 +1,14 @@
-# One More Box! 0.16 • Liman
+# One More Box! 0.16.1
+
+### Windows x64 paketi üretme
+
+Godot 4.8 .NET, uygun Windows şablonları ve .NET 10 veya daha yeni uyumlu bir SDK ile proje klasöründen çalıştır.
+
+    .\Export-Windows.ps1 -Godot 'C:\Godot\Godot_v4.8-stable_mono_win64_console.exe'
+
+Betik proje sürümüne göre yeni bir klasör açar, oyunu kaynaktan dışa aktarır ve lisansları ekler. Paketlenmiş oyunun otomatik testleri başarılı olursa build altında ZIP ve konsolda SHA-256 özeti üretir. Önceki paketlerin üzerine yazmaz. ZIP içeriğini aynı klasöre çıkarıp OneMoreBox.exe dosyasını çalıştır. Kurulum betiğinin yüklediği editör kullanılıyorsa -Godot parametresini atlayabilirsin.
+
+## Liman
 
 Liman gece vardiyasında iki forklift geçişi var. Sarıda yavaşla ve kırmızıda dur çizgisinin gerisinde bekle. Yeşilde geç. Kırmızıda 1,5 m/sn üzerindeki bir müdahale primi iptal eder. Hasarsız ve ihlalsiz teslimat +210 TL getirir.
 
