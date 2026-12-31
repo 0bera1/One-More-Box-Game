@@ -17,6 +17,7 @@ public partial class Main : Node3D
         player.AddChild(new CollisionShape3D{Shape=new CapsuleShape3D{Radius=.28f,Height=1.76f},Position=V(0,.88f,0)});
         player.AddChild(cam);
         AddChild(hud);
+        BuildDashboard();
         void Text(Label l,float y,int font,string msg,string color){
             hud.AddChild(l);
             l.AnchorLeft=l.AnchorRight=.5f; l.AnchorTop=l.AnchorBottom=y;
@@ -148,9 +149,9 @@ public partial class Main : Node3D
         resetTimer=KeyDown(Key.R)>0 || Pressed(JoyButton.B)?resetTimer+dt:0;
         if(resetTimer>.8f || box.Position.Y < -4)Reset();
         if(testing)TestStep();
-        ShowContract();
+        if(!driving || done)ShowContract();
         if(done){hint.Text=usingPad?"A   •   Yeni görev":"Bir kutu daha?    Enter   •   Tekrar oyna";return;}
-        objective.Text=GoalText();
+        if(!driving)objective.Text=GoalText();
         elapsed+=dt;
         if(driving){Drive(dt);return;}
         if(pad>=0)PadLook(dt);

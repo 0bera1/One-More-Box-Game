@@ -14,6 +14,11 @@ public partial class Main
             if(!ok){GD.PrintErr($"FAIL {frame} {label} {box.Position} {player.Position}");GetTree().Quit(1);}
         }
         if(frame==1){
+            speed=4;
+            AnimateTruck(.1f,1,true);
+            Check(roll<0 && axles[0].Rotation.Y>0 && axles[1].Rotation.Y==0,"front steering");
+            Check(brakeLight.AlbedoColor.R>.99f,"brake lamps");
+            speed=roll=0;AnimateTruck(0,0,false);
             foreach(var sound in sounds.Values){
                 var wav=(AudioStreamWav)sound.Stream;
                 Check(wav.GetLength()>.05f && System.Array.Exists(wav.Data,b=>b!=0),"sound data");
@@ -47,7 +52,7 @@ public partial class Main
         if(frame==459)cam.Rotation=Vector3.Zero;
         if(frame==640){Check(held && box.Position.Z< -3.9f,"door");toggle=true;}
         if(frame==800){Check(settled>.65f,"load");if(run==0)Tie(true);toggle=true;}
-        if(frame==810)Check(driving && PadKey(JoyButton.Y)==Key.C && PadKey(JoyButton.A)==Key.None,"start and controller driving");
+        if(frame==810)Check(driving && dash.Visible && !reticle.Visible && PadKey(JoyButton.Y)==Key.C && PadKey(JoyButton.A)==Key.None,"start and controller driving");
         if(frame==1400 && run==1){
             Check(lost && !done && cash==50 && Payment()==0,"free load");
             GD.Print("Fast unstrapped load lost: ",lost);
@@ -121,7 +126,7 @@ public partial class Main
             StartDrive();
         }
         if(frame==5050){
-            Check(done && stamped && Bonus()==170 && cash==421 && bestMs[3]>0,"coastal delivery");
+            Check(done && !dash.Visible && title.Visible && stamped && Bonus()==170 && cash==421 && bestMs[3]>0,"coastal delivery");
             MenuKey(Key.Right);
             Check(mission==Mission.Local && !coast.Visible && town.CollisionLayer==1,"town restored");
         }

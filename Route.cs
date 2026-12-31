@@ -65,6 +65,7 @@ public partial class Main
         else{box.Sleeping=false;box.LinearVelocity=box.AngularVelocity=Vector3.Zero;}
     }
     void ResetDrive(){
+        ToggleDash(false);
         reticle.Visible=true;
         condition=100;
         strapHealth=100;
@@ -74,8 +75,10 @@ public partial class Main
         UpdateKeys();
         truck.Position=V(0,0,-6);truck.Rotation=Vector3.Zero;
         Tie(false);cam.Current=true;
+        roll=0;AnimateTruck(0,0,false);
     }
     void StartDrive(){
+        ToggleDash(true);
         reticle.Visible=false;
         driving=true;chase.Current=true;
         UpdateKeys();
@@ -115,6 +118,7 @@ public partial class Main
             float dist=Mathf.Abs(pos.Z-z);
             if(dist<1.7f)pos.Y+=.17f*(1+Mathf.Cos(dist*Mathf.Pi/1.7f));
         }
+        AnimateTruck(dt,steer,brake);
         Customs(pos,dt);
         TrackMission(truck.Position,pos,dt);
         truck.Rotation=V(0,yaw,0);truck.Position=pos;
@@ -124,7 +128,7 @@ public partial class Main
         if(cargo.Y<.68f || Mathf.Abs(cargo.X)>1.45f || cargo.Z>2.65f)lost=true;
         bool parked=Mathf.Abs(pos.X)<1.6f && Mathf.Abs(pos.Z-Destination)<2.7f && Mathf.Abs(speed)<.15f && !lost && cargo.Y<1.45f && cargo.Z<2.4f;
         parkTime=parked?parkTime+dt:0;
-        title.Text=$"03   /   TESLİMAT     {Mathf.Abs(speed)*3.6f:0} km/sa    •    {pos.DistanceTo(V(0,0,Destination)):0} m    •    {(lost?"Kayıp":tied?"Bağlı":"Serbest")}    •    Sağlamlık %{condition}";
+        Instruments();
         hint.Text=lost?"Koli düştü!    R basılı tutarak tekrar dene":
             impactTime>0?impact:
             Seaside && !stamped && Mathf.Abs(pos.Z-TollZ)<10?"Turuncu alanda frenle ve 1 saniye bekle":
@@ -133,6 +137,7 @@ public partial class Main
         if(usingPad)hint.Text=hint.Text.Replace("Shift","LB").Replace("R basılı","B basılı").Replace("S ile","LT ile");
         if(parkTime>.8f){
             done=true;speed=0;
+            ToggleDash(false);
             string grade=condition==100?"KUSURSUZ":condition==0?"KULLANILAMAZ":"HASARLI";
             FinishMission();
             Play(Effect.Receipt);

@@ -64,11 +64,8 @@ public partial class Main
         
         for(int i=-1;i<=1;i+=2){
             Part(V(i*1.14f,1.08f,.76f),V(.12f,.46f,3.28f),gold);
-            Block(truck,V(i*.94f,.65f,2.41f),V(.33f,.18f,.04f),"ff373a");
-            for(int j=-1;j<=1;j+=2)
-                truck.AddChild(new MeshInstance3D{Position=V(i*1.04f,.43f,j*1.56f),RotationDegrees=V(0,0,90),
-                    Mesh=new CylinderMesh{Height=.39f,TopRadius=.43f,BottomRadius=.43f,Material=Paint("192331")}});
         }
+        DetailTruck();
         box=new RigidBody3D{Name="Cargo",Mass=6,ContinuousCd=true,CollisionLayer=2,CollisionMask=1,AngularDamp=3};
         AddChild(box);
         carton=Block(box,Vector3.Zero,V(.64f,.6f,.58f),"e58739",true);

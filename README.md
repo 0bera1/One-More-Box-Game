@@ -1,4 +1,6 @@
-# One More Box! 0.7 • Sahil yolu
+# One More Box! 0.8 • Sürüş göstergeleri
+
+Solda hız ve kalan mesafe, ortada görev ve prim durumu, sağda yük ile kayış sağlamlığı görünür. Tümseğe son 10 metrede hız 15 km/sa üstündeyse hız göstergesi kırmızıya döner. Park ederken ortadaki çubuk dolana kadar dur.
 
 Ana menüde veya molada M tuşuyla ya da ses düğmesiyle ses düzeyini değiştir. %100 sonrasında ses kapanır. Tercihin kariyer kaydında saklanır. Motor sesi sürüş hızına bağlıdır. Ses efektleri oyun içinde üretilir.
 
