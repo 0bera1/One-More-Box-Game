@@ -158,10 +158,10 @@ public partial class Main
         }
         lines[0].Text=briefing?"ONE MORE BOX!":L("MOLA","PAUSED");
         lines[1].Text=L($"{cash} TL     /     {deliveries} teslimat     /     {perfect} kusursuz",$"{cash} TL     /     Deliveries {deliveries}     /     Perfect {perfect}")+(saveFailed?L("    •    Kayıt kapalı","    •    Saving disabled"):recovered?L("    •    Kayıt kurtarıldı","    •    Save recovered"):"");
-        lines[2].Text=briefing?"1   Standart         2   Kırılabilir         3   Ağır":L("WASD   Hareket     •     E   Al ve bırak     •     Q   Kayış","WASD   Move     •     E   Grab / Drop     •     Q   Strap");
+        lines[2].Text=briefing?"1   Standart         2   Kırılabilir         3   Ağır":L($"{MoveKeys}   Hareket     •     {Shortcut(Key.E)}   Al ve bırak     •     {Shortcut(Key.Q)}   Kayış",$"{MoveKeys}   Move     •     {Shortcut(Key.E)}   Grab / Drop     •     {Shortcut(Key.Q)}   Strap");
         lines[3].Text=briefing?$"{JobName}    /    {Cargo.Mass} kg    /    {Cargo.Fee} TL":RouteName+"   /   "+LoadTitle;
         if(briefing && Market)lines[3].Text=L($"İlk koli    /    {JobName}    /    {Cargo.Mass} kg    /    {Cargo.Fee} TL",$"First box    /    {JobName}    /    {Cargo.Mass} kg    /    {Cargo.Fee} TL");
-        lines[4].Text=briefing?"←   "+RouteName+"   →          Sol ve sağ oklarla görev seç":L("Shift   Yavaş sür     •     Boşluk   Fren     •     C   Kamera","Shift   Slow     •     Space   Brake     •     C   Camera");
+        lines[4].Text=briefing?"←   "+RouteName+"   →          Sol ve sağ oklarla görev seç":L($"{Shortcut(Key.Shift)}   Yavaş sür     •     {Shortcut(Key.Space)}   Fren     •     {Shortcut(Key.C)}   Kamera",$"{Shortcut(Key.Shift)}   Slow     •     {Shortcut(Key.Space)}   Brake     •     {Shortcut(Key.C)}   Camera");
         lines[5].Text=done?objective.Text:GoalText();
         int best=bestMs[RecordId];
         lines[6].Text=briefing?(best==0?L("Henüz rekor yok","No record yet"):L($"En iyi sürüş {best/1000f:0.00} sn",$"Best drive {best/1000f:0.00} s"))+"     /     "+
@@ -184,6 +184,7 @@ public partial class Main
         DispatchView();
     }
     void ResumeGame(){
+        resetBlocked=true;
         previewLoad.Visible=false;
         if(dispatchView.Current)cam.Current=true;
         menu.Visible=false;
@@ -191,6 +192,8 @@ public partial class Main
         Input.MouseMode=Input.MouseModeEnum.Captured;
     }
     void MenuKey(Key key){
+        if(keyboard.Visible){BindingKey(key);return;}
+        if(key==Key.F4 && (options.Visible || menu.Visible)){OpenKeyboard();return;}
         if(book.Visible){LogbookKey(key);return;}
         if(receipt.Visible){ReceiptKey(key);return;}
         if(options.Visible){SettingsKey(key);return;}

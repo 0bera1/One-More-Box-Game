@@ -18,7 +18,6 @@ public partial class Main
         int excess=Mathf.CeilToInt(Mathf.Abs(velocity)*3.6f-15);
         return Mathf.Max(0,excess)*(secured?1:2);
     }
-    string walkKeys;
     static readonly float[] Humps={-24,-46};
     Label3D dockSign;
     void UpdateDockSign()=>dockSign.Text=L("TESLİMAT","DELIVERY")+(Market?"   /   03":"   /   01");
@@ -78,7 +77,6 @@ public partial class Main
         condition=100;
         strapHealth=100;
         impactTime=collisionCooldown=0;
-        walkKeys=string.IsNullOrEmpty(walkKeys)?keys.Text:walkKeys;
         driving=hood=lost=false;speed=yaw=parkTime=0;
         UpdateKeys();
         truck.Position=V(0,0,-6);truck.Rotation=Vector3.Zero;
@@ -175,7 +173,10 @@ public partial class Main
             Seaside && !stamped && Mathf.Abs(pos.Z-TollZ)<10?L("Turuncu alanda frenle ve 1 saniye bekle","Brake inside the orange zone and stop for 1 second"):
             pos.Z>Bumps[^1]?L("Sarı tümseklerde Shift ile yavaşla   •   Sınır 15 km/sa","Shift to slow down at yellow bumps   •   Limit 15 km/h"):
             ParkingAdvice(pos);
-        if(usingPad)hint.Text=hint.Text.Replace("Shift","LB").Replace("R basılı","B basılı").Replace("S ile","LT ile").Replace("S to reverse","LT to reverse");
+        if(usingPad || Bound(Key.S)!=Key.S || Bound(Key.Shift)!=Key.Shift){
+            string reverse=usingPad?"LT":Shortcut(Key.S);
+            hint.Text=hint.Text.Replace("Shift","{slow}").Replace("S ile",reverse+" ile").Replace("S to reverse",reverse+" to reverse").Replace("{slow}",usingPad?"LB":Shortcut(Key.Shift));
+        }
         if(parkTime>.8f){
             done=true;speed=0;
             ToggleDash(false);

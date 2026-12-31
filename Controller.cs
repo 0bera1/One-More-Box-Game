@@ -21,7 +21,10 @@ public partial class Main
         keys.Text=usingPad?
             driving?L("RT / LT  Gaz ve geri     LS  Yön     LB  Yavaş     A  Fren     Y  Kamera     B  Sıfırla","RT / LT  Drive / Reverse     LS  Steer     LB  Slow     A  Brake     Y  Camera     B  Reset"):
             L("LS  Yürü     RS  Bak     A  Al / Bırak     LB / RB  Mesafe     X + RS  Döndür     B  Sıfırla     Start  Mola","LS  Walk     RS  Look     A  Grab / Drop     LB / RB  Reach     X + RS  Rotate     B  Reset     Start  Pause"):
-            driving?L("W S  Gaz • Geri     A D  Yön     Shift  Yavaş     Boşluk  Fren     C  Kamera     R  Sıfırla","W S  Drive / Reverse     A D  Steer     Shift  Slow     Space  Brake     C  Camera     R  Reset"):L(walkKeys,"WASD  Walk     E / Left click  Grab • Drop     Right drag  Rotate     Wheel  Reach     Hold R  Reset     Esc  Pause");
+            driving?L($"{Shortcut(Key.W)} {Shortcut(Key.S)}  Gaz • Geri     {Shortcut(Key.A)} {Shortcut(Key.D)}  Yön     {Shortcut(Key.Shift)}  Yavaş     {Shortcut(Key.Space)}  Fren     {Shortcut(Key.C)}  Kamera     {Shortcut(Key.R)}  Sıfırla",
+                $"{Shortcut(Key.W)} {Shortcut(Key.S)}  Drive / Reverse     {Shortcut(Key.A)} {Shortcut(Key.D)}  Steer     {Shortcut(Key.Shift)}  Slow     {Shortcut(Key.Space)}  Brake     {Shortcut(Key.C)}  Camera     {Shortcut(Key.R)}  Reset"):
+            L($"{MoveKeys}  Yürü     {Shortcut(Key.E)} / Sol tık  Al • Bırak     Sağ tuş + fare  Döndür     Tekerlek  Mesafe     {Shortcut(Key.R)}  Sıfırla     Esc  Mola",
+                $"{MoveKeys}  Walk     {Shortcut(Key.E)} / Left click  Grab • Drop     Right drag  Rotate     Wheel  Reach     Hold {Shortcut(Key.R)}  Reset     Esc  Pause");
     }
     void PadConnection(long device,bool connected){
         if(connected || device!=pad)return;
@@ -32,6 +35,7 @@ public partial class Main
     Key PadKey(JoyButton b){
         if(Paused){
             return b switch{
+                JoyButton.B when keyboard.Visible=>Key.Escape,
                 JoyButton.Y when garage.Visible=>Key.Tab,
                 JoyButton.B when book.Visible=>Key.Escape,
                 JoyButton.DpadUp when !options.Visible=>Key.Tab,

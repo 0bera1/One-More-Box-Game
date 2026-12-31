@@ -385,6 +385,16 @@ public partial class Main
         if(frame==9363){
             mission=Mission.Forest;
             Reset();
+            using(var inputConfig=new ConfigFile()){
+                bindings[0]=Key.Up;
+                WriteBindings(inputConfig);
+                bindings[0]=Key.W;
+                ReadBindings(inputConfig);
+                Check(Bound(Key.W)==Key.Up,"key binding reload");
+                inputConfig.SetValue("controls","S",(long)Key.Up);
+                ReadBindings(inputConfig);
+                Check(Bound(Key.W)==Key.W && Bound(Key.S)==Key.S,"reject duplicate bindings");
+            }
             Check(batches>0 && instances>1000,"static scenery batching");
             Check(RecordId==10 && Bend(-50)>8 && Bend(-110)< -8,"forest geometry");
             rain=true;Check(RecordId==11,"wet forest slot");

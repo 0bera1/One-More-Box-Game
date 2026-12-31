@@ -23,6 +23,7 @@ public partial class Main
         for(int i=0;i<Jobs.Length;i++)choices[i].Text=$"{i+1}   "+L(Jobs[i].Name,JobNames[i]);
         for(int i=0;i<Routes.Length;i++)choices[i+3].Text=L(Routes[i],EnglishRoutes[i]);
         ApplyVolume();
+        RefreshShortcuts();
         UpdateKeys();
         impactTime=0;
     }

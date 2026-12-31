@@ -68,7 +68,7 @@ public partial class Main
         bearing=Mathf.Atan2(delta.X,-delta.Z);
         compassGoal.Text=name;
         compassDistance.Text=$"{cam.GlobalPosition.DistanceTo(goal):0.0} m";
-        compassKey.Text=(usingPad?"RS":"F")+L("   Hedefe dön","   Face target");
+        compassKey.Text=(usingPad?"RS":Shortcut(Key.F))+L("   Hedefe dön","   Face target");
         compass.QueueRedraw();
     }
 }

@@ -44,7 +44,7 @@ public partial class Main
         float progress=HasStop?unloading*100:parkTime*125;
         bool inside=InsideBay(p,yaw);
         bool stop=speed>0 && dz<=StoppingDistance(0)+speed*.4f || speed<0 && -dz<=StoppingDistance(0)-speed*.4f;
-        mapCaption.Text=(usingPad?"↑":"Tab")+(HasStop?L("   DURAK","   DROP"):L("   PARK","   PARKING"));
+        mapCaption.Text=(usingPad?"↑":Shortcut(Key.Tab))+(HasStop?L("   DURAK","   DROP"):L("   PARK","   PARKING"));
         nextMarker.Modulate=stop?danger:inside?mint:amber;
         if(stop)nextMarker.Text=L("FREN","BRAKE");
         else if(inside)nextMarker.Text=progress>0?$"{Mathf.Min(100,progress):0}%":L("DUR","STOP");

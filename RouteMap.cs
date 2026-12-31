@@ -84,7 +84,7 @@ public partial class Main
         if(!showMap)return;
         map.QueueRedraw();
         if(ParkingView){ParkingReadout();return;}
-        mapCaption.Text=(usingPad?"↑":"Tab")+L("   ROTA","   ROUTE");
+        mapCaption.Text=(usingPad?"↑":Shortcut(Key.Tab))+L("   ROTA","   ROUTE");
         float z=truck.Position.Z;
         float nearest=Destination;
         string label="Park";

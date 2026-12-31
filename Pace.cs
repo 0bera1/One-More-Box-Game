@@ -85,7 +85,7 @@ public partial class Main
         int ms=bestMs[RecordId];
         pacePanel.Visible=showMap && showPace && ms>0;
         if(!pacePanel.Visible)return;
-        paceTitle.Text=(usingPad?"↓":"H")+L($"  Rekor  {ms/1000f:0.00} sn",$"  Best  {ms/1000f:0.00} s");
+        paceTitle.Text=(usingPad?"↓":Shortcut(Key.H))+L($"  Rekor  {ms/1000f:0.00} sn",$"  Best  {ms/1000f:0.00} s");
         float remaining=ms/1000f-driveTime;
         if(remaining<=0 || ghosts[RecordId]==null || ParkingView){
             paceGap.Text=L($"{remaining:0.00} sn kaldı",$"{remaining:0.00} s left");

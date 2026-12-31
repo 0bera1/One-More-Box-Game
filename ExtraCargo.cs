@@ -34,7 +34,7 @@ public partial class Main
         };
     }
     string NextBoxHint(){
-        string controls=usingPad?"← →    /    Y":"1  2  3    /    G";
+        string controls=usingPad?"← →    /    Y":"1  2  3    /    "+Shortcut(Key.G);
         return controls+"    •    "+L("Ek koli","Extra box")+"    "+TypeName(nextJob)+
             $"    +{Jobs[nextJob].Mass} kg    +{Jobs[nextJob].Fee} TL";
     }

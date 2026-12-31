@@ -48,7 +48,11 @@ public partial class Main
         var help=new Label();
         stack.AddChild(help);
         Localize(()=>help.Text=L("Yön tuşlarıyla seç ve değiştir   •   Enter ile kaydet","Use the arrow keys to adjust   •   Enter to save"));
-        var ok=ActionButton(stack,"",Key.Enter);
+        var rowButtons=new HBoxContainer();
+        stack.AddChild(rowButtons);
+        var controls=ActionButton(rowButtons,"",Key.F4);
+        Localize(()=>controls.Text=L("F4   Tuşları değiştir","F4   Rebind keys"));
+        var ok=ActionButton(rowButtons,"",Key.Enter);
         Localize(()=>ok.Text=L("Kaydet ve dön","Save and return"));
     }
     void ApplyPreferences(){
@@ -110,6 +114,7 @@ public partial class Main
             var v=cfg.GetValue("settings",name,fallback);
             return v.VariantType==Variant.Type.Int && v.AsInt64()>=min && v.AsInt64()<=max?v.AsInt32():fallback;
         }
+        ReadBindings(cfg);
         sensitivity=Read("look",100,30,220);
         viewAngle=Read("fov",74,60,100);
         quality=Read("quality",1,0,2);
@@ -121,6 +126,7 @@ public partial class Main
         fullscreen=cfg.GetValue("settings","fullscreen",false).AsBool();
     }
     void WritePreferences(ConfigFile cfg){
+        WriteBindings(cfg);
         cfg.SetValue("settings","english",english);
         cfg.SetValue("settings","map",showMap);
         cfg.SetValue("settings","pace",showPace);

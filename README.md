@@ -1,4 +1,6 @@
-# One More Box! 0.30
+# One More Box! 0.31
+
+**F4** veya Ayarlar → Tuşları değiştir ile yükleme ve sürüş için 14 tuşu düzenle. Tuşun üzerine tıkla veya Enter ile seç. Yeni tuş zaten atanmışsa iki eylem yer değiştirir. F4 kaydeder, Esc iptal eder. Menü kısayolları sabittir.
 
 F2 → Grafik kalitesi ile düşük, dengeli (varsayılan) veya yüksek seçilebilir. Düşük ayar yönlü gölgeleri ve MSAA’yı kapatır. Sabit dekorlar bölgelere göre gruplanır. Çizim çağrılarını görmek için oyunu `-- --preview-profile` ile çalıştır. `--unbatched` ekleyerek sabit kutu gruplamasını kapatabilir, `--low` veya `--high` ekleyerek grafik profillerini karşılaştırabilirsin.
 

@@ -21,6 +21,7 @@ public partial class Main : Node3D
         BuildMenu();
         BuildGarage();
         BuildSettings();
+        BuildKeyboard();
         BuildReceipt();
         BuildLogbook();
         AddChild(player);
@@ -59,6 +60,7 @@ public partial class Main : Node3D
         }
         Input.MouseMode=Input.MouseModeEnum.Captured;
         LoadCareer();
+        RefreshShortcuts();
         if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--rain"))rain=true;
         if(IsPreview)onShift=false;
         enamel.AlbedoColor=new Color(Finishes[paintIndex].Color);
@@ -80,6 +82,8 @@ public partial class Main : Node3D
         }else if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview-shift")){
             completedOrders=2;
             SwitchMode();CapturePreview("shift");
+        }else if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview-keys")){
+            OpenKeyboard();CapturePreview("keys");
         }else if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview-settings")){
             ShowOptions();CapturePreview("settings");
         }else if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview-receipt")){
@@ -182,10 +186,11 @@ public partial class Main : Node3D
         box.Position=V(0,.33f,3.25f);box.Rotation=box.LinearVelocity=box.AngularVelocity=Vector3.Zero;
         box.Sleeping=false;box.GravityScale=1;
     }
-    bool Paused=>menu.Visible || garage.Visible || options.Visible || receipt.Visible || book.Visible;
+    bool Paused=>keyboard.Visible || menu.Visible || garage.Visible || options.Visible || receipt.Visible || book.Visible;
     public override void _ExitTree()=>Input.JoyConnectionChanged-=PadConnection;
     public override void _Input(InputEvent e){
         if(testing)return;
+        bool controllerEvent=e is InputEventJoypadButton;
         if(e is InputEventJoypadButton button && button.Pressed){
             if(Paused && button.ButtonIndex==JoyButton.B)resetBlocked=true;
             pad=button.Device;
@@ -197,6 +202,11 @@ public partial class Main : Node3D
         }else if(e is InputEventKey || e is InputEventMouseButton || e is InputEventMouseMotion mouse && mouse.Relative.Length()>2)
             InputHints(false);
         if(e is InputEventKey k && k.Pressed && !k.Echo){
+            if(keyboard.Visible){
+                if(!controllerEvent)BindingKey(picking?Physical(k):k.Keycode);
+                else if(k.Keycode==Key.Escape)BindingKey(Key.Escape);
+                return;
+            }
             if(k.Keycode==Key.F11){
                 fullscreen=!fullscreen;
                 ApplyPreferences();
@@ -209,23 +219,24 @@ public partial class Main : Node3D
                 MenuKey(k.Keycode);return;
             }
             if(k.Keycode==Key.Escape){OpenMenu(false);return;}
+            var command=controllerEvent?k.Keycode:GameplayKey(k);
             if(!Paused && !done){
                 if(!locked && !onShift){
-                    if(k.Keycode==Key.Key1)SelectJob(0);
-                    if(k.Keycode==Key.Key2)SelectJob(1);
-                    if(k.Keycode==Key.Key3)SelectJob(2);
-                    if(k.Keycode==Key.U)Upgrade();
+                    if(command==Key.Key1)SelectJob(0);
+                    if(command==Key.Key2)SelectJob(1);
+                    if(command==Key.Key3)SelectJob(2);
+                    if(command==Key.U)Upgrade();
                 }
-                ChooseNext(k.Keycode);
-                if(k.Keycode==Key.F && !driving)turning=!turning;
-                if(k.Keycode==Key.G)RequestNext();
-                if(k.Keycode==Key.C && driving) hood=!hood;
-                if(k.Keycode==Key.Tab && driving)SwitchMap();
-                if(k.Keycode==Key.H && driving)SwitchPace();
-                if(k.Keycode==Key.Q && !driving && settled>.65f) Tie(!tied);
-                if(k.Keycode==Key.E && !driving)toggle=true;
+                ChooseNext(command);
+                if(command==Key.F && !driving)turning=!turning;
+                if(command==Key.G)RequestNext();
+                if(command==Key.C && driving) hood=!hood;
+                if(command==Key.Tab && driving)SwitchMap();
+                if(command==Key.H && driving)SwitchPace();
+                if(command==Key.Q && !driving && settled>.65f) Tie(!tied);
+                if(command==Key.E && !driving)toggle=true;
             }
-            if(k.Keycode==Key.Enter && done){Reset();OpenMenu(true);}
+            if(command==Key.Enter && done){Reset();OpenMenu(true);}
         }
         if(driving || done || Paused)return;
         if(e is InputEventMouseButton b && b.Pressed){
@@ -270,7 +281,7 @@ public partial class Main : Node3D
         box.LinearVelocity=((destination-box.Position)*14).LimitLength(7);
         if(origin.DistanceTo(box.Position)>3.3f)Grip(false);
     }
-    int KeyDown(Key k)=>!testing && Input.IsPhysicalKeyPressed(k)?1:0;
+    int KeyDown(Key k)=>!testing && Input.IsPhysicalKeyPressed(Bound(k))?1:0;
     public override void _PhysicsProcess(double delta){
         EngineSound();
         float dt=(float)delta;
@@ -319,16 +330,17 @@ public partial class Main : Node3D
         if(Market && !onShift){
             title.Text=L($"Pazar   /   {Count} • 3   /   {JobName}",$"Market   /   {Count} • 3   /   {JobName}");
             if(!ReadyToLeave && settled>.65f)hint.Text=tied?
-                (usingPad?"Y":"G")+L("   •   Sıradaki koliyi iste","   •   Request the next box"):
+                (usingPad?"Y":Shortcut(Key.G))+L("   •   Sıradaki koliyi iste","   •   Request the next box"):
                 L("Q   •   Yeni koli için kayışı bağla","Q   •   Strap this box to request the next");
         }
         if(onShift){
             title.Text=$"{ShiftNumber}    /    {RouteName}    /    {Count} • {Needed}    /    {JobName}";
             if(!ReadyToLeave && settled>.65f)hint.Text=tied?
-                (usingPad?"Y":"G")+L("   •   Sıradaki koliyi iste","   •   Request the next box"):
+                (usingPad?"Y":Shortcut(Key.G))+L("   •   Sıradaki koliyi iste","   •   Request the next box"):
                 L("Q   •   Yeni koli için önce kayışı bağla","Q   •   Strap this box before requesting the next");
         }
         if(resetTimer>0)hint.Text=L("Başa dönülüyor…","Resetting…");
-        if(usingPad)hint.Text=hint.Text.Replace("E   ","A   ").Replace("Q   ","X   ");
+        if(usingPad || Bound(Key.E)!=Key.E || Bound(Key.Q)!=Key.Q)
+            hint.Text=hint.Text.Replace("E   ","{grab}   ").Replace("Q   ",(usingPad?"X":Shortcut(Key.Q))+"   ").Replace("{grab}",usingPad?"A":Shortcut(Key.E));
     }
 }
