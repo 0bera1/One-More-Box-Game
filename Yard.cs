@@ -55,7 +55,10 @@ public partial class Main
         BuildRoute();
         truck=new AnimatableBody3D{Name="Truck",Position=V(0,0,-6),SyncToPhysics=false};
         AddChild(truck);
-        void Part(Vector3 p,Vector3 size,string c)=>Block(truck,p,size,c,true);
+        void Part(Vector3 p,Vector3 size,string c){
+            var mesh=Block(truck,p,size,c,true);
+            if(c==gold)mesh.MaterialOverride=enamel;
+        }
         Part(V(0,.64f,0),V(2.4f,.42f,4.8f),ink);
         Part(V(0,1.55f,-1.65f),V(2.36f,1.4f,1.45f),gold);
         Block(truck,V(0,1.77f,-.91f),V(1.86f,.65f,.05f),ink);

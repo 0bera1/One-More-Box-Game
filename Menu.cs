@@ -61,6 +61,7 @@ public partial class Main
                     choices[r*3+j]=ActionButton(row,r==0?$"{j+1}   {Jobs[j].Name}":Routes[j],Key.None);
             }
             if(i==7){
+                garageButton=ActionButton(stack,"G    Garaj",Key.G);
                 var actions=new HBoxContainer();
                 actions.AddThemeConstantOverride("separation",10);
                 stack.AddChild(actions);
@@ -87,6 +88,8 @@ public partial class Main
         RefreshMenu();
     }
     void RefreshMenu(){
+        garageButton.Visible=briefing;
+        garageButton.Text=(usingPad?"X":"G")+"    Garaj    •    "+Finishes[paintIndex].Name;
         foreach(var row in rows)row.Visible=briefing;
         lines[2].Visible=lines[4].Visible=!briefing;
         lines[7].Visible=false;
@@ -130,6 +133,7 @@ public partial class Main
         Input.MouseMode=Input.MouseModeEnum.Captured;
     }
     void MenuKey(Key key){
+        if(garage.Visible){GarageKey(key);return;}
         if(key==Key.M){
             volume=(volume+20)%120;
             ApplyVolume();
@@ -146,6 +150,7 @@ public partial class Main
             return;
         }
         switch(key){
+            case Key.G:EnterGarage();return;
             case Key.Left:case Key.Right:
                 mission=(Mission)(((int)mission+(key==Key.Right?1:Routes.Length-1))%Routes.Length);
                 ResetMission();break;
@@ -158,6 +163,6 @@ public partial class Main
         RefreshMenu();
     }
     public override void _Notification(int what){
-        if(what==NotificationApplicationFocusOut && IsNodeReady() && !menu.Visible)OpenMenu(false);
+        if(what==NotificationApplicationFocusOut && IsNodeReady() && !Paused)OpenMenu(false);
     }
 }

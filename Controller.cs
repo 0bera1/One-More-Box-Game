@@ -31,6 +31,8 @@ public partial class Main
     Key PadKey(JoyButton b){
         if(Paused){
             return b switch{
+                JoyButton.X when briefing=>Key.G,
+                JoyButton.B when garage.Visible=>Key.Escape,
                 JoyButton.A or JoyButton.Start=>Key.Enter,
                 JoyButton.B when !briefing=>Key.Escape,
                 JoyButton.Y when !briefing=>Key.B,

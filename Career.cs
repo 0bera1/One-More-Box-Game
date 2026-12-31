@@ -40,6 +40,8 @@ public partial class Main
             reinforced=cfg.GetValue("career","reinforced",false).AsBool();
             deliveries=cfg.GetValue("career","deliveries",0).AsInt32();
             perfect=cfg.GetValue("career","perfect",0).AsInt32();
+            paintIndex=cfg.GetValue("garage","paint",0).AsInt32();
+            if((uint)paintIndex>=Finishes.Length || Finishes[paintIndex].Needed>perfect)paintIndex=0;
             for(int i=0;i<bestMs.Length;i++)bestMs[i]=cfg.GetValue("records",i.ToString(),0).AsInt32();
             if(path!=SavePath){
                 recovered=true;
@@ -63,6 +65,7 @@ public partial class Main
         cfg.SetValue("career","reinforced",reinforced);
         cfg.SetValue("career","deliveries",deliveries);
         cfg.SetValue("career","perfect",perfect);
+        cfg.SetValue("garage","paint",paintIndex);
         for(int i=0;i<bestMs.Length;i++)cfg.SetValue("records",i.ToString(),bestMs[i]);
         string temp=SavePath+".tmp";
         using var verify=new ConfigFile();

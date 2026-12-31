@@ -1,4 +1,8 @@
-# One More Box! 0.9.1 • Kayıt kurtarma
+# One More Box! 0.10 • Garaj
+
+Görev menüsünde G veya gamepad X ile garaja gir. Oklarla renkleri dene, Enter veya A ile uygula. Esc veya B ile değişiklik yapmadan dön. Bal sarısı başlangıç rengidir. Mercan, okyanus, nane, mor gece ve grafit sırasıyla 1, 3, 6, 10 ve 15 kusursuz teslimatta ücretsiz açılır.
+
+## Kayıt kurtarma
 
 Windows kayıt klasörü `%APPDATA%\Godot\app_userdata\One More Box!`. Oyun açılışta önce delivery.cfg dosyasını denetler. Geçersizse sırasıyla tamamlanmış geçici kayıt ve yedek denenir. Kurtarma başarılı olduğunda eski dosya .invalid- ile başlayan benzersiz bir son ekle korunur. Desteklenmeyen yeni bir kayıt sürümü veya kurtarılamayan kayıt varsa otomatik kayıt ve satın alma kapatılır. Eski 0.4 kayıtları desteklenir.
 

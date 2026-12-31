@@ -104,7 +104,15 @@ public partial class Main
             TrackMission(V(0,0,-17),V(0,0,-19),1);
             Check(nextGate==1 && hits==0,"missed gate");
             testSave="user://check-"+System.Guid.NewGuid().ToString("N")+".cfg";
-            SaveCareer();
+            EnterGarage();
+            GarageKey(Key.Left);GarageKey(Key.Enter);
+            Check(garage.Visible && paintIndex==0 && trial==5,"locked finish");
+            GarageKey(Key.Right);GarageKey(Key.Right);GarageKey(Key.Enter);
+            Check(!garage.Visible && paintIndex==1,"finish unlock");
+            menu.Visible=false;
+            paintIndex=0;
+            LoadCareer();
+            Check(paintIndex==1,"paint reload");
             cash=71;SaveCareer();
             cash=0;bestMs[2]=0;volume=0;LoadCareer();
             Check(!saveFailed && cash==71 && bestMs[2]==9000 && volume==20,"save reload");

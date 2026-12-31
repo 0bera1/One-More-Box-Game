@@ -14,6 +14,7 @@ public partial class Main : Node3D
         BuildRacks();
         BuildGates();
         BuildMenu();
+        BuildGarage();
         AddChild(player);
         player.AddChild(new CollisionShape3D{Shape=new CapsuleShape3D{Radius=.28f,Height=1.76f},Position=V(0,.88f,0)});
         player.AddChild(cam);
@@ -36,13 +37,17 @@ public partial class Main : Node3D
         testing=System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--test");
         Input.MouseMode=Input.MouseModeEnum.Captured;
         LoadCareer();
+        enamel.AlbedoColor=new Color(Finishes[paintIndex].Color);
         BuildSounds();
         Reset();
         OpenMenu(true);
         Input.JoyConnectionChanged+=PadConnection;
         var devices=Input.GetConnectedJoypads();
         if(devices.Count>0 && !testing){pad=devices[0];InputHints(true);}
-        if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview-coast")){
+        if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview-garage")){
+            EnterGarage();
+            CapturePreview("garage");
+        }else if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview-coast")){
             mission=Mission.Coast;
             Reset();
             locked=true;
@@ -72,7 +77,7 @@ public partial class Main : Node3D
         box.Position=V(0,.33f,3.25f);box.Rotation=box.LinearVelocity=box.AngularVelocity=Vector3.Zero;
         box.Sleeping=false;box.GravityScale=1;
     }
-    bool Paused=>menu.Visible;
+    bool Paused=>menu.Visible || garage.Visible;
     public override void _ExitTree()=>Input.JoyConnectionChanged-=PadConnection;
     public override void _Input(InputEvent e){
         if(testing)return;
