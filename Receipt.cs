@@ -66,7 +66,8 @@ public partial class Main
         bill[3].Text=L($"Sipariş bedeli     {GrossFee} TL",$"Order value     {GrossFee} TL");
         bill[4].Text=lost?L($"Teslim edilemedi     −{GrossFee} TL",$"Undelivered     −{GrossFee} TL"):L($"Hasar kesintisi     −{GrossFee-Payment()} TL     (%{condition} sağlam)",$"Damage deduction     −{GrossFee-Payment()} TL     ({condition}% intact)");
         bill[5].Text=L($"Görev primi     +{Bonus()} TL",$"Job bonus     +{Bonus()} TL");
-        bill[6].Text=L($"Kazanç   +{Payment()+Bonus()} TL      /      Bakiye   {cash} TL",$"Earned   +{Payment()+Bonus()} TL      /      Balance   {cash} TL");
+        int total=Payment()+Bonus()+shiftPay;
+        bill[6].Text=L($"Kazanç   +{total} TL      /      Bakiye   {cash} TL",$"Earned   +{total} TL      /      Balance   {cash} TL");
         string reward="";
         if(done && condition==100){
             foreach(var paint in Finishes)
@@ -75,6 +76,7 @@ public partial class Main
         bill[7].Text=lost?L("Yükleme noktasında kayışı kontrol edip yeniden dene.","Check the strap at the loading bay and try again."):
             (newBest?L("Yeni sürüş rekoru!","New personal best!"):L($"{perfect} kusursuz teslimat",$"Perfect deliveries    {perfect}"))+reward;
         bill[8].Visible=saveFailed;
+        OrderReceipt();
         bill[8].Text=L("İlerleme kaydedilemedi.","Could not save progress.");
         again.Visible=lost;
         again.Text=usingPad?L("Y    Yükü geri getir","Y    Restore load"):L("R    Yükü geri getir","R    Restore load");

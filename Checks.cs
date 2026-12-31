@@ -272,6 +272,27 @@ public partial class Main
         }
         if(frame==9361){
             GD.Print("PASS night delivery, forklift priority and safe crossing bonus");
+            testSave="user://shift-"+System.Guid.NewGuid().ToString("N")+".cfg";
+            SwitchMode();
+            Check(onShift && mission==Mission.Local && job==0 && Needed==1,"shift entry");
+            condition=79;done=true;SettleOrder();
+            Check(completedOrders==0,"shift minimum");
+            condition=80;SettleOrder();SettleOrder();
+            Check(completedOrders==1 && shiftPay==0,"shift once");
+            Reset();Check(mission==Mission.Express && job==1,"shift second");
+            done=true;SettleOrder();SaveCareer();
+            onShift=false;completedOrders=0;LoadCareer();Reset();
+            Check(onShift && Needed==2 && !ReadyToLeave && Seaside,"resume shift");
+            done=true;SettleOrder();Check(completedOrders==2,"insufficient load");
+            packed=1;SettleOrder();SettleOrder();
+            Check(completedOrders==3 && shiftPay==300,"shift payout");
+            SwitchMode();
+            Check(!onShift && completedOrders==3 && shiftPay==0,"free mode");
+            DirAccess.RemoveAbsolute(testSave);DirAccess.RemoveAbsolute(testSave+".bak");
+            testSave=null;
+        }
+        if(frame==9362){
+            GD.Print("PASS shift progression, resume and bonus");
             GD.Print("ALL TESTS PASSED");
             GetTree().Quit();
         }

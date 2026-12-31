@@ -38,6 +38,8 @@ public partial class Main
             cash=cfg.GetValue("career","cash",0).AsInt32();
             volume=cfg.GetValue("settings","volume",60).AsInt32();
             ReadPreferences(cfg);
+            onShift=cfg.GetValue("shift","active",false).AsBool();
+            completedOrders=Mathf.Clamp(cfg.GetValue("shift","completed",0).AsInt32(),0,10000000);
             reinforced=cfg.GetValue("career","reinforced",false).AsBool();
             deliveries=cfg.GetValue("career","deliveries",0).AsInt32();
             perfect=cfg.GetValue("career","perfect",0).AsInt32();
@@ -64,6 +66,8 @@ public partial class Main
         cfg.SetValue("career","cash",cash);
         cfg.SetValue("settings","volume",volume);
         WritePreferences(cfg);
+        cfg.SetValue("shift","active",onShift);
+        cfg.SetValue("shift","completed",completedOrders);
         cfg.SetValue("career","reinforced",reinforced);
         cfg.SetValue("career","deliveries",deliveries);
         cfg.SetValue("career","perfect",perfect);

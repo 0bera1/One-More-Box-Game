@@ -9,7 +9,7 @@ public partial class Main
     int Count=>packed+1;
     int GrossFee=>Cargo.Fee*Count;
     int LoadMass=>Cargo.Mass*Count;
-    bool CanAdd=>packed<racks.Length && !driving && !held && tied && settled>.65f;
+    bool CanAdd=>(!onShift || Count<Needed) && packed<racks.Length && !driving && !held && tied && settled>.65f;
     void BuildRacks(){
         for(int i=0;i<racks.Length;i++){
             var center=V(i==0?-.49f:.49f,1.16f,-.43f);

@@ -146,7 +146,8 @@ public partial class Main
             ToggleDash(false);
             FinishMission();
             Play(Effect.Receipt);
-            int earned=Payment()+Bonus();
+            SettleOrder();
+            int earned=Payment()+Bonus()+shiftPay;
             cash+=earned;
             SaveCareer();
             ShowReceipt();

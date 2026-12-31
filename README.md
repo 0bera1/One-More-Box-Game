@@ -1,4 +1,8 @@
-# One More Box! 0.16.1
+# One More Box! 0.17
+
+## Vardiya
+
+Ana menüde V veya sağ çubuğa basarak serbest oyunla vardiya arasında geçiş yap. Dokuz farklı sipariş üçlü gruplarda döner. İstenen sayıda koliyi en az %80 sağlamlıkla teslim et. Üç siparişi tamamladığında 300 TL ek prim kazanırsın. Başarısızlıkta sipariş sırası korunur. Serbest oyuna geçip vardiyana daha sonra dönebilirsin.
 
 ### Windows x64 paketi üretme
 

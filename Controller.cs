@@ -34,6 +34,7 @@ public partial class Main
                 JoyButton.Y when receipt.Visible=>Key.R,
                 JoyButton.B when receipt.Visible=>Key.Escape,
                 JoyButton.Back=>Key.F2,
+                JoyButton.RightStick when briefing=>Key.V,
                 JoyButton.DpadUp when options.Visible=>Key.Up,
                 JoyButton.DpadDown when options.Visible=>Key.Down,
                 JoyButton.B when options.Visible=>Key.Escape,

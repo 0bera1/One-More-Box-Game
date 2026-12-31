@@ -43,6 +43,7 @@ public partial class Main : Node3D
         IsPreview=System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a.StartsWith("--preview"));
         Input.MouseMode=Input.MouseModeEnum.Captured;
         LoadCareer();
+        if(IsPreview)onShift=false;
         enamel.AlbedoColor=new Color(Finishes[paintIndex].Color);
         BuildSounds();
         ApplyPreferences();
@@ -53,7 +54,10 @@ public partial class Main : Node3D
         Input.JoyConnectionChanged+=PadConnection;
         var devices=Input.GetConnectedJoypads();
         if(devices.Count>0 && !testing){pad=devices[0];InputHints(true);}
-        if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview-settings")){
+        if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview-shift")){
+            completedOrders=2;
+            SwitchMode();CapturePreview("shift");
+        }else if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview-settings")){
             ShowOptions();CapturePreview("settings");
         }else if(System.Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="--preview-receipt")){
             ResumeGame();
@@ -92,6 +96,8 @@ public partial class Main : Node3D
     void Reset(){
         footprint.Visible=false;guidance.Text="";
         ClearRacks();
+        shiftPay=0;orderAccepted=false;
+        PrepareOrder();
         ResetDrive();
         ResetMission();
         locked=false;
@@ -126,7 +132,7 @@ public partial class Main : Node3D
             if(Paused){MenuKey(k.Keycode);return;}
             if(k.Keycode==Key.Escape){OpenMenu(false);return;}
             if(!Paused && !done){
-                if(!locked){
+                if(!locked && !onShift){
                     if(k.Keycode==Key.Key1)SelectJob(0);
                     if(k.Keycode==Key.Key2)SelectJob(1);
                     if(k.Keycode==Key.Key3)SelectJob(2);
@@ -198,7 +204,7 @@ public partial class Main : Node3D
         bool focus=!held && Target();
         if(toggle){
             toggle=false;
-            if(settled>.65f && player.Position.DistanceTo(truck.Position)<4.6f){StartDrive();return;}
+            if(ReadyToLeave && settled>.65f && player.Position.DistanceTo(truck.Position)<4.6f){StartDrive();return;}
             if(!tied && (held||focus))Grip(!held);
         }
         if(held)Carry();
@@ -214,6 +220,12 @@ public partial class Main : Node3D
             hint.Text=player.Position.DistanceTo(truck.Position)<4.6f?L("Q   Kayış tak / çıkar       •       E   Direksiyona geç","Q   Toggle strap       •       E   Drive"):L("Kamyonete yaklaş","Move closer to the truck");
         }
         if(CanAdd)hint.Text+=$"     •     {(usingPad?"Y":"G")}   {L("Bir koli daha","One more box")} (+{Cargo.Fee} TL)";
+        if(onShift){
+            title.Text=$"{ShiftNumber}    /    {RouteName}    /    {Count} • {Needed}    /    {JobName}";
+            if(!ReadyToLeave && settled>.65f)hint.Text=tied?
+                (usingPad?"Y":"G")+L("   •   Sıradaki koliyi iste","   •   Request the next box"):
+                L("Q   •   Yeni koli için önce kayışı bağla","Q   •   Strap this box before requesting the next");
+        }
         if(resetTimer>0)hint.Text=L("Başa dönülüyor…","Resetting…");
         if(usingPad)hint.Text=hint.Text.Replace("E   ","A   ").Replace("Q   ","X   ");
     }

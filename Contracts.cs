@@ -30,6 +30,7 @@ public partial class Main
         string gear=reinforced?L("Güçlü kayış","Heavy-duty strap"):L($"U  Güçlü kayış al ({UpgradePrice} TL)",$"U  Reinforce strap ({UpgradePrice} TL)");
         string info=!locked && usingPad?L("A   Koliyi al","A   Pick up box"):!locked?L("1 Standart   2 Kırılabilir   3 Ağır     |     ","1 Standard   2 Fragile   3 Heavy     /     ")+gear:
             tied?L($"Kayış %{strapHealth}",$"Strap {strapHealth}%"):strapHealth==0?L("Kayış koptu","Broken strap"):L("Kayış yok","No strap");
+        if(onShift && !locked)info=L("En az %80 sağlamlık","At least 80% intact");
         status.Text=done?wallet:$"{Count} × {JobName} · {LoadMass} kg · {GrossFee} TL     |     {wallet}     |     {info}";
     }
     int Payment()=>lost?0:GrossFee*condition/100;
